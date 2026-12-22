@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Anteprima riservata</title>
+<style id="gs">body{margin:0;min-height:100vh;display:grid;place-items:center;background:#2a1206;color:#fff;font:18px/1.5 system-ui,sans-serif}form{width:min(340px,86vw)}h1{font-size:30px;font-weight:500;letter-spacing:-.02em;margin:0 0 22px}label{display:block;margin-bottom:8px}input,button{font:inherit;width:100%;box-sizing:border-box;padding:13px 18px;border-radius:10px;border:2px solid #fff}input{background:#fff;color:#24120a}button{margin-top:12px;background:#ffc983;border-color:#ffc983;color:#24120a;font-weight:600;cursor:pointer}button:disabled{opacity:.6}:focus-visible{outline:3px solid #ffc983;outline-offset:3px}p{min-height:1.5em;margin:12px 0 0}</style></head>
+<body><form><h1>Anteprima riservata</h1><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" autofocus required><button>Apri il sito</button><p role="status"></p></form>
+<script>
+(async()=>{
+const F=document.querySelector('form'),M=F.querySelector('p'),B=F.querySelector('button'),I=F.querySelector('input'),S=sessionStorage;
+const file=fetch('data.bin',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});file.catch(()=>{});
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let D;
+async function open(raw){const d=new Uint8Array(await file),k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28));
+ D=JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+ const U={};for(const n in D.assets)U[n]=URL.createObjectURL(new Blob([un(D.assets[n][1])],{type:D.assets[n][0]}));
+ const sub=(s,r)=>s.replace(r,(m,n)=>U[n]||m);D.css=sub(D.css,/([\w-]+\.woff2)/g);for(const n in D.pages)D.pages[n].b=sub(D.pages[n].b,/assets\/([\w-]+\.\w+)/g);
+ const st=document.createElement('style');st.textContent=D.css;document.getElementById('gs').replaceWith(st);
+ const l=document.createElement('link');l.rel='icon';l.href=U['simbolo.svg'];document.head.append(l);addEventListener('hashchange',go);go()}
+function go(){const n=location.hash.slice(2)||'index',p=D.pages[n]||D.pages.index;document.title=p.t;document.body.className=p.c;document.body.innerHTML=p.b;scrollTo({top:0,behavior:'instant'});tabs()}
+function tabs(){const T=[...document.querySelectorAll('[role=tab]')],show=t=>T.forEach(x=>{const o=x===t;x.setAttribute('aria-selected',o);x.tabIndex=o?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!o});
+ T.forEach((t,i)=>{t.onclick=()=>show(t);t.onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const n=T[(i+1)%T.length];show(n);n.focus()}}})}
+document.addEventListener('click',e=>{const a=D&&e.target.closest('a');if(!a)return;const h=a.getAttribute('href');let m;
+ if(h[0]==='#'){e.preventDefault();const t=document.getElementById(h.slice(1));t&&(t.scrollIntoView(),t.tabIndex=-1,t.focus({preventScroll:true}))}
+ else if(m=h.match(/^([\w-]+)\.html$/)){e.preventDefault();const g='#/'+(m[1]==='index'?'':m[1]);location.hash===g?go():location.hash=g}});
+F.onsubmit=async e=>{e.preventDefault();B.disabled=true;M.textContent='Apro il sito…';let d;try{d=new Uint8Array(await file)}catch{M.textContent='Il sito non si è caricato. Ricarica la pagina.';B.disabled=false;return}
+ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(I.value.trim()),'PBKDF2',false,['deriveBits']);
+ const r=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:1000000},k,256);
+ try{await open(r);S.setItem('ak',b64(r))}catch{M.textContent='Password sbagliata. Riprova.';B.disabled=false;I.select()}};
+const s=S.getItem('ak');if(s)try{await open(un(s))}catch{S.removeItem('ak')}
+})();
+</script></body></html>
