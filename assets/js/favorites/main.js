@@ -1,0 +1,91 @@
+// Entry point for /books/ and /movies/. The list under the 3D room holds the same content and works without WebGL.
+import { parseBooks } from "./books-data.js";
+
+const stage = document.getElementById("fav-stage");
+const list = document.getElementById("fav-list");
+
+async function loadBooks() {
+  const res = await fetch(stage.dataset.source);
+  if (!res.ok) throw new Error(`Bookshelf: ${res.status}`);
+  const books = parseBooks(await res.text());
+  list.replaceChildren(
+    ...books.map((book) => {
+      const a = document.createElement("a");
+      a.className = "fav-item";
+      a.href = book.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      const cover = document.createElement("span");
+      cover.className = "fav-item-cover";
+      cover.textContent = book.title;
+      if (book.image) {
+        const img = new Image();
+        img.loading = "lazy";
+        img.alt = "";
+        img.onload = () => img.naturalWidth < 20 && img.remove();
+        img.onerror = () => img.remove();
+        img.src = book.image;
+        cover.append(img);
+      }
+      const title = document.createElement("strong");
+      title.textContent = book.title;
+      const author = document.createElement("em");
+      author.textContent = book.subtitle;
+      a.append(cover, title, author);
+      return a;
+    })
+  );
+  return books;
+}
+
+// Movies are already in the page, from _data/movies.yml.
+function readMovies() {
+  return [...list.querySelectorAll(".fav-item")].map((a) => {
+    const image = a.querySelector("img").getAttribute("src");
+    return {
+      title: a.querySelector("strong").textContent.trim(),
+      url: a.href,
+      image,
+      // Amazon sizes images from the file name: ask for a larger one first.
+      covers: [image.replace(/\._V1_.*\.jpg$/, "._V1_UY700_.jpg"), image],
+    };
+  });
+}
+
+function hasWebGL() {
+  try {
+    return !!document.createElement("canvas").getContext("webgl2");
+  } catch {
+    return false;
+  }
+}
+
+async function start() {
+  const isBooks = stage.dataset.room === "library";
+  let items;
+  try {
+    items = isBooks ? await loadBooks() : readMovies();
+  } catch (error) {
+    console.error(error);
+    list.textContent = "Could not load bookshelf.";
+  }
+  if (!items || !items.length || !hasWebGL()) return stage.classList.add("is-unavailable");
+  try {
+    const [{ createWorld }, room] = await Promise.all([
+      import("./world.js"),
+      isBooks ? import("./library.js") : import("./videostore.js"),
+      // The covers are drawn with the site's own fonts.
+      Promise.race([
+        Promise.all([document.fonts.load("700 20px 'Roboto Slab'"), document.fonts.load("700 20px Roboto")]),
+        new Promise((r) => setTimeout(r, 1500)),
+      ]).catch(() => {}),
+    ]);
+    createWorld(stage, items, isBooks ? room.buildLibrary : room.buildVideoStore);
+    stage.classList.add("is-ready");
+  } catch (error) {
+    console.error(error);
+    stage.classList.add("is-unavailable");
+  }
+}
+
+start();

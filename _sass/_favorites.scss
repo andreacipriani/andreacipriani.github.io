@@ -1,0 +1,362 @@
+// The 3D rooms at /books/ and /movies/, and the lists under them.
+
+.fav-stage {
+  --fav-accent: #e3b765;
+  --fav-panel: rgba(24, 14, 8, 0.86);
+  position: relative;
+  // Out of the text column, edge to edge.
+  width: 100vw;
+  left: 50%;
+  margin: 1.5rem 0 2.5rem -50vw;
+  height: min(78vh, 780px);
+  // Fits under the title without scrolling.
+  height: clamp(460px, calc(100svh - 215px), 820px);
+  overflow: hidden;
+  background: #140c07;
+  color: #fff;
+
+  &--videostore {
+    --fav-accent: #ffc91f;
+    --fav-panel: rgba(9, 20, 62, 0.88);
+    background: #0a1026;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    // Sideways swipes look around, vertical ones still scroll the page.
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--fav-accent);
+      outline-offset: -2px;
+    }
+  }
+
+  &.is-ready canvas {
+    opacity: 1;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+    background: var(--fav-panel);
+    color: #fff;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--fav-accent);
+      color: #17100a;
+      outline: none;
+    }
+  }
+
+  &.is-expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    width: auto;
+    height: auto;
+    margin: 0;
+
+    canvas {
+      touch-action: none;
+    }
+  }
+}
+
+.fav-loading,
+.fav-unavailable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+}
+
+.fav-unavailable,
+.is-ready .fav-loading,
+.is-unavailable .fav-loading {
+  display: none;
+}
+
+.fav-stage.is-unavailable {
+  height: auto;
+
+  > * {
+    display: none;
+  }
+
+  .fav-unavailable {
+    display: block;
+    position: static;
+  }
+}
+
+.fav-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  gap: 10px;
+  transform: translateX(-50%);
+}
+
+.fav-stage:not(.is-ready) .fav-controls,
+.fav-stage:not(.is-ready) .fav-hint {
+  display: none;
+}
+
+.fav-stage .fav-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 76px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 22px;
+  background: var(--fav-panel);
+  color: #fff;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+.fav-stage.is-explored .fav-hint {
+  opacity: 0;
+}
+
+.fav-hint-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .fav-hint-mouse {
+    display: none;
+  }
+
+  .fav-hint-touch {
+    display: inline;
+  }
+}
+
+.fav-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  white-space: nowrap;
+
+  // The element follows the pointer; its label sits above it.
+  width: 0;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  margin-top: -14px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-shadow:
+    0 0 6px #000,
+    0 1px 3px #000,
+    0 0 14px #000;
+}
+
+.fav-card {
+  position: absolute;
+  top: 50%;
+  left: 56%;
+  width: min(340px, 40%);
+  padding: 1.6rem 1.6rem 1.7rem;
+  border-radius: 14px;
+  border-left: 4px solid var(--fav-accent);
+  background: var(--fav-panel);
+  transform: translateY(-50%);
+
+  img {
+    float: right;
+    width: 72px;
+    margin: 1.9rem 0 0.6rem 1rem;
+    border-radius: 3px;
+  }
+
+  h2 {
+    margin: 0.5rem 0 0.4rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.22;
+    color: #fff;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0 0 1.1rem;
+    font-style: italic;
+    color: var(--fav-accent);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  a {
+    display: inline-block;
+    padding: 0.45rem 1.05rem;
+    border-radius: 22px;
+    background: var(--fav-accent);
+    color: #17100a;
+    font-size: 0.9rem;
+    font-weight: 500;
+
+    &:hover,
+    &:focus-visible {
+      background: #fff;
+      color: #17100a;
+      text-decoration: none;
+    }
+  }
+
+  .fav-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border-color: transparent;
+    background: none;
+    font-size: 1.5rem;
+  }
+}
+
+.fav-count {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px), (max-aspect-ratio: 19/20) {
+  .fav-stage:not(.is-expanded, .is-unavailable) {
+    height: clamp(460px, calc(100svh - 120px), 820px);
+  }
+
+  .fav-card {
+    top: auto;
+    bottom: 74px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    padding: 0.9rem 1.1rem 1.1rem;
+    border-left: 0;
+    border-top: 3px solid var(--fav-accent);
+    transform: none;
+
+    h2 {
+      margin: 0.15rem 2rem 0.2rem 0;
+      font-size: 1.15rem;
+    }
+
+    p {
+      margin-bottom: 0.7rem;
+    }
+  }
+}
+
+html.fav-locked {
+  overflow: hidden;
+}
+
+// 100vw is wider than the page when the scrollbar takes up room.
+body:has(.fav-stage) {
+  overflow-x: clip;
+}
+
+.fav-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 1.6rem 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.fav-item {
+  display: block;
+  color: var(--global-text-color);
+  font-size: 0.85rem;
+  line-height: 1.3;
+
+  &:hover {
+    color: var(--global-theme-color);
+    text-decoration: none;
+  }
+
+  strong,
+  em {
+    display: block;
+    font-weight: 500;
+  }
+
+  em {
+    font-weight: 400;
+    color: var(--global-text-color-light);
+  }
+}
+
+.fav-item-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 3;
+  margin-bottom: 0.5rem;
+  padding: 0.6rem;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--global-divider-color);
+  text-align: center;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .fav-item:hover & img {
+    transform: scale(1.04);
+  }
+}

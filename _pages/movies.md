@@ -1,9 +1,15 @@
 ---
-layout: movies
+layout: favorites
 permalink: /movies/
 title: My favorite movies
 description: (Not in any specific order)
 nav: false
+room: videostore
+room_label: A video store to explore
+item_name: movies
+item_name_one: movie
+link_label: View on IMDb
+loading: Rewinding the tapes…
 ---
 
 ##### Lists
