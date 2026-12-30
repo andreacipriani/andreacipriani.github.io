@@ -1,20 +1,5 @@
 ---
-# Only the main Sass file needs front matter (the dashes are enough)
+# Jekyll only builds this file with the dashes.
 ---
 @charset "utf-8";
-
-// Dimensions
-$max-content-width: {{ site.max_width }};
-
-@import
-  "variables",
-  "themes",
-  "layout",
-  "base",
-  "cv",
-  "favorites",
-  "world",
-  "font-awesome/fontawesome",
-  "font-awesome/brands",
-  "font-awesome/solid"
-;
+@import "ink", "favorites", "world";

@@ -1,0 +1,482 @@
+# The books at /books/ and in the library of the 3D piazza.
+#
+# Those rated 4 or more are shown, literature and nonfiction apart, the highest rated first and in this order for ties.
+# The site syncs with Goodreads on the 1st of each month: it updates the ratings and adds new books at the top. Everything
+# else you write here stays as it is.
+#
+# goodreads: the number in the address of the book's Goodreads page
+# area: literature or nonfiction, the side of the library it is on
+# isbn: used to find the cover. cover: the address of a picture, when there is no ISBN
+# mainstream: true puts a book after the others with the same rating
+# hidden: true keeps a book out of the site
+books:
+  - title: "Lezioni americane: Sei proposte per il prossimo millennio"
+    author: Italo Calvino
+    rating: 4
+    area: nonfiction
+    goodreads: 6109109
+    cover: https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1353788599l/6109109.jpg
+  - title: Se una notte d'inverno un viaggiatore
+    author: Italo Calvino
+    rating: 5
+    area: literature
+    goodreads: 71608
+    cover: https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1461524332l/71608.jpg
+  - title: Il barone rampante
+    author: Italo Calvino
+    rating: 4.5
+    area: literature
+    goodreads: 820645
+    cover: https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1725373430l/820645.jpg
+  - title: Il visconte dimezzato
+    author: Italo Calvino
+    rating: 3.5
+    goodreads: 112480
+    cover: https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1300538518l/112480.jpg
+  - title: Studiare per amore. Gioie e ragioni di un infinito incanto
+    author: Nicola Gardini
+    rating: 4
+    area: nonfiction
+    goodreads: 212791109
+    cover: https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1714853256l/212791109.jpg
+  - title: Nel nido dei serpenti
+    author: Zerocalcare
+    rating: 4
+    area: literature
+    goodreads: 243609793
+    cover: https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1762354529l/243609793.jpg
+  - title: Ragazzi di vita
+    author: Pier Paolo Pasolini
+    rating: 3
+    goodreads: 1070932
+    isbn: "9788811666271"
+  - title: M Train
+    author: Patti Smith
+    rating: 1
+    goodreads: 24728470
+    isbn: "9781101875100"
+    read: 2025-04-13
+  - title: Quando muori resta a me
+    author: Zerocalcare
+    rating: 3
+    goodreads: 211034872
+    isbn: "9791256210091"
+  - title: Il male oscuro
+    author: Giuseppe Berto
+    rating: 0
+    goodreads: 9671303
+    isbn: "9788817012195"
+  - title: "Gödel, Escher, Bach: An Eternal Golden Braid"
+    author: Douglas R. Hofstadter
+    rating: 5
+    area: nonfiction
+    goodreads: 24113
+    isbn: "9780465026562"
+  - title: Finché il caffè è caldo
+    author: Toshikazu Kawaguchi
+    rating: 3
+    goodreads: 52342758
+    isbn: "9788811608769"
+    read: 2025-01-20
+  - title: "Blindsight (Firefall, #1)"
+    author: Peter Watts
+    rating: 0
+    goodreads: 48484
+    isbn: "9780765312181"
+  - title: Il dolce domani
+    author: Banana Yoshimoto
+    rating: 0
+    goodreads: 54275373
+    isbn: "9788807033988"
+  - title: The Picture of Dorian Gray
+    author: Oscar Wilde
+    rating: 5
+    area: literature
+    goodreads: 5297
+    isbn: "9780141439570"
+  - title: Viaggio al termine della notte
+    author: Louis-Ferdinand Céline
+    rating: 3
+    goodreads: 9669398
+    isbn: "9788879720175"
+    read: 2016-09-17
+  - title: The Technological Singularity
+    author: Murray Shanahan
+    rating: 2
+    goodreads: 26017445
+    isbn: "9780262527804"
+    read: 2018-04-05
+  - title: "Widow Basquiat: A Love Story"
+    author: Jennifer Clement
+    rating: 3
+    goodreads: 21855265
+    isbn: "9780553419917"
+    read: 2017-09-01
+  - title: "Il mestiere di vivere: Diario 1935-1950"
+    author: Cesare Pavese
+    rating: 4
+    area: nonfiction
+    goodreads: 3548135
+    isbn: "9788806153236"
+    read: 2017-01-01
+  - title: "Questa è l'America: Storie per capire il presente degli Stati Uniti e il nostro futuro"
+    author: Francesco Costa
+    rating: 4
+    area: nonfiction
+    goodreads: 49402100
+    isbn: "9788804722465"
+    hidden: true
+  - title: Nausea
+    author: Jean-Paul Sartre
+    rating: 4
+    area: literature
+    goodreads: 298275
+    isbn: "9780811201889"
+    read: 2024-07-01
+  - title: Una cosa divertente che non farò mai più
+    author: David Foster Wallace
+    rating: 4
+    area: nonfiction
+    goodreads: 9734610
+    isbn: "9788887765564"
+  - title: Eudemonología
+    author: Arthur Schopenhauer
+    rating: 5
+    area: nonfiction
+    goodreads: 35336032
+    isbn: "9780140442274"
+    read: 2024-05-24
+  - title: "A New York con Patti Smith: La sciamana del Chelsea Hotel"
+    author: Laura Pezzino
+    rating: 3
+    goodreads: 60096083
+    isbn: "9788860046338"
+    read: 2024-05-03
+  - title: Le Ateniesi
+    author: Alessandro Barbero
+    rating: 3
+    goodreads: 26249805
+    isbn: "9788852067563"
+    read: 2024-03-02
+  - title: The Two Hands of God
+    author: Alan W. Watts
+    rating: 2
+    goodreads: 60568
+    isbn: "9780020681106"
+    read: 2023-11-27
+    review: "There is a Hassidic saying: \"If I am I because you are you, and if you are you because I am I, then I am not I, and you are not you.\""
+  - title: Less Than Zero
+    author: Bret Easton Ellis
+    rating: 0
+    goodreads: 9915
+  - title: Almost Transparent Blue
+    author: Ryū Murakami
+    rating: 3
+    goodreads: 14287
+    isbn: "9784770029041"
+    read: 2023-01-01
+  - title: "What I Talk About When I Talk About Running: The book that made Harry Styles believe he could run a marathon"
+    author: Haruki Murakami
+    rating: 4
+    area: nonfiction
+    goodreads: 13329968
+    hidden: true
+    read: 2023-07-22
+  - title: Philip K. Dick Short Stories
+    author: Philip K. Dick
+    rating: 0
+    goodreads: 36455446
+  - title: "The End of the World Is Just the Beginning: Mapping the Collapse of Globalization"
+    author: Peter Zeihan
+    rating: 2
+    goodreads: 58782897
+    isbn: "9780063230477"
+    read: 2023-05-27
+  - title: "A Cat, a Man, and Two Women: Stories"
+    author: Jun'ichirō Tanizaki
+    rating: 3
+    goodreads: 34468
+    isbn: "9784770016058"
+    read: 2023-05-22
+  - title: "Atomic Habits: An Easy & Proven Way to Build Good Habits & Break Bad Ones"
+    author: James Clear
+    rating: 3
+    goodreads: 40121378
+    read: 2023-01-21
+  - title: La giornata d'uno scrutatore
+    author: Italo Calvino
+    rating: 4
+    area: literature
+    goodreads: 266342
+    isbn: "9788804379898"
+    read: 2021-08-02
+  - title: "Super Thinking: The Big Book of Mental Models"
+    author: Gabriel Weinberg
+    rating: 2
+    goodreads: 41181911
+    isbn: "9780525533580"
+    read: 2022-08-02
+  - title: La luna e i falò
+    author: Cesare Pavese
+    rating: 2
+    goodreads: 1739060
+    isbn: "9788806174194"
+    read: 2022-12-07
+  - title: "Finite and Infinite Games: A Vision of Life as Play and Possibility"
+    author: James P. Carse
+    rating: 3
+    goodreads: 189989
+    isbn: "9780345341846"
+    read: 2022-10-07
+  - title: "The Case Against Reality: Why Evolution Hid the Truth from Our Eyes"
+    author: Donald D. Hoffman
+    rating: 3
+    goodreads: 41817484
+    isbn: "9780393254693"
+    read: 2023-01-02
+  - title: Sputnik Sweetheart
+    author: Haruki Murakami
+    rating: 4
+    area: literature
+    goodreads: 9557
+    isbn: "9780099448471"
+    read: 2023-01-02
+  - title: Shantaram
+    author: Gregory David Roberts
+    rating: 3
+    goodreads: 33600
+    isbn: "9781920769208"
+    read: 2021-09-03
+  - title: Dalla parte di Swann
+    author: Marcel Proust
+    rating: 4
+    area: literature
+    goodreads: 18620743
+    isbn: "9780141183534"
+  - title: "Outliers: The Story of Success"
+    author: Malcolm Gladwell
+    rating: 4
+    area: nonfiction
+    goodreads: 3228917
+    isbn: "9780316017923"
+    hidden: true
+    read: 2020-06-26
+    review: |-
+      Some concepts are very interesting and worth the read, but the book could have been condensed in a quarter of the pages, you can consider to Blinkist it.
+
+      Main takeaways (spoiler):
+      - Successful hockey's players are more likely to be born in January - for accumulative advantage/Matthew's effect, since the season starts in the middle of the year and they are older (more experience) than the ones born later in the same year.
+      - Countries that used to work rice fields are more likely to be good at math. There seems to be a correlation between perseverance and math. Rice workers learned perseverance and propagated it to subsequent generations ("cultural legacy")
+      - Tech successful entrepreneurs of the first Silicon Valley boom are likely to be born in 1955. It's not only about "being a genius", you need to be born at righe place at the right time.
+  - title: Paradisi artificiali
+    author: Charles Baudelaire
+    rating: 4
+    area: nonfiction
+    goodreads: 16107147
+    isbn: "9780806508085"
+    read: 2016-04-17
+  - title: Thinking, Fast and Slow
+    author: Daniel Kahneman
+    rating: 4.75
+    area: nonfiction
+    goodreads: 11468377
+    isbn: "9780374275631"
+    read: 2018-02-05
+  - title: Poet in New York
+    author: Federico García Lorca
+    rating: 2
+    goodreads: 953562
+    isbn: "9780374525408"
+    read: 2020-05-16
+  - title: "The Black Swan: The Impact of the Highly Improbable"
+    author: Nassim Nicholas Taleb
+    rating: 4
+    area: nonfiction
+    goodreads: 242472
+    isbn: "9781400063512"
+    mainstream: true
+    read: 2020-05-16
+  - title: Memories of My Melancholy Whores
+    author: Gabriel García Márquez
+    rating: 3
+    goodreads: 760
+    read: 2020-01-27
+  - title: "Classici per la vita: Una piccola biblioteca ideale"
+    author: Nuccio Ordine
+    rating: 3
+    goodreads: 30239920
+    isbn: "9788893440264"
+  - title: "Skunk Works: A Personal Memoir of My Years at Lockheed"
+    author: Ben R. Rich
+    rating: 0
+    goodreads: 101438
+  - title: "Thank You for Being Late: An Optimist's Guide to Thriving in the Age of Accelerations"
+    author: Thomas L. Friedman
+    rating: 0
+    goodreads: 26114127
+  - title: "Range: Why Generalists Triumph in a Specialized World"
+    author: David Epstein
+    rating: 4
+    area: nonfiction
+    goodreads: 41795733
+    isbn: "9780735214484"
+    hidden: true
+  - title: "How to Change Your Mind: The New Science of Psychedelics"
+    author: Michael Pollan
+    rating: 3
+    goodreads: 36613747
+    isbn: "9780241294222"
+    read: 2019-10-19
+  - title: Sentimental Education
+    author: Gustave Flaubert
+    rating: 2
+    goodreads: 2183
+    isbn: "9780140447972"
+    read: 2019-08-19
+  - title: "Inventing the Future: Postcapitalism and a World Without Work"
+    author: Nick Srnicek
+    rating: 2
+    goodreads: 25387807
+    isbn: "9781784780968"
+  - title: "The Vocation Lectures: Science as a Vocation/Politics as a Vocation"
+    author: Max Weber
+    rating: 4
+    area: nonfiction
+    goodreads: 316333
+    isbn: "9780872206656"
+  - title: Norwegian Wood
+    author: Haruki Murakami
+    rating: 4
+    area: literature
+    goodreads: 11297
+    isbn: "9780375704024"
+  - title: Il romanzo della canzone italiana. Storie, aneddoti e personaggi della canzone moderna (1958-2000)
+    author: Gino Castaldo
+    rating: 3
+    goodreads: 37551141
+    isbn: "9788806235895"
+    read: 2018-05-06
+  - title: Catalogo delle idee chic e dizionario dei luoghi comuni
+    author: Gustave Flaubert
+    rating: 4
+    area: literature
+    goodreads: 18807860
+    isbn: "9788817069267"
+    hidden: true
+  - title: Kitchen
+    author: Banana Yoshimoto
+    rating: 4
+    area: literature
+    goodreads: 50144
+    isbn: "9780802142443"
+  - title: After Dark
+    author: Haruki Murakami
+    rating: 3
+    goodreads: 17803
+    isbn: "9780307265838"
+    read: 2018-02-09
+  - title: The Time of Indifference
+    author: Alberto Moravia
+    rating: 0
+    goodreads: 67145
+    isbn: "9781586420055"
+  - title: Love in the Time of Cholera
+    author: Gabriel García Márquez
+    rating: 0
+    goodreads: 9712
+    isbn: "9781400034680"
+  - title: "Damned (Damned, #1)"
+    author: Chuck Palahniuk
+    rating: 2
+    goodreads: 9912994
+    isbn: "9780385671101"
+    read: 2016-03-24
+  - title: Depilando Pilar
+    author: Andrea G. Pinketts
+    rating: 3
+    goodreads: 12428066
+    isbn: "9788804608622"
+  - title: Il vizio dell'agnello
+    author: Andrea G. Pinketts
+    rating: 3
+    goodreads: 9687189
+    isbn: "9788807812767"
+  - title: Lazzaro, vieni fuori
+    author: Andrea G. Pinketts
+    rating: 3
+    goodreads: 9687186
+    isbn: "9788807814419"
+  - title: Il senso della frase
+    author: Andrea G. Pinketts
+    rating: 4
+    area: literature
+    goodreads: 7720086
+    isbn: "9788807813368"
+  - title: The Dictionary of Accepted Ideas
+    author: Gustave Flaubert
+    rating: 4
+    area: literature
+    goodreads: 2185
+    isbn: "9780811200547"
+  - title: Girl with Curious Hair
+    author: David Foster Wallace
+    rating: 3
+    goodreads: 8822819
+  - title: Consider the Lobster
+    author: David Foster Wallace
+    rating: 5
+    area: nonfiction
+    goodreads: 6751
+    isbn: "9780316156110"
+  - title: Post Office
+    author: Charles Bukowski
+    rating: 4
+    area: literature
+    goodreads: 51504
+    isbn: "9780876850862"
+  - title: Ham on Rye
+    author: Charles Bukowski
+    rating: 3
+    goodreads: 38501
+    isbn: "9780061177583"
+  - title: Tales of Ordinary Madness
+    author: Charles Bukowski
+    rating: 4
+    area: literature
+    goodreads: 38503
+    isbn: "9780872861558"
+  - title: Pulp
+    author: Charles Bukowski
+    rating: 5
+    area: literature
+    goodreads: 141526
+    isbn: "9780876859261"
+  - title: Women
+    author: Charles Bukowski
+    rating: 4
+    area: literature
+    goodreads: 38500
+    isbn: "9780061177590"
+  - title: "Rant: An Oral Biography of Buster Casey"
+    author: Chuck Palahniuk
+    rating: 4
+    area: literature
+    goodreads: 22285
+    isbn: "9780385517874"
+  - title: Fight Club
+    author: Chuck Palahniuk
+    rating: 4
+    area: literature
+    goodreads: 5759
+    isbn: "9780393327342"
+    mainstream: true
+  - title: Choke
+    author: Chuck Palahniuk
+    rating: 4
+    area: literature
+    goodreads: 29059
+    isbn: "9780385720922"
+
+# Books by these authors are never shown.
+hidden_authors:
+  - Zerocalcare

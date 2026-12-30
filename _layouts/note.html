@@ -1,0 +1,15 @@
+---
+layout: default
+---
+<article class="note">
+  <div class="note-ink"><canvas class="ink" data-ink="{{ page.ink | default: 'stroke' }}" aria-hidden="true"></canvas></div>
+  <div class="note-text">
+    <h1>{{ page.title }}</h1>
+    <p class="lead">{{ page.description }}</p>
+    <p class="small">
+      {{ page.date | date: '%B %-d, %Y' }}{% if page.lang_link %}. <a href="{{ page.lang_link | relative_url }}">{{ page.lang_label }}</a>{% endif %}
+    </p>
+    <div class="prose">{{ content }}</div>
+    {% if page.comments %}{% include comments.html %}{% endif %}
+  </div>
+</article>

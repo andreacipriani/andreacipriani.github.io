@@ -1,0 +1,28 @@
+<header class="site-header">
+  {% if page.url != '/' %}<a class="site-name" href="{{ '/' | relative_url }}">{{ site.title }}</a>{% endif %}
+  <nav aria-label="Main">
+    {% for item in site.data.menu %}
+      {% if item.pages %}
+        {% assign open = item.pages | where: 'url', page.url | first %}
+        <details class="menu">
+          <summary {% if open %}class="current"{% endif %}>{{ item.title }}</summary>
+          <div>
+            {% for p in item.pages %}
+              <a href="{{ p.url | relative_url }}" {% if p.url == page.url %}aria-current="page"{% endif %}>{{ p.title }}</a>
+            {% endfor %}
+          </div>
+        </details>
+      {% else %}
+        {% assign section = false %}
+        {% if item.url != '/' and page.url contains item.url %}{% assign section = true %}{% endif %}
+        {% if item.url == '/notes/' and page.url contains '/blog/' %}{% assign section = true %}{% endif %}
+        <a href="{{ item.url | relative_url }}" {% if item.url == page.url %}aria-current="page"{% elsif section %}class="current"{% endif %}>{{ item.title }}</a>
+      {% endif %}
+    {% endfor %}
+    <button type="button" class="theme" aria-label="Switch between light and dark">
+      <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+        <circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 1.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/>
+      </svg>
+    </button>
+  </nav>
+</header>

@@ -1,0 +1,12 @@
+# The menu at the top of every page.
+- { title: about, url: / }
+- { title: notes, url: /notes/ }
+- { title: cv, url: /cv/ }
+- { title: projects, url: /projects/ }
+- title: favorites
+  pages:
+    - { title: piazza, url: /world/ }
+    - { title: books, url: /books/ }
+    - { title: movies, url: /movies/ }
+    - { title: quotes, url: /quotes/ }
+    - { title: spots, url: /spots/ }

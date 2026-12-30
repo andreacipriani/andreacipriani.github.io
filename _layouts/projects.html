@@ -1,0 +1,34 @@
+---
+layout: default
+---
+{% assign experiments = site.data.experiments %}
+<div class="wide projects">
+  <div>
+    <h1>{{ page.title }}</h1>
+    <p class="lead">{{ page.description }}</p>
+    {% for group in page.groups %}
+      <section id="{{ group.category }}">
+        <h2>{{ group.name }}</h2>
+        {% assign projects = site.projects | where: 'category', group.category | sort: 'importance' %}
+        {% for project in projects %}
+          <a class="project" href="{{ project.url | relative_url }}">
+            <strong>{{ project.title }}</strong>
+            <span>{{ project.description }}</span>
+            <small>{{ project.tags | join: ', ' }}</small>
+          </a>
+        {% endfor %}
+      </section>
+    {% endfor %}
+    <section id="demos">
+      <h2>{{ page.experiments }}</h2>
+      {% for project in experiments %}
+        <a class="project" href="{{ project.url | relative_url }}">
+          <strong>{{ project.title }}</strong>
+          <span>{{ project.description }}</span>
+          <small>{{ project.tags | join: ', ' }}</small>
+        </a>
+      {% endfor %}
+    </section>
+  </div>
+  <div class="projects-ink"><canvas class="ink" data-ink="tree" data-count="{{ site.projects | size | plus: experiments.size }}" aria-hidden="true"></canvas></div>
+</div>

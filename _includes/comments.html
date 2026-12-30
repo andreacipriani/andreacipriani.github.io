@@ -1,0 +1,26 @@
+<section class="comments">
+  <script>
+    // Written here because the theme is only known in the browser.
+    (() => {
+      const script = document.createElement('script');
+      const settings = {
+        repo: '{{ site.giscus.repo }}',
+        'repo-id': '{{ site.giscus.repo_id }}',
+        category: '{{ site.giscus.category }}',
+        'category-id': '',
+        mapping: 'title',
+        strict: '1',
+        'reactions-enabled': '1',
+        'emit-metadata': '0',
+        'input-position': 'bottom',
+        theme: document.documentElement.dataset.theme,
+        lang: '{{ site.lang }}',
+      };
+      for (const [name, value] of Object.entries(settings)) script.setAttribute(`data-${name}`, value);
+      script.src = 'https://giscus.app/client.js';
+      script.crossOrigin = 'anonymous';
+      script.async = true;
+      document.currentScript.after(script);
+    })();
+  </script>
+</section>

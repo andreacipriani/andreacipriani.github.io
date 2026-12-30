@@ -6,6 +6,7 @@ on:
   push:
     branches: [master]
     paths:
+      - content/data/imdb.csv
       - assets/data/imdb.csv
       - scripts/sync-favorites.mjs
       - .github/workflows/sync-favorites.yml
@@ -27,13 +28,15 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Sync 🔄
         run: node scripts/sync-favorites.mjs
       - name: Publish the changes 🚀
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add assets/data/goodreads.csv _data/movies.json
+          git add content/data/books.yml content/data/movies.yml
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

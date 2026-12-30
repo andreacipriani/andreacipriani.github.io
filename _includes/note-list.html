@@ -1,0 +1,13 @@
+<ul class="note-list">
+  {% for note in include.notes %}
+    {% assign minutes = note.content | strip_html | number_of_words | divided_by: 180 | plus: 1 %}
+    <li>
+      <canvas class="ink" data-ink="{{ note.ink | default: 'stroke' }}" aria-hidden="true"></canvas>
+      <div>
+        <h2><a href="{{ note.url | relative_url }}">{{ note.title }}</a></h2>
+        <p class="lead">{{ note.description }}</p>
+        <p class="small">{{ note.date | date: '%B %-d, %Y' }}, {{ minutes }} min read</p>
+      </div>
+    </li>
+  {% endfor %}
+</ul>

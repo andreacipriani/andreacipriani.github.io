@@ -1,164 +1,40 @@
-# -----------------------------------------------------------------------------
-# Site settings
-# -----------------------------------------------------------------------------
-
+# The content is in content/, the design in _layouts/, _includes/, _sass/ and assets/. See README.md.
 title: Andrea Cipriani
-first_name: Andrea
-middle_name:
-last_name: Cipriani
 email: andreacipriani89@gmail.com
-description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  Andrea Cipriani's digital world.
-footer_text: >
-  Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
-  Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
-keywords: andreacipriani, andrea, cipriani, software, ios # add your own keywords or leave empty
-lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
-icon: favicon.ico # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
-
+description: Andrea Cipriani's digital world.
+keywords: andreacipriani, andrea, cipriani, software, ios
+lang: en
 url: https://andreacipriani.github.io
-baseurl: # the subpath of your site, e.g. /blog/. Leave blank for root
-last_updated: false # set to true if you want to display last updated in the footer
-impressum_path: # set to path to include impressum link in the footer, use the same path as permalink in a page, helps to conform with EU GDPR
+github_username: andreacipriani
+linkedin_username: andreacipriani89
+x_username: andreacipriani
 
-# -----------------------------------------------------------------------------
-# RSS Feed
-# -----------------------------------------------------------------------------
-# will use title and url fields
-# Take a look to https://github.com/jekyll/jekyll-feed for more customization
-
-rss_icon: false
-
-# -----------------------------------------------------------------------------
-# Layout
-# -----------------------------------------------------------------------------
-
-navbar_fixed: true
-footer_fixed: false
-
-# Dimensions
-max_width: 800px
-
-# -----------------------------------------------------------------------------
-# Open Graph & Schema.org
-# -----------------------------------------------------------------------------
-# Display links to the page with a preview object on social media.
-# see https://schema.org/docs/faq.html for more information
-serve_og_meta: false # Include Open Graph meta tags in the HTML head
-serve_schema_org: false # Include Schema.org in the HTML head
-og_image: # The site-wide (default for all links) Open Graph preview image
-
-# -----------------------------------------------------------------------------
-# Social integration
-# -----------------------------------------------------------------------------
-
-github_username: andreacipriani # your GitHub user name
-gitlab_username: # your GitLab user name
-x_username: andreacipriani # your X handle
-mastodon_username: # your mastodon instance+username in the format instance.tld/@username
-linkedin_username: andreacipriani89 # your LinkedIn user name
-telegram_username: # your Telegram user name
-whatsapp_number: # your WhatsApp number (full phone number in international format. Omit any zeroes, brackets, or dashes when adding the phone number in international format.)
-medium_username: # your Medium username
-quora_username: # your Quora username
-blogger_url: # your blogger URL
-work_url: # work page URL
-keybase_username: # your keybase user name
-wikidata_id: # your wikidata id
-wikipedia_id: # your wikipedia id (Case sensitive)
-stackoverflow_id: # your stackoverflow id
-kaggle_id: # your kaggle id
-lastfm_id: # your lastfm id
-spotify_id: # your spotify id
-pinterest_id: # your pinterest id
-unsplash_id: # your unsplash id
-instagram_id: # your instagram id
-facebook_id: # your facebook id
-youtube_id: # your youtube channel id (youtube.com/@<youtube_id>)
-discord_id: # your discord id (18-digit unique numerical identifier)
-
-#contact_note: >
-# You can even add a little note about which of these is the best way to reach you.
-
-# -----------------------------------------------------------------------------
-# Analytics and search engine verification
-# -----------------------------------------------------------------------------
-
-# For Google Analytics, see https://support.google.com/analytics/answer/10447272?hl=en&ref_topic=14088998&sjid=5129943941510317771-SA#zippy=%2Cgoogle-sites
-# and follow the instructions for Google Sites. You will need to create a Google Analytics property and copy the Google tag ID.
-# your Google Analytics measurement ID (format: G-XXXXXXXXXX)
 google_analytics: G-GSBJCJJNZS
-cronitor_analytics: # cronitor RUM analytics site ID (format: XXXXXXXXX)
 
-# For Google Search Console, see https://support.google.com/webmasters/answer/9008080?hl=en#meta_tag_verification&zippy=%2Chtml-tag
-google_site_verification: # your google-site-verification ID (Google Search Console)
-bing_site_verification: # out your bing-site-verification ID (Bing Webmaster)
-
-# -----------------------------------------------------------------------------
-# Blog
-# -----------------------------------------------------------------------------
-
-blog_name: Andrea's notes # blog_name will be displayed in your blog page
-blog_description: Sparse thoughts on what I find interesting
-permalink: /blog/:year/:title/
-
-# Pagination
-pagination:
-  enabled: true
-
-related_blog_posts:
-  enabled: true
-  max_related: 5
-
-# Giscus comments (RECOMMENDED)
-# Follow instructions on https://giscus.app/ to setup for your repo to fill out the information below.
+# Comments, from GitHub Discussions, on the projects with "comments: true". See https://giscus.app/
 giscus:
   repo: andreacipriani/andreacipriani.github.io
   repo_id: R_kgDOLSpVTw
-  category: Comments # name of the category under which discussions will be created
-  category_id: # leave empty or specify your category_id (see https://giscus.app/)
-  mapping: title # identify discussions by post title
-  strict: 1 # use strict identification mode
-  reactions_enabled: 1 # enable (1) or disable (0) emoji reactions
-  input_position: bottom # whether to display input form below (bottom) or above (top) the comments
-  theme: preferred_color_scheme # name of the color scheme (preferred works well with al-folio light/dark mode)
-  emit_metadata: 0
-  lang: en
+  category: Comments
 
-# -----------------------------------------------------------------------------
-# Collections
-# -----------------------------------------------------------------------------
-
+data_dir: content/data
+collections_dir: content
 collections:
   projects:
     output: true
     permalink: /projects/:path/
+permalink: /blog/:year/:title/
 
-latest_notes:
-  enabled: true
-  scrollable: true # adds a vertical scroll bar if there are more than 3 notes
-  limit: 3 # leave blank to include all the notes
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: note }
+  - scope: { path: "", type: projects }
+    values: { layout: project }
+  - scope: { path: assets }
+    values: { sitemap: false }
 
-# -----------------------------------------------------------------------------
-# Jekyll settings
-# -----------------------------------------------------------------------------
-
-# Markdown and syntax highlight
-markdown: kramdown
-highlighter: rouge
-kramdown:
-  input: GFM
-  syntax_highlighter_opts:
-    css_class: "highlight"
-    span:
-      line_numbers: false
-    block:
-      line_numbers: false
-      start_line: 1
-
-# Includes & excludes
-include: ["_pages"]
 exclude:
+  - content/data
   - Dockerfile
   - docker-compose.yml
   - Gemfile
@@ -167,149 +43,40 @@ exclude:
   - node_modules
   - package.json
   - package-lock.json
-  - purgecss.config.js
   - README.md
   - scripts
   - vendor
-keep_files:
-  - CNAME
-  - .nojekyll
 
-# Plug-ins
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  syntax_highlighter_opts: { css_class: highlight }
+sass:
+  style: compressed
+  sourcemap: never
+
 plugins:
   - jekyll-archives
   - jekyll-email-protect
   - jekyll-feed
-  - jekyll-get-json
   - jekyll-imagemagick
-  - jekyll-link-attributes
   - jekyll-minifier
-  - jekyll-paginate-v2
   - jekyll-sitemap
-  - jemoji
 
-# Sitemap settings
-defaults:
-  - scope:
-      path: "assets"
-    values:
-      sitemap: false
+jekyll-archives:
+  enabled: [year]
+  layouts: { year: archive }
+  permalinks: { year: "/blog/:year/" }
 
-sass:
-  style: compressed
-
-# -----------------------------------------------------------------------------
-# Jekyll Minifier
-# -----------------------------------------------------------------------------
+# Smaller WebP copies of the pictures, used by _plugins/pictures.rb. Needs ImageMagick.
+imagemagick:
+  enabled: true
+  widths: [480, 800, 1400]
+  input_directories: [assets/img/]
+  input_formats: [".jpg", ".jpeg", ".png", ".tiff"] # an animated GIF gets larger as WebP
+  output_formats: { webp: "-quality 85" }
 
 jekyll-minifier:
   exclude: ["robots.txt"]
-  uglifier_args:
-    harmony: true
-
-# -----------------------------------------------------------------------------
-# Jekyll Archives
-# -----------------------------------------------------------------------------
-
-jekyll-archives:
-  enabled: [year, tags, categories] # enables year, tag and category archives (remove if you need to disable one of them).
-  layouts:
-    year: archive-year
-    tag: archive-tag
-    category: archive-category
-  permalinks:
-    year: "/blog/:year/"
-    tag: "/blog/tag/:name/"
-    category: "/blog/category/:name/"
-
-display_tags: [] # only list tags used by a post, the others have no page; these tags will be displayed on the front page of your blog
-display_categories: [] # these categories will be displayed on the front page of your blog
-
-# -----------------------------------------------------------------------------
-# Jekyll Link Attributes
-# -----------------------------------------------------------------------------
-
-# These are the defaults
-external_links:
-  enabled: true
-  rel: external nofollow noopener
-  target: _blank
-  exclude:
-
-# -----------------------------------------------------------------------------
-# Responsive WebP Images
-# -----------------------------------------------------------------------------
-
-# MAKE SURE imagemagick is installed and on your PATH before enabling imagemagick. In a terminal, run:
-#   convert -version
-imagemagick:
-  enabled: true # enables responsive images for your site (recommended, see https://github.com/alshedivat/al-folio/issues/537)
-  widths:
-    - 480
-    - 800
-    - 1400
-  input_directories:
-    - assets/img/
-  # GIFs are left out: the animated WebP versions came out up to 4x larger than the GIF
-  input_formats:
-    - ".jpg"
-    - ".jpeg"
-    - ".png"
-    - ".tiff"
-  output_formats:
-    webp: "-quality 85"
-
-# Lazy loading images
-#   If you enable lazy loading, all images will add the loading="lazy" attribute.
-#   This will make your site load faster, but it may not be supported in all browsers.
-#   You can also set loading="" to other values for specific images to override the default behavior.
-#   Options: "auto", "eager", "lazy"
-#   See https://web.dev/browser-level-image-lazy-loading/ for more information.
-lazy_loading_images: true # enables lazy loading of images (recommended)
-
-# -----------------------------------------------------------------------------
-# Optional Features
-# -----------------------------------------------------------------------------
-
-enable_google_analytics: true # enables google analytics
-enable_cronitor_analytics: false # enables cronitor RUM analytics
-enable_google_verification: false # enables google site verification
-enable_bing_verification: false # enables bing site verification
-enable_darkmode: true # enables switching between light/dark modes
-enable_navbar_social: false # enables displaying social links in the navbar on the about page
-enable_project_categories: true # enables categorization of projects into multiple categories
-enable_progressbar: true # enables a horizontal progress bar linked to the vertical scroll position
-
-# -----------------------------------------------------------------------------
-# Library versions (loaded from cdn.jsdelivr.net)
-# -----------------------------------------------------------------------------
-
-jquery:
-  version: "3.8.0" # Bootstrap 4 and MDB 4 do not support jQuery 4
-  integrity: "sha256-Qsm+tn0R947bY3ltDZv7B00PwaILR61y/Lf7Dz3Gpv4="
-mdb: # only the CSS is used
-  version: "4.20.0"
-  integrity: "sha256-jpjYvU3G3N6nrrBwXJoVEYI/0zw8htfFnhT9ljN3JJw="
-
-# -----------------------------------------------------------------------------
-# CV
-# -----------------------------------------------------------------------------
-
-# If this file cannot be read, the CV page is built empty without an error.
-# That happens when the shell locale is not UTF-8 (LANG=C.UTF-8 fixes it).
-jekyll_get_json:
-  - data: resume
-    json: assets/json/resume.json # it can also be an url
-jsonresume:
-  - basics
-  - work
-  - education
-  - publications
-  - projects
-  - volunteer
-  - awards
-  - certificates
-  - skills
-  - languages
-  - interests
-  - references
+  compress_css: false # Sass does it, and this one breaks calc()

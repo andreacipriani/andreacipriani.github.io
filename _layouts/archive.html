@@ -1,0 +1,8 @@
+---
+layout: default
+---
+<div class="wide">
+  <h1>{{ page.date | date: '%Y' }}</h1>
+  <p class="lead">An archive of notes from this year</p>
+  {% include note-list.html notes=page.posts %}
+</div>

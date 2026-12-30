@@ -1,0 +1,28 @@
+---
+layout: default
+---
+{% assign note = site.posts.first %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>{{ site.title | replace: ' ', '<br>' }}</h1>
+    <p>{{ page.intro }}</p>
+  </div>
+  {% if note %}
+    <a class="latest" href="{{ note.url | relative_url }}">latest note<em>{{ note.title }}</em></a>
+  {% endif %}
+  <canvas class="ink" data-ink="sea" aria-hidden="true"></canvas>
+</section>
+
+<section class="about">
+  <figure class="portrait">
+    <div>
+      {{ page.photo | picture: site.title }}
+      {% if page.photo_hover %}{{ page.photo_hover | picture: '' }}{% endif %}
+    </div>
+    <figcaption>{{ page.facts | join: '<br>' }}</figcaption>
+  </figure>
+  <div class="prose">
+    {{ content }}
+    <p class="contact">{{ page.contact }} <a href="mailto:{{ site.email | encode_email }}">Get in touch</a></p>
+  </div>
+</section>

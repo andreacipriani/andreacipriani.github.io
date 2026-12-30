@@ -1,0 +1,40 @@
+---
+title: Memore.ai
+description: Memore. Me, more.
+image: /assets/img/memore.png
+importance: 3
+category: side-projects
+tags: [iOS, SwiftUI, AI]
+comments: true
+---
+
+One of the ideas I have been thinking about for a long time is _Memore_: a product to improve yourself in a data-oriented way, with the support of an AI coach.
+
+![Memore repo](/assets/img/memore-repo.png "Work in progress — not available yet.")
+
+#### Self improvement
+
+Self-improvement is a crowded space — habits apps, health wearables, AI coaching. Yet most tools only scratch the surface: fitness data is easy to collect, but the metrics that actually matter (mood, energy, focus, life satisfaction) still require manual effort and rarely get tracked consistently.
+
+Despite all of this, I think that we are still missing the opportunity of collecting the most important data, the data about ourselves and our life. While wearables started collecting some of it, mostly related to fitness and health, and [whoop](https://www.whoop.com/) brought data analysis and coaching to the next level, there is still plenty of important metrics that we are missing, some of which require manual data entry and are hard to track.
+
+One example is your daily mood, one of the key metrics you want to optimize for. Apple has recently added a feature for tracking it in the Health app, but it doesn't look like they found a way of making this an engaging experience yet.
+
+![Memore repo](/assets/img/apple-mood.gif "Apple integrated logging moods into their Health app.")
+
+#### Memore
+
+The name: [Memore](https://en.wiktionary.org/wiki/memore) in Latin means "retaining memory", that refers to the act of collecting meaningful data about ourselves; but if you read _Memore_ in English, as "Me, more" - that is the effect of using the data to set up good habits and work towards a better version of yourself. I love this name for the idea and I've reserved a domain for it at [www.memore.ai](http://www.memore.ai) :)
+
+The idea could be summarized as follows:
+
+1.  Collect data about your life, health and fitness in a private and automated way through integrations with wearables and external systems
+2.  Collect manual data - using a human-like chat interface - for habit tracking, mood and other metrics that can't be automated yet
+3.  Improve yourself with an AI life coach: smart motivational customized messages at the right time could help you make informed decisions, stick to your habits and reach your goals
+4.  Run A/B tests on yourself. Do you improve your mood by avoiding more than 3 hours of screen time? Do you sleep better when you go to the gym? What is too much social activity for you in a week? Test it.
+
+#### What do you think?
+
+If you're keen on being a early bird and try out the prototype on Telegram, or just wanna chat about this idea, give me a shout or drop a comment!
+
+[comment]: # "TODO: add screenshot of telegram chat, talk about chat as input"

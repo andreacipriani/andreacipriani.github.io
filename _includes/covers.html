@@ -1,0 +1,12 @@
+<div class="fav-list">
+  {% for item in include.items %}
+    {% capture imdb %}https://www.imdb.com/title/{{ item.imdb }}/{% endcapture %}
+    <a class="fav-item" href="{{ item.url | default: imdb }}" target="_blank" rel="noopener">
+      <span class="fav-item-cover" aria-hidden="true"
+        >{{ item.title | escape }}{% if item.image and item.image != '' %}<img src="{{ item.image }}" alt="" loading="lazy">{% endif %}</span
+      >
+      <strong>{{ item.title | escape }}</strong>
+      {% if item.subtitle %}<em>{{ item.subtitle | escape }}</em>{% endif %}
+    </a>
+  {% endfor %}
+</div>

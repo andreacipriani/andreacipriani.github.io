@@ -1,0 +1,9 @@
+# The demos and ideas at the end of /projects/.
+- title: The Tree of Abstraction
+  url: /abstraction/
+  description: A ladder of abstraction. Start from onions and fennel and climb, concept after concept, towards the most abstract idea of all.
+  tags: [interactive, demo]
+- title: Parole
+  url: /parole/
+  description: A game of words against time. Type something before the timer runs out, and never repeat the same word twice. How long can you last?
+  tags: [game]

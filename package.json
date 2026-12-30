@@ -1,12 +1,11 @@
 {
   "private": true,
   "scripts": {
-    "purgecss": "purgecss -c purgecss.config.js",
     "format": "prettier --write ."
   },
   "devDependencies": {
     "@shopify/prettier-plugin-liquid": "1.11.9",
     "prettier": "3.10.3",
-    "purgecss": "9.1.0"
+    "yaml": "2.9.1"
   }
 }

@@ -21,16 +21,15 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           fail: true
-          # The excluded md files contain liquid tags. Links within the site are skipped here,
+          # The excluded folders contain Liquid tags. Links within the site are skipped here,
           # "Check for broken links on site" covers them after each deploy.
           args: >-
             --base-url https://andreacipriani.github.io
             --exclude '^https://andreacipriani\.github\.io'
             --exclude-loopback
-            --exclude-path _pages/404.md
-            --exclude-path _pages/notes.md
-            --exclude-path _pages/books.md
-            --exclude-path _pages/spots.md
+            --exclude-path _layouts
+            --exclude-path _includes
+            --exclude-path node_modules
             --accept 200,202,403,429
             --verbose
             --no-progress

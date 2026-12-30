@@ -1,10 +1,9 @@
 // Entry point for /world/, /books/, /movies/, /quotes/ and /spots/: the same piazza, starting in the square, in one of its
-// rooms or in the tram. The movies, the quotes and the spots come with the page, the books from a file. The list under the room works without WebGL.
-import { parseBooks } from "./books-data.js";
+// rooms or in the tram. What is in them comes with the page, from the lists in
+// content/data/. The list under the room is part of the page and works without WebGL.
 import { loadPaintedFonts, loadSiteFonts } from "./fonts.js";
 
 const stage = document.getElementById("fav-stage");
-const list = document.getElementById("fav-list");
 const startIn = stage.dataset.start;
 
 const read = (id) => JSON.parse(document.getElementById(id).textContent);
@@ -19,54 +18,10 @@ function areasOf(items) {
   return areas;
 }
 
-async function loadBooks() {
-  const res = await fetch(stage.dataset.source);
-  if (!res.ok) throw new Error(`Bookshelf: ${res.status}`);
-  return parseBooks(await res.text());
-}
-
-function listBooks(books) {
-  const entry = (book) => {
-      const a = document.createElement("a");
-      a.className = "fav-item";
-      a.href = book.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      const cover = document.createElement("span");
-      cover.className = "fav-item-cover";
-      cover.textContent = book.title;
-      if (book.image) {
-        const img = new Image();
-        img.loading = "lazy";
-        img.alt = "";
-        img.onload = () => img.naturalWidth < 20 && img.remove();
-        img.onerror = () => img.remove();
-        img.src = book.image;
-        cover.append(img);
-      }
-      const title = document.createElement("strong");
-      title.textContent = book.title;
-      const author = document.createElement("em");
-      author.textContent = book.subtitle;
-      a.append(cover, title, author);
-      return a;
-  };
-  list.replaceChildren(
-    ...areasOf(books).flatMap(({ name, items }) => {
-      const heading = document.createElement("h3");
-      heading.textContent = name;
-      const grid = document.createElement("div");
-      grid.className = "fav-list";
-      grid.append(...items.map(entry));
-      return [heading, grid];
-    })
-  );
-}
-
 const readMovies = () =>
-  read("world-movies").map(({ id, title, image }) => ({
+  read("world-movies").map(({ imdb, title, image = "" }) => ({
     title,
-    url: `https://www.imdb.com/title/${id}/`,
+    url: `https://www.imdb.com/title/${imdb}/`,
     image,
     // Amazon sizes images from the file name: ask for a larger one first.
     covers: image ? [image.replace(/\._V1_.*\.jpg$/, "._V1_UY700_.jpg"), image] : [],
@@ -113,13 +68,6 @@ function asked() {
 }
 
 async function start() {
-  const loading = loadBooks();
-  loading.catch(() => {});
-  if (startIn === "library")
-    loading.then(listBooks).catch((error) => {
-      console.error(error);
-      list.textContent = "Could not load bookshelf.";
-    });
   if (!hasWebGL()) return stage.classList.add("is-unavailable");
   await asked();
   try {
@@ -128,17 +76,16 @@ async function start() {
       Promise.all([loadPaintedFonts(stage.dataset.fonts), loadSiteFonts()]),
       new Promise((r) => setTimeout(r, 8000)),
     ]).catch(() => {});
-    const [{ createTown }, { buildLibrary }, { buildVideoStore }, { buildGallery }, { buildStreet, KINDS }, books] = await Promise.all([
+    const [{ createTown }, { buildLibrary }, { buildVideoStore }, { buildGallery }, { buildStreet, KINDS }] = await Promise.all([
       import("./town.js"),
       import("./library.js"),
       import("./videostore.js"),
       import("./gallery.js"),
       import("./streets.js"),
-      loading,
       fonts,
     ]);
     const sections = [
-      { key: "library", items: books, build: buildLibrary, linkLabel: "View on Goodreads" },
+      { key: "library", items: read("world-books"), build: buildLibrary, linkLabel: "View on Goodreads" },
       { key: "videostore", items: readMovies(), build: buildVideoStore, linkLabel: "View on IMDb" },
       { key: "gallery", items: readQuotes(), build: buildGallery },
       ...readSpots(KINDS).map(({ key, name, items }) => ({ key, items, street: true, build: buildStreet(key, name), linkLabel: "Open in Google Maps" })),

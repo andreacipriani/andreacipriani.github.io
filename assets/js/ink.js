@@ -1,0 +1,254 @@
+// The brush paintings: <canvas class="ink" data-ink="sea">. They are drawn with the colours of the theme, stroke by stroke
+// while you look, and are the same at every visit. To add one, write a generator in PAINTINGS and use its name, for a note as
+// "ink: name" at the top of its file.
+
+const BUDGET = 7; // milliseconds of painting in a frame
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+function painter(canvas) {
+  const { width: W, height: H } = canvas.getBoundingClientRect();
+  if (!W || !H) return null;
+  const density = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * density);
+  canvas.height = Math.round(H * density);
+  const g = canvas.getContext("2d");
+  g.scale(density, density);
+  const colours = getComputedStyle(canvas);
+  const ink = colours.getPropertyValue("--ink").trim();
+  const red = colours.getPropertyValue("--red").trim();
+
+  let seed = 11 + 7919 * Number(canvas.dataset.seed || 4);
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const table = Array.from({ length: 4096 }, random);
+  const noise = (x) => {
+    const i = Math.floor(x);
+    const f = x - i;
+    const u = f * f * (3 - 2 * f);
+    return table[i & 4095] * (1 - u) + table[(i + 1) & 4095] * u;
+  };
+
+  // One loaded brush: many bristles along a path, running dry on the way. path(t) gives [x, y, width] for t from 0 to 1.
+  function* brush(path, width, { load = 1, dry = 0.5, length = W, step = 4, colour = ink } = {}) {
+    const n = Math.ceil(width * 1.1);
+    const shift = random() * 900;
+    const bristles = Array.from({ length: n }, (_, i) => {
+      const o = i / n - 0.5;
+      const edge = 1 - Math.pow(Math.abs(o) * 2, 5);
+      return {
+        o,
+        i,
+        edge,
+        wet: noise(shift + i * 0.13) * 0.6 + random() * 0.4,
+        seed: random() * 3000,
+        from: random() * 0.03 * (1 - edge * 0.6),
+        to: 1 - random() * 0.1 * (1.3 - edge),
+        line: 0.7 + random() * 1.6,
+        last: null,
+      };
+    });
+    for (let x = 0; x <= length; x += step) {
+      const t = x / length;
+      const [px, py, scale = 1] = path(t);
+      g.strokeStyle = colour;
+      for (const b of bristles) {
+        if (t < b.from || t > b.to) continue;
+        const qx = px + (noise(b.seed + x * 0.01) - 0.5) * 2;
+        const qy = py + b.o * width * scale + (noise(b.seed + x * 0.02) - 0.5) * 2.5;
+        const wet = b.wet + 0.55 * noise(shift + t * 9 + b.i * 0.05) - dry * (0.25 + t * 0.95);
+        if (b.last && wet > 0.18) {
+          g.globalAlpha = Math.max(0, Math.min(1, load * (0.35 + wet) * b.edge));
+          g.lineWidth = b.line;
+          g.beginPath();
+          g.moveTo(b.last[0], b.last[1]);
+          g.lineTo(qx, qy);
+          g.stroke();
+        }
+        b.last = [qx, qy];
+      }
+      yield;
+    }
+    g.globalAlpha = 1;
+  }
+
+  const dot = (x, y, r, colour = red) => {
+    g.globalAlpha = 1;
+    g.fillStyle = colour;
+    g.beginPath();
+    g.arc(x, y, r, 0, 7);
+    g.fill();
+  };
+
+  function splatter(x, y, n, spread, colour) {
+    for (let i = 0; i < n; i++) {
+      const a = random() * 6.3;
+      const r = spread * random() * random();
+      g.globalAlpha = 0.5 + random() * 0.5;
+      g.fillStyle = colour;
+      g.beginPath();
+      g.ellipse(x + Math.cos(a) * r * 2, y + Math.sin(a) * r * 0.6, 0.5 + random() ** 2 * 3, 0.5 + random() ** 2 * 2, a, 0, 6.3);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+
+  return { W, H, g, ink, red, random, noise, brush, dot, splatter, data: canvas.dataset };
+}
+
+const PAINTINGS = {
+  // A swimmer far out.
+  *sea({ W, H, random, noise, brush, dot }) {
+    const small = W < 700;
+    const strokes = 12;
+    const widest = Math.min(small ? 84 : 135, H * 0.3);
+    const bottom = H - widest * 0.62;
+    for (let i = 0; i < strokes; i++) {
+      const t = i / (strokes - 1);
+      const y = 22 + (bottom - 22) * Math.pow(t, 1.4);
+      const width = 13 + t * (widest - 13);
+      const phase = random() * 99;
+      const shift = (random() - 0.5) * W * 0.35 * (1 - t * 0.6);
+      const back = i % 2;
+      const path = (u) => [
+        (back ? 1 - u : u) * W * 1.15 - W * 0.075 + shift,
+        y + Math.sin(u * 5 + phase) * (3 + t * 18) + (noise(phase + u * 5) - 0.5) * (4 + t * 30),
+        0.75 + 0.5 * noise(phase + u * 4),
+      ];
+      yield* brush(path, width, { load: 0.22 + t * 0.85, dry: 0.72 - t * 0.35, length: W * 1.15, step: 5 });
+      if (i === 4) dot(W * (small ? 0.74 : 0.69), 22 + (bottom - 22) * 0.13, small ? 8 : 12);
+    }
+    dot(W * (small ? 0.74 : 0.69), 22 + (bottom - 22) * 0.13, small ? 8 : 12);
+  },
+
+  // Achilles, quick and red, and the tortoise he does not reach.
+  *tortoise({ W, H, g, red, brush, splatter }) {
+    const s = Math.min(W / 440, H / 330);
+    g.translate((W - 440 * s) / 2, (H - 330 * s) / 2);
+    g.scale(s, s);
+    const x = 40;
+    const y = 200;
+    for (let r = 0; r < 4; r++) {
+      const shell = (u) => {
+        const a = Math.PI * (1 - u);
+        return [x + 150 + Math.cos(a) * (150 - r * 38), y - Math.sin(a) * (128 - r * 33), 0.55 + 0.45 * Math.sin(Math.PI * u)];
+      };
+      yield* brush(shell, 46, { dry: 0.3, length: 480 - r * 110, step: 3 });
+    }
+    yield* brush((u) => [x - 22 + u * 350, y + 14 + Math.sin(u * 6) * 3], 20, { dry: 0.35, length: 350 });
+    yield* brush((u) => [x + 300 + u * 84, y + 2 - Math.sin(u * 2.1) * 46, 0.7 + u * 0.75], 40, { dry: 0, length: 110, step: 2 });
+    for (const leg of [34, 222]) yield* brush((u) => [x + leg + u * 44, y + 40 + u * 3], 38, { dry: 0.1, length: 44, step: 2 });
+    yield* brush((u) => [4 + u * 392, y + 106 - Math.sin(u * 2.6) * 14, 1 - u * 0.55], 13, { dry: 0.55, length: 392, step: 3, colour: red });
+    splatter(404, y + 98, 20, 24, red);
+  },
+
+  // The tree of abstraction, with a red fruit for each project.
+  *tree({ W, H, g, ink, random, dot, data }) {
+    const s = Math.min(W / 660, H / 740);
+    g.translate((W - 660 * s) / 2, H - 740 * s);
+    g.scale(s, s);
+    const tips = [];
+    let branches = [{ x: 335, y: 745, a: -1.6, l: 152, w: 40 }];
+    for (let level = 7; level >= 0; level--) {
+      const next = [];
+      for (const { x, y, a, l, w } of branches) {
+        const x2 = x + Math.cos(a) * l;
+        const y2 = y + Math.sin(a) * l;
+        const bend = (random() - 0.5) * l * 0.35;
+        const n = Math.ceil(w * 1.6) + 1;
+        g.strokeStyle = ink;
+        for (let i = 0; i < n; i++) {
+          const o = (i / n - 0.5) * w;
+          const ox = -Math.sin(a) * o;
+          const oy = Math.cos(a) * o;
+          g.globalAlpha = 0.45 + random() * 0.5;
+          g.lineWidth = 0.6 + random() * 1.7;
+          g.beginPath();
+          g.moveTo(x + ox, y + oy);
+          g.quadraticCurveTo((x + x2) / 2 + bend + ox, (y + y2) / 2 + bend * 0.4 + oy, x2 + ox * 0.66, y2 + oy * 0.66);
+          g.stroke();
+        }
+        const children = level > 4 ? 2 : 2 + (random() > 0.6);
+        for (let i = 0; i < children; i++)
+          next.push({
+            x: x2,
+            y: y2,
+            a: a + (i - (children - 1) / 2) * (0.62 + random() * 0.35) + (random() - 0.5) * 0.25,
+            l: l * (0.7 + random() * 0.14),
+            w: w * 0.64,
+          });
+        if (!level) tips.push([x2, y2]);
+        yield;
+      }
+      branches = next;
+      for (let i = 0; i < 6; i++) yield "pause";
+    }
+    const reachable = tips.filter(([x, y]) => x > 14 && x < 646 && y > 14).sort((a, b) => a[0] - b[0]);
+    const count = Number(data.count) || 7;
+    for (let i = 0; i < count; i++) {
+      const [x, y] = reachable[Math.floor((reachable.length * (i + 0.4)) / (count + 0.4))];
+      dot(x, y + 5, 7 + random() * 4);
+      yield "pause";
+    }
+  },
+
+  // One stroke, as wide as its canvas.
+  *stroke({ W, H, ink, red, random, brush, splatter, data }) {
+    const colour = "mark" in data ? red : ink;
+    const width = Math.min(48, H * 0.66);
+    const phase = random() * 6;
+    const length = W - 14;
+    yield* brush((u) => [2 + u * length, H / 2 + Math.sin(u * 4 + phase) * 4], width, { dry: 0.42, length, step: 3, colour });
+    splatter(W - 12, H / 2, 6, 10, colour);
+  },
+};
+
+const running = new Map();
+
+function paint(canvas, animate = !still.matches) {
+  cancelAnimationFrame(running.get(canvas));
+  const tools = painter(canvas);
+  const painting = PAINTINGS[canvas.dataset.ink] ?? PAINTINGS.stroke;
+  if (!tools) return;
+  const strokes = painting(tools);
+  if (!animate) {
+    while (!strokes.next().done);
+    return;
+  }
+  const frame = () => {
+    const end = performance.now() + BUDGET;
+    let step;
+    do step = strokes.next();
+    while (!step.done && step.value !== "pause" && performance.now() < end);
+    if (!step.done) running.set(canvas, requestAnimationFrame(frame));
+  };
+  frame();
+}
+
+const canvases = [...document.querySelectorAll("canvas.ink")];
+const widths = new Map();
+
+const seen = new IntersectionObserver((entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    seen.unobserve(target);
+    widths.set(target, target.clientWidth);
+    paint(target);
+  }
+});
+canvases.forEach((canvas) => seen.observe(canvas));
+
+// Only a change in width counts: on a phone the height moves with the address bar.
+let waiting;
+addEventListener("resize", () => {
+  clearTimeout(waiting);
+  waiting = setTimeout(() => {
+    for (const [canvas, width] of widths) {
+      if (canvas.clientWidth === width) continue;
+      widths.set(canvas, canvas.clientWidth);
+      paint(canvas, false);
+    }
+  }, 150);
+});
+
+new MutationObserver(() => {
+  for (const canvas of widths.keys()) paint(canvas, false);
+}).observe(document.documentElement, { attributeFilter: ["data-theme"] });

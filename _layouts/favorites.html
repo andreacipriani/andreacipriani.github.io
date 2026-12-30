@@ -1,0 +1,67 @@
+---
+layout: default
+---
+<div class="wide fav-title">
+  <h1>{{ page.title }}</h1>
+  <p class="lead">{{ page.description }}</p>
+</div>
+
+{% include piazza.html %}
+
+<div class="wide">
+  {% case page.room %}
+    {% when 'library' %}
+      <div id="fav-list">
+        {% assign areas = site.data.bookshelf | group_by: 'area' %}
+        {% for area in areas %}
+          <h2>{{ area.name }}</h2>
+          {% include covers.html items=area.items %}
+        {% endfor %}
+      </div>
+    {% when 'videostore' %}
+      <div id="fav-list">{% include covers.html items=site.data.movies.favorites %}</div>
+    {% when 'gallery' %}
+      <div id="fav-list" class="quotes">
+        {% for section in site.data.quotes %}
+          <section>
+            <h2>{{ section.title }}</h2>
+            {% if section.note %}<p class="small">{{ section.note }}</p>{% endif %}
+            {% for quote in section.quotes %}
+              <figure class="quote" lang="{{ section.lang }}">
+                <blockquote>{{ quote.text | escape }}</blockquote>
+                <figcaption>{{ quote.author }}</figcaption>
+              </figure>
+            {% endfor %}
+          </section>
+        {% endfor %}
+      </div>
+    {% when 'tram' %}
+      <div id="fav-list">
+        <p>{{ page.list_intro }}</p>
+        {% for city in site.data.spots %}
+          <section class="city">
+            <h2>{{ city.name }} {{ city.flag }}</h2>
+            <iframe src="https://www.google.com/maps/d/embed?mid={{ city.map }}&ehbc=2E312F" title="Map of {{ city.name }}" allowfullscreen loading="lazy"></iframe>
+            {% for group in city.groups %}
+              <h3>{{ group.name }}</h3>
+              <ul>
+                {% for place in group.places %}
+                  <li>
+                    <a href="https://www.google.com/maps/search/{{ place.name | url_encode }}/@{{ place.lat }},{{ place.lng }},17z" target="_blank" rel="noopener"
+                      >{{ place.name | escape }}</a
+                    >
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endfor %}
+          </section>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>
+        As plain lists: <a href="{{ '/books/' | relative_url }}#fav-list">books</a>, <a href="{{ '/movies/' | relative_url }}#fav-list">movies</a>,
+        <a href="{{ '/quotes/' | relative_url }}#fav-list">quotes</a>, <a href="{{ '/spots/' | relative_url }}#fav-list">spots</a>.
+      </p>
+  {% endcase %}
+  <div class="prose">{{ content }}</div>
+</div>

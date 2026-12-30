@@ -33,11 +33,6 @@ jobs:
         uses: ruby/setup-ruby@v1 # reads .ruby-version
         with:
           bundler-cache: true
-      - name: Setup Node 📦
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
       - name: Install ImageMagick 🖼️
         run: |
           sudo apt-get update -q
@@ -48,10 +43,6 @@ jobs:
         run: bundle exec jekyll build
         env:
           JEKYLL_ENV: production
-      - name: Purge unused CSS 🧹
-        run: |
-          npm ci
-          npm run purgecss
       - name: Deploy 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4

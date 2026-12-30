@@ -1,21 +1,27 @@
-// Refreshes the data behind /books/ and /movies/. Runs monthly in .github/workflows/sync-favorites.yml.
+// Refreshes the lists behind /books/ and /movies/. Runs monthly in .github/workflows/sync-favorites.yml.
 //
-// Books: reads Andrea's shelves from the public Goodreads widget into assets/data/goodreads.csv. The "Area" column says which
-//         side of the library a book is on, literature or nonfiction. It is looked up once; correct it by hand and it stays.
-// Movies: turns the IMDb export in assets/data/imdb.csv, when there is one, into _data/movies.json.
+// Books: reads Andrea's shelves from the public Goodreads widget into content/data/books.yml: new ratings, and new books at the
+//         top. "area" says which side of the library a book is on, literature or nonfiction. It is looked up once; correct it by
+//         hand and it stays.
+// Movies: adds the IMDb export in content/data/imdb.csv, when there is one, to content/data/movies.yml.
 //         IMDb does not allow automated reading of its pages, so that export has to be downloaded by hand.
+//
+// Comments and everything else written by hand in the two files are left as they are.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { parseDocument } from "yaml";
 
 const GOODREADS_USER = "51137577";
 const SHELVES = ["read", "currently-reading"];
 const MIN_MOVIE_RATING = 8;
-const MIN_BOOK_RATING = 4; // the ones on the site, see assets/js/favorites/books-data.js
+const MIN_BOOK_RATING = 4; // the ones on the site, see _plugins/favorites.rb
 
 const path = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
-const BOOKS = path("assets/data/goodreads.csv");
-const IMDB_EXPORT = path("assets/data/imdb.csv");
-const MOVIES = path("_data/movies.json");
+const BOOKS = path("content/data/books.yml");
+const MOVIES = path("content/data/movies.yml");
+const IMDB_EXPORT = ["content/data/imdb.csv", "assets/data/imdb.csv"].map(path).find(existsSync); // the second is where it used to go
+
+const write = (doc) => doc.toString({ lineWidth: 0, flowCollectionPadding: false });
 
 export function parseCSV(text) {
   const rows = [[""]];
@@ -32,8 +38,6 @@ export function parseCSV(text) {
   }
   return rows.filter((r) => r.length > 1);
 }
-
-const toCSV = (rows) => rows.map((r) => r.map((v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)).join(",") + "\n").join("");
 
 const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const decode = (html) =>
@@ -82,41 +86,36 @@ async function fetchShelf(shelf) {
   });
   const res = await fetch(`https://www.goodreads.com/review/custom_widget/${GOODREADS_USER}?${query}`, { signal: AbortSignal.timeout(30000) });
   if (!res.ok) throw new Error(`Goodreads: ${res.status} for shelf ${shelf}`);
-  return parseWidget(await res.text()).map((book) => ({ ...book, shelf }));
+  return parseWidget(await res.text());
 }
 
 // Updates the ratings of known books and puts new ones first. Books missing from the shelves are left alone.
-export function mergeBooks(csv, books) {
-  const [header, ...rows] = parseCSV(csv);
-  for (const name of ["Cover", "Area"]) if (!header.includes(name)) header.push(name);
-  for (const row of rows) while (row.length < header.length) row.push(""); // a column may be new
-  const at = Object.fromEntries(header.map((name, i) => [name, i]));
-  const known = new Map(rows.map((r) => [r[at["Book Id"]], r]));
+export function mergeBooks(doc, books) {
+  const list = doc.get("books");
+  const known = new Map(list.items.map((item) => [String(item.get("goodreads")), item]));
   const added = [];
   const log = [];
-  for (const { id, title, author, rating, cover, shelf } of books) {
+  for (const { id, title, author, rating, cover } of books) {
     // Without a cover there is no id, and an unrated book is not needed yet.
     if (!id) {
       if (title) log.push(`! skipped, no cover on Goodreads: ${title}`);
       continue;
     }
-    const row = known.get(id);
-    if (row) {
-      const old = row[at["My Rating"]];
-      if (Number(old) === rating) continue;
-      row[at["My Rating"]] = String(rating);
+    const book = known.get(id);
+    if (book) {
+      const old = book.get("rating");
+      if (old === rating) continue;
+      book.set("rating", rating);
       log.push(`~ ${title}: ${old} to ${rating}`);
     } else if (rating) {
-      const fresh = header.map(() => "");
-      Object.entries({ "Book Id": id, Title: title, Author: author, "My Rating": String(rating), "Exclusive Shelf": shelf, Cover: cover }).forEach(
-        ([name, value]) => (fresh[at[name]] = value)
-      );
+      const fresh = doc.createNode({ title, author, rating, goodreads: Number(id), cover });
       known.set(id, fresh);
       added.push(fresh);
       log.push(`+ ${title}: ${rating}`);
     }
   }
-  return { csv: log.some((l) => l[0] !== "!") ? toCSV([header, ...added, ...rows]) : csv, log };
+  list.items.unshift(...added);
+  return log;
 }
 
 // Library records of a book, { ddc, subjects }, to "literature", "nonfiction" or "" when they do not say.
@@ -170,55 +169,57 @@ async function lookUpArea(title, author) {
 
 // Fills in the area of the books on the site that have none. One that is not found stays empty, which the site shows under
 // literature, and is looked up again the next time.
-export async function fillAreas(csv, lookUp = lookUpArea) {
-  const [header, ...rows] = parseCSV(csv);
-  const at = Object.fromEntries(header.map((name, i) => [name, i]));
+export async function fillAreas(doc, lookUp = lookUpArea) {
   const log = [];
-  for (const row of rows) {
-    if (row[at.Area] || !(Number(row[at["My Rating"]]) >= MIN_BOOK_RATING)) continue;
-    row[at.Area] = await lookUp(row[at.Title], row[at.Author]);
-    log.push(`${row[at.Area] ? "~" : "!"} ${row[at.Title]}: ${row[at.Area] || "no area found, shown under literature"}`);
+  for (const book of doc.get("books").items) {
+    if (book.get("area") || book.get("hidden") || !(book.get("rating") >= MIN_BOOK_RATING)) continue;
+    const area = await lookUp(book.get("title"), book.get("author"));
+    if (area) book.set("area", area);
+    log.push(`${area ? "~" : "!"} ${book.get("title")}: ${area || "no area found, shown under literature"}`);
   }
-  return { csv: log.some((l) => l[0] !== "!") ? toCSV([header, ...rows]) : csv, log };
+  return log;
 }
 
 // Adds the liked films of the export to the favorites, top rated first. Within a rating the order in the file is kept, since it
 // is chosen by hand, and new films go last, the least voted (least mainstream) first. Films under "hidden" never come back.
 // Films picked by hand stay whatever their rating, and "rank" places a film as if it had that rating. The export has no posters.
-export function mergeMovies(csv, { favorites, hidden }) {
+export function mergeMovies(csv, doc) {
   const [header, ...rows] = parseCSV(csv);
   for (const name of ["Const", "Your Rating", "Num Votes", "Title", "Title Type"])
     if (!header.includes(name)) throw new Error(`IMDb export: no "${name}" column`);
   const films = rows.map((r) => Object.fromEntries(header.map((name, i) => [name, r[i] ?? ""])));
   const ratings = new Map(films.map((f) => [f.Const, Number(f["Your Rating"])]));
-  const skip = new Set([...favorites.map((m) => m.id), ...hidden.map((m) => m.id ?? m.title)]);
-  const kept = favorites
-    .map((m) => (ratings.has(m.id) ? { ...m, rating: ratings.get(m.id) } : m))
-    .filter((m) => m.picked || m.rating >= MIN_MOVIE_RATING);
+  const favorites = doc.get("favorites");
+  const skip = new Set([...favorites.items.map((m) => m.get("imdb")), ...doc.get("hidden").items.map((m) => m.get("imdb") ?? m.get("title"))]);
+  for (const film of favorites.items) {
+    const rating = ratings.get(film.get("imdb"));
+    if (rating && rating !== film.get("rating")) film.set("rating", rating);
+  }
+  const kept = favorites.items.filter((m) => m.get("picked") || m.get("rating") >= MIN_MOVIE_RATING);
   const added = films
     .filter((f) => Number(f["Your Rating"]) >= MIN_MOVIE_RATING && /^(tv ?)?movie$/i.test(f["Title Type"]))
     .filter((f) => !skip.has(f.Const) && !skip.has(f.Title))
     .sort((a, b) => Number(a["Num Votes"]) - Number(b["Num Votes"]))
-    .map((f) => ({ id: f.Const, title: f.Title, rating: Number(f["Your Rating"]), image: "" }));
-  const rank = (m) => m.rank ?? m.rating ?? MIN_MOVIE_RATING;
-  return { favorites: [...kept, ...added].sort((a, b) => rank(b) - rank(a)), hidden };
+    .map((f) => doc.createNode({ title: f.Title, rating: Number(f["Your Rating"]), imdb: f.Const }));
+  const rank = (m) => m.get("rank") ?? m.get("rating") ?? MIN_MOVIE_RATING;
+  favorites.items = [...kept, ...added].sort((a, b) => rank(b) - rank(a));
 }
 
 async function main() {
-  if (existsSync(IMDB_EXPORT)) {
-    const old = JSON.parse(readFileSync(MOVIES, "utf8"));
-    const movies = mergeMovies(readFileSync(IMDB_EXPORT, "utf8"), old);
-    writeFileSync(MOVIES, JSON.stringify(movies, null, 2) + "\n");
-    console.log(`Movies: ${old.favorites.length} before, ${movies.favorites.length} now`);
+  if (IMDB_EXPORT) {
+    const movies = parseDocument(readFileSync(MOVIES, "utf8"));
+    const before = movies.get("favorites").items.length;
+    mergeMovies(readFileSync(IMDB_EXPORT, "utf8"), movies);
+    writeFileSync(MOVIES, write(movies));
+    console.log(`Movies: ${before} before, ${movies.get("favorites").items.length} now`);
   }
 
-  const books = (await Promise.all(SHELVES.map(fetchShelf))).flat();
-  if (!books.length) throw new Error("Goodreads: the shelves came back empty");
-  const merged = mergeBooks(readFileSync(BOOKS, "utf8"), books);
-  const { csv, log: areas } = await fillAreas(merged.csv);
-  const log = [...merged.log, ...areas];
-  writeFileSync(BOOKS, csv);
-  console.log(`Books: ${books.length} on the shelves, ${log.length ? "changes:" : "nothing new"}`);
+  const shelves = (await Promise.all(SHELVES.map(fetchShelf))).flat();
+  if (!shelves.length) throw new Error("Goodreads: the shelves came back empty");
+  const books = parseDocument(readFileSync(BOOKS, "utf8"));
+  const log = [...mergeBooks(books, shelves), ...(await fillAreas(books))];
+  if (log.some((line) => line[0] !== "!")) writeFileSync(BOOKS, write(books));
+  console.log(`Books: ${shelves.length} on the shelves, ${log.length ? "changes:" : "nothing new"}`);
   log.forEach((line) => console.log(line));
 }
 
