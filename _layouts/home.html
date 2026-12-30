@@ -5,7 +5,10 @@ layout: default
 <section class="hero">
   <div class="hero-text">
     <h1>{{ site.title | replace: ' ', '<br>' }}</h1>
-    <p>{{ page.intro }}</p>
+    <div class="intro">
+      {{ page.intro | markdownify }}
+      <canvas class="ink" data-ink="notes" aria-hidden="true"></canvas>
+    </div>
   </div>
   {% if note %}
     <a class="latest" href="{{ note.url | relative_url }}">latest note<em>{{ note.title }}</em></a>

@@ -91,7 +91,7 @@ function painter(canvas) {
     g.globalAlpha = 1;
   }
 
-  return { W, H, g, ink, red, random, noise, brush, dot, splatter, data: canvas.dataset };
+  return { W, H, g, ink, red, random, noise, brush, dot, splatter, data: canvas.dataset, canvas };
 }
 
 const PAINTINGS = {
@@ -190,6 +190,83 @@ const PAINTINGS = {
     }
   },
 
+  // What is written in pen on the text next to the canvas: each <em data-note="note"> is underlined, and its note goes above
+  // it or below it, whichever is closer to the edge of the text, with an arrow. It follows the words wherever they wrap.
+  *notes({ W, H, g, red, random, noise, canvas }) {
+    const sheet = canvas.getBoundingClientRect();
+    const text = canvas.parentElement.querySelector("p").getBoundingClientRect();
+    const [left, top, bottom] = [text.left - sheet.left, text.top - sheet.top, text.bottom - sheet.top];
+    g.lineCap = "round";
+
+    function* pen(path, length) {
+      const seed = random() * 900;
+      const at = (t) => {
+        const [x, y] = path(t);
+        return [x + (noise(seed + t * length * 0.03) - 0.5) * 2, y + (noise(seed + 99 + t * length * 0.03) - 0.5) * 2.4];
+      };
+      g.strokeStyle = red;
+      const n = Math.ceil(length / 3);
+      for (let i = 0; i < n; i++) {
+        const press = noise(seed + i * 0.12);
+        g.globalAlpha = 0.7 + 0.3 * press;
+        g.lineWidth = 1.1 + 0.9 * press;
+        g.beginPath();
+        g.moveTo(...at(i / n));
+        g.lineTo(...at((i + 1) / n));
+        g.stroke();
+        if (i % 5 === 4) yield "pause";
+      }
+      g.globalAlpha = 1;
+    }
+
+    function* arrow([x0, y0], [cx, cy], [x1, y1]) {
+      const curve = (t) => [(1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1];
+      yield* pen(curve, Math.hypot(cx - x0, cy - y0) + Math.hypot(x1 - cx, y1 - cy));
+      const angle = Math.atan2(y1 - cy, x1 - cx);
+      for (const side of [-1, 1]) {
+        const a = angle + Math.PI + side * 0.5;
+        yield* pen((t) => [x1 + Math.cos(a) * 9 * t, y1 + Math.sin(a) * 9 * t], 9);
+      }
+    }
+
+    for (const words of canvas.parentElement.querySelectorAll("[data-note]")) {
+      const lines = [...words.getClientRects()].map((r) => ({ x: r.left - sheet.left, y: r.top - sheet.top, w: r.width, h: r.height }));
+      for (const { x, y, w, h } of lines) yield* pen((t) => [x + t * w, y + h * 0.98 - Math.sin(t * 3) * 1.5], w);
+
+      const size = 22;
+      g.font = `${size}px "Homemade Apple", cursive`;
+      const wide = g.measureText(words.dataset.note).width;
+      const first = lines[0];
+      const last = lines.at(-1);
+      const above = first.y - top < bottom - last.y - last.h;
+      const write = (x, y, tilt) => {
+        g.save();
+        g.translate(x, y);
+        g.rotate(tilt);
+        g.fillStyle = red;
+        g.fillText(words.dataset.note, 0, 0);
+        g.restore();
+      };
+      if (above) {
+        const edge = first.y - top > first.h / 2 && first.x - left < 12; // on a later line, but the arrow can come down the margin
+        const target = first.x + first.w / 2;
+        const before = !edge && target + 34 + wide > W - 8; // no room after the arrow
+        const x = edge ? left + 14 : before ? target - 30 - wide : target + 34;
+        write(x, top - 16, -0.05);
+        yield "pause";
+        if (edge) yield* arrow([x - 6, top - 20], [left - 20, top - 4], [left - 5, first.y + first.h * 0.45]);
+        else yield* arrow([before ? x + wide + 6 : x - 7, top - 21], [target + (before ? 4 : -4), top - 24], [target, first.y + 1]);
+      } else {
+        const end = last.x + last.w;
+        const x = Math.max(8, Math.min(end + 16, W - wide - 8));
+        write(x, bottom + 34, -0.04);
+        yield "pause";
+        const target = Math.min(end - 14, x - 22);
+        yield* arrow([x - 7, bottom + 28], [target - 2, bottom + 30], [target, last.y + last.h + 5]);
+      }
+    }
+  },
+
   // A brace in red pen, as tall as its canvas.
   *brace({ W, H, g, red, random, noise }) {
     const bend = Math.min(W * 0.9, H * 0.12);
@@ -252,8 +329,9 @@ function paint(canvas, animate = !still.matches) {
 
 const canvases = [...document.querySelectorAll("canvas.ink")];
 const widths = new Map();
-// On a phone the height of the sea moves with the address bar, so only a brace, which is as tall as its text, looks at it.
-const size = (canvas) => canvas.clientWidth + (canvas.dataset.ink === "brace" ? canvas.clientHeight / 1e4 : 0);
+// On a phone the height of the sea moves with the address bar, so only the pen, which follows the text, looks at it.
+const inPen = (canvas) => ["brace", "notes"].includes(canvas.dataset.ink);
+const size = (canvas) => canvas.clientWidth + (inPen(canvas) ? canvas.clientHeight / 1e4 : 0);
 
 const seen = new IntersectionObserver((entries) => {
   for (const { isIntersecting, target } of entries) {
@@ -263,7 +341,11 @@ const seen = new IntersectionObserver((entries) => {
     paint(target);
   }
 });
-canvases.forEach((canvas) => seen.observe(canvas));
+for (const canvas of canvases) if (!inPen(canvas)) seen.observe(canvas);
+// The pen waits for the fonts, which move the words.
+Promise.allSettled([document.fonts.load('22px "Homemade Apple"'), document.fonts.ready]).then(() => {
+  for (const canvas of canvases) if (inPen(canvas)) seen.observe(canvas);
+});
 
 let waiting;
 addEventListener("resize", () => {

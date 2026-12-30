@@ -2,7 +2,10 @@
 layout: home
 title: about
 permalink: /
-intro: Ciao! I grew up in Italy, live in New York, and build iOS apps for a living, currently at Airbnb.
+# *words*{: data-note="note"} underlines the words in pen and writes the note next to them
+intro: >
+  Ciao! I'm an Italian making *iOS apps*{: data-note="profession"} in New York. This site is mostly about
+  *the other things I like: books, films, quotes and some personal notes*{: data-note="passion"}.
 photo: /assets/img/prof_pic.jpg
 facts:
   - 🇮🇹🇺🇸 Software Engineer

@@ -525,6 +525,32 @@ button {
   padding: clamp(0.8rem, 3vw, 2.4rem) var(--gutter) 0;
 }
 
+// The notes in pen are painted by ink.js on a sheet that is larger than the text, over it.
+.intro {
+  position: relative;
+  max-width: 36rem;
+  margin: 4.2rem 0 3.4rem;
+
+  p {
+    max-width: none;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  em {
+    font-style: normal;
+  }
+
+  .ink {
+    position: absolute;
+    inset: -3.6rem calc(var(--gutter) * -1);
+    width: calc(100% + 2 * var(--gutter));
+    height: calc(100% + 7.2rem);
+    min-height: 0;
+    pointer-events: none;
+  }
+}
+
 .latest {
   position: absolute;
   top: 4rem;
