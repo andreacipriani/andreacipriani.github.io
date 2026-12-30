@@ -1,7 +1,7 @@
 // Refreshes the data behind /books/ and /movies/. Runs monthly in .github/workflows/sync-favorites.yml.
 //
 // Books: reads Andrea's shelves from the public Goodreads widget into assets/data/goodreads.csv.
-// Movies: turns the IMDb export in assets/data/imdb.csv, when there is one, into _data/movies_imdb.json.
+// Movies: turns the IMDb export in assets/data/imdb.csv, when there is one, into _data/movies.json.
 //         IMDb does not allow automated reading of its pages, so that export has to be downloaded by hand.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -9,14 +9,11 @@ import { fileURLToPath } from "node:url";
 const GOODREADS_USER = "51137577";
 const SHELVES = ["read", "currently-reading"];
 const MIN_MOVIE_RATING = 8;
-// On IMDb but already in _data/movies.yml under another id: Loro 1 (Loro).
-const SAME_MOVIE = ["tt6748466"];
 
 const path = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const BOOKS = path("assets/data/goodreads.csv");
 const IMDB_EXPORT = path("assets/data/imdb.csv");
-const PICKED_MOVIES = path("_data/movies.yml");
-const MOVIES = path("_data/movies_imdb.json");
+const MOVIES = path("_data/movies.json");
 
 export function parseCSV(text) {
   const rows = [[""]];
@@ -119,27 +116,34 @@ export function mergeBooks(csv, books) {
   return { csv: log.some((l) => l[0] !== "!") ? toCSV([header, ...added, ...rows]) : csv, log };
 }
 
-// Liked films from the export, latest rated first, without those picked by hand. Posters are not in the export: known ones are kept.
-export function moviesFromExport(csv, pickedYml, current) {
+// Adds the liked films of the export to the favorites, top rated first. Within a rating the order in the file is kept, since it
+// is chosen by hand, and new films go last, the least voted (least mainstream) first. Films under "hidden" never come back.
+// Films picked by hand stay whatever their rating. The export has no posters.
+export function mergeMovies(csv, { favorites, hidden }) {
   const [header, ...rows] = parseCSV(csv);
-  for (const name of ["Const", "Your Rating", "Date Rated", "Title", "Title Type"])
+  for (const name of ["Const", "Your Rating", "Num Votes", "Title", "Title Type"])
     if (!header.includes(name)) throw new Error(`IMDb export: no "${name}" column`);
-  const skip = new Set([...SAME_MOVIE, ...(pickedYml.match(/tt\d+/g) ?? [])]);
-  const images = new Map(current.map((m) => [m.id, m.image]));
-  return rows
-    .map((r) => Object.fromEntries(header.map((name, i) => [name, r[i] ?? ""])))
-    .filter((r) => Number(r["Your Rating"]) >= MIN_MOVIE_RATING && /^(tv ?)?movie$/i.test(r["Title Type"]) && !skip.has(r.Const))
-    .sort((a, b) => b["Date Rated"].localeCompare(a["Date Rated"]))
-    .map((r) => ({ id: r.Const, title: r.Title, rating: Number(r["Your Rating"]), image: images.get(r.Const) ?? "" }));
+  const films = rows.map((r) => Object.fromEntries(header.map((name, i) => [name, r[i] ?? ""])));
+  const ratings = new Map(films.map((f) => [f.Const, Number(f["Your Rating"])]));
+  const skip = new Set([...favorites.map((m) => m.id), ...hidden.map((m) => m.id ?? m.title)]);
+  const kept = favorites
+    .map((m) => (ratings.has(m.id) ? { ...m, rating: ratings.get(m.id) } : m))
+    .filter((m) => m.picked || m.rating >= MIN_MOVIE_RATING);
+  const added = films
+    .filter((f) => Number(f["Your Rating"]) >= MIN_MOVIE_RATING && /^(tv ?)?movie$/i.test(f["Title Type"]))
+    .filter((f) => !skip.has(f.Const) && !skip.has(f.Title))
+    .sort((a, b) => Number(a["Num Votes"]) - Number(b["Num Votes"]))
+    .map((f) => ({ id: f.Const, title: f.Title, rating: Number(f["Your Rating"]), image: "" }));
+  const rank = (m) => m.rating ?? MIN_MOVIE_RATING;
+  return { favorites: [...kept, ...added].sort((a, b) => rank(b) - rank(a)), hidden };
 }
 
 async function main() {
   if (existsSync(IMDB_EXPORT)) {
-    const old = readFileSync(MOVIES, "utf8");
-    const movies = moviesFromExport(readFileSync(IMDB_EXPORT, "utf8"), readFileSync(PICKED_MOVIES, "utf8"), JSON.parse(old));
-    if (!movies.length) throw new Error("IMDb export: no liked movies in it");
+    const old = JSON.parse(readFileSync(MOVIES, "utf8"));
+    const movies = mergeMovies(readFileSync(IMDB_EXPORT, "utf8"), old);
     writeFileSync(MOVIES, JSON.stringify(movies, null, 2) + "\n");
-    console.log(`Movies: ${JSON.parse(old).length} before, ${movies.length} now`);
+    console.log(`Movies: ${old.favorites.length} before, ${movies.favorites.length} now`);
   }
 
   const books = (await Promise.all(SHELVES.map(fetchShelf))).flat();

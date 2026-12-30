@@ -7,7 +7,7 @@ Source of [andreacipriani.github.io](https://andreacipriani.github.io/), built w
 - `_pages/`: pages. The navigation menu is defined by their front matter (`nav`, `nav_order`).
 - `_posts/`: notes. `_projects/`: projects. `_news/`: news on the home page.
 - `assets/json/resume.json`: the CV.
-- `_data/movies.yml`: movies picked by hand. `_data/movies_imdb.json`: movies rated 8 or more on IMDb. `assets/data/goodreads.csv`: books, of which the page shows those rated 4 or more.
+- `_data/movies.json`: movies, in the order they are shown. Those under `hidden` stay out of the page. `assets/data/goodreads.csv`: books, of which the page shows those rated 4 or more.
 - `_config.yml`: settings. `_sass/`: styles.
 - `abstraction/` and `parole/`: standalone pages outside the theme.
 
@@ -31,7 +31,7 @@ Every push to `master` builds the site and publishes it to the `gh-pages` branch
 The "Sync favorites" workflow runs on the 1st of each month and publishes the site when something changed.
 
 - Books come from Goodreads by themselves.
-- Movies need the IMDb export, because IMDb does not allow automated reading. Export your ratings from IMDb, name the file `imdb.csv` and upload it to `assets/data/`. The workflow adds the movies rated 8 or more.
+- Movies need the IMDb export, because IMDb does not allow automated reading. Export your ratings from IMDb, name the file `imdb.csv` and upload it to `assets/data/`. The workflow adds the movies rated 8 or more, except those under `hidden` in `_data/movies.json`.
 
 GitHub pauses scheduled workflows after 60 days without activity in the repository. If that happens, enable it again in the Actions tab.
 

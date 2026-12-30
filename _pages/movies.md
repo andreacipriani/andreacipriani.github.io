@@ -2,7 +2,7 @@
 layout: favorites
 permalink: /movies/
 title: My favorite movies
-description: (Not in any specific order)
+description: Top rated first.
 nav: false
 room: videostore
 room_label: A video store to explore
