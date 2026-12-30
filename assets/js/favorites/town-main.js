@@ -9,6 +9,16 @@ const startIn = stage.dataset.start;
 
 const read = (id) => JSON.parse(document.getElementById(id).textContent);
 
+// The runs of items with the same area: [{ name, first, items }].
+function areasOf(items) {
+  const areas = [];
+  items.forEach((item, i) => {
+    if (areas.at(-1)?.name !== item.area) areas.push({ name: item.area, first: i, items: [] });
+    areas.at(-1).items.push(item);
+  });
+  return areas;
+}
+
 async function loadBooks() {
   const res = await fetch(stage.dataset.source);
   if (!res.ok) throw new Error(`Bookshelf: ${res.status}`);
@@ -16,8 +26,7 @@ async function loadBooks() {
 }
 
 function listBooks(books) {
-  list.replaceChildren(
-    ...books.map((book) => {
+  const entry = (book) => {
       const a = document.createElement("a");
       a.className = "fav-item";
       a.href = book.url;
@@ -41,6 +50,15 @@ function listBooks(books) {
       author.textContent = book.subtitle;
       a.append(cover, title, author);
       return a;
+  };
+  list.replaceChildren(
+    ...areasOf(books).flatMap(({ name, items }) => {
+      const heading = document.createElement("h3");
+      heading.textContent = name;
+      const grid = document.createElement("div");
+      grid.className = "fav-list";
+      grid.append(...items.map(entry));
+      return [heading, grid];
     })
   );
 }
@@ -59,15 +77,16 @@ const readQuotes = () =>
 
 // The map opens around the place, so that the name finds the right one.
 const readSpots = (kinds) =>
-  read("world-spots").map(({ key, name, places }) => ({
+  read("world-spots").map(({ key, name, groups }) => ({
     key,
     name,
-    items: places.map((p) => ({
+    items: groups.flatMap((group) => group.places.map((p) => ({
+      area: group.name,
       title: p.name,
       kind: p.kind,
       subtitle: `${kinds[p.kind] || p.kind}, ${name}`,
       url: `https://www.google.com/maps/search/${encodeURIComponent(p.name)}/@${p.lat},${p.lng},17z`,
-    })),
+    }))),
   }));
 
 function hasWebGL() {
@@ -124,6 +143,7 @@ async function start() {
       { key: "gallery", items: readQuotes(), build: buildGallery },
       ...readSpots(KINDS).map(({ key, name, items }) => ({ key, items, street: true, build: buildStreet(key, name), linkLabel: "Open in Google Maps" })),
     ];
+    for (const s of sections) if (s.items[0]?.area) s.areas = areasOf(s.items);
     const town = createTown(stage, sections, startIn);
     if (location.hostname === "localhost") window.town = town;
     stage.classList.add("is-ready");

@@ -22,8 +22,12 @@
   <div class="fav-stops" data-ui="stops" role="group" aria-label="Tram stops" hidden>
     <p>Where to?</p>
     {% for city in site.data.spots %}
+      {% assign spots = 0 %}
+      {% for group in city.groups %}
+        {% assign spots = group.places | size | plus: spots %}
+      {% endfor %}
       <button type="button" data-stop="{{ city.key }}">
-        <strong>{{ city.name }}</strong><span>{{ city.places | size }} spots</span>
+        <strong>{{ city.name }}</strong><span>{{ spots }} spots</span>
       </button>
     {% endfor %}
     <button type="button" data-stop="square"><strong>Piazza</strong><span>books, movies, quotes</span></button>
@@ -35,6 +39,7 @@
     <button type="button" data-place="gallery">Quotes</button>
     <button type="button" data-place="tram">Spots</button>
   </nav>
+  <div class="fav-areas" data-ui="areas" role="group" aria-label="Areas" hidden></div>
   <p class="fav-hint">
     {% if page.room == 'tram' %}
       <span class="fav-hint-mouse">Drag to look, click the street or use WASD to walk, click a storefront to see it. The tram takes you back</span>

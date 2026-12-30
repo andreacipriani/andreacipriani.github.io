@@ -33,9 +33,10 @@ layout: default
           </section>
         {% endfor %}
       </div>
+    {% elsif page.room == 'library' %}
+      <div id="fav-list"></div>
     {% else %}
       <div id="fav-list" class="fav-list">
-        {% if page.room == 'videostore' %}
           {% for movie in site.data.movies.favorites %}
             <a class="fav-item" href="https://www.imdb.com/title/{{ movie.id }}/" target="_blank" rel="noopener">
               <span class="fav-item-cover">
@@ -44,7 +45,6 @@ layout: default
               <strong>{{ movie.title | escape }}</strong>
             </a>
           {% endfor %}
-        {% endif %}
       </div>
     {% endif %}
     {{ content }}

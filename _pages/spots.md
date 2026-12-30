@@ -15,9 +15,15 @@ loading: Waiting for the tram…
   margin-bottom: 2.5rem;
 }
 
+.spot-group {
+  margin: 1.4rem 0 0.3rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
 .spot-list {
   columns: 15rem;
-  margin: 1.2rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-size: 0.92rem;
@@ -26,10 +32,6 @@ loading: Waiting for the tram…
 .spot-list li {
   break-inside: avoid;
   padding: 0.15rem 0;
-}
-
-.spot-list span {
-  color: var(--global-text-color-light, #888);
 }
 
 .spot-city-section {
@@ -129,11 +131,14 @@ loading: Waiting for the tram…
   <div class="spot-map-wrapper">
     <iframe src="https://www.google.com/maps/d/embed?mid={{ city.map }}&ehbc=2E312F" title="Map of {{ city.name }}" allowfullscreen loading="lazy"></iframe>
   </div>
+  {% for group in city.groups %}
+  <h4 class="spot-group">{{ group.name }}</h4>
   <ul class="spot-list">
-    {%- for place in city.places %}
-    <li><a href="https://www.google.com/maps/search/{{ place.name | url_encode }}/@{{ place.lat }},{{ place.lng }},17z" target="_blank" rel="noopener">{{ place.name | escape }}</a> <span>{{ place.kind | replace: 'cafe', 'café' | replace: 'sight', 'art and sightseeing' }}</span></li>
+    {%- for place in group.places %}
+    <li><a href="https://www.google.com/maps/search/{{ place.name | url_encode }}/@{{ place.lat }},{{ place.lng }},17z" target="_blank" rel="noopener">{{ place.name | escape }}</a></li>
     {%- endfor %}
   </ul>
+  {% endfor %}
 </div>
 {% endfor %}
 </div>

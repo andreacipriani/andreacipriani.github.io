@@ -47,7 +47,40 @@
     }
   }
 
-  &:not(.is-ready) .fav-places {
+  // The parts of the room you are in.
+  .fav-areas {
+    position: absolute;
+    top: 68px;
+    left: 50%;
+    display: flex;
+    gap: 6px;
+    max-width: 100%;
+    padding: 2px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    transform: translateX(-50%);
+
+    button {
+      flex: none;
+      width: auto;
+      height: 32px;
+      padding: 0 0.9rem;
+      border-radius: 16px;
+      background: rgba(12, 16, 32, 0.72);
+      font-size: 0.82rem;
+
+      &[aria-current],
+      &:hover,
+      &:focus-visible {
+        border-color: #ffc978;
+        background: rgba(12, 16, 32, 0.9);
+        color: #ffc978;
+      }
+    }
+  }
+
+  &:not(.is-ready) .fav-places,
+  &:not(.is-ready) .fav-areas {
     display: none;
   }
 

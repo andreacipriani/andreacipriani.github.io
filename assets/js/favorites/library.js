@@ -54,8 +54,11 @@ function drawSpine(item, color) {
 // `door` ({ x, w, h }) is the opening in the entrance wall, with the piazza on the other side.
 export function buildLibrary({ scene, items, reduced, coarse, door }) {
   const rand = seeded(7);
-  const perSide = Math.ceil(items.length / 2);
-  const bays = Math.max(3, Math.ceil(perSide / 2));
+  // One area on each wall: the first on the left as you come in, the second on the right.
+  const names = [...new Set(items.map((item) => item.area))].slice(0, 2);
+  const walls = [-1, 1].map((side, k) => ({ side, name: names[k], items: items.filter((item) => names.indexOf(item.area) === k) }));
+  const bays = Math.max(3, ...walls.map((w) => Math.ceil(w.items.length / 2)));
+  const lit = (side, bay) => bay >= 0 && bay < Math.ceil(walls[side < 0 ? 0 : 1].items.length / 2);
   const length = bays * BAY;
   const zStart = length / 2; // the entrance; the window is at -zStart - 3
   const zFar = -zStart - 3.4;
@@ -195,7 +198,7 @@ export function buildLibrary({ scene, items, reduced, coarse, door }) {
       const a = Math.min(z - 0.08, zNear);
       const b = Math.max(z - BAY + 0.08, zFar);
       if (a - b < 0.3) continue;
-      const showcase = z <= zStart + 0.01 && z - BAY >= -zStart - 0.01;
+      const showcase = lit(side, Math.round((zStart - z) / BAY));
       for (const r of rows) {
         if (r.niche && showcase) continue;
         const tall = r.niche ? 0.5 : r.h;
@@ -252,7 +255,7 @@ export function buildLibrary({ scene, items, reduced, coarse, door }) {
   scene.add(posts);
 
   // The favorites --------------------------------------------------------------------------------------------------------
-  // Walking in, the order runs down the left side and comes back up the right.
+  // The best of each area are nearest to the entrance.
   const warmBack = new THREE.MeshBasicMaterial({
     map: canvasTexture(256, 128, (g, w, h) => {
       g.fillStyle = "#2a160a";
@@ -269,7 +272,7 @@ export function buildLibrary({ scene, items, reduced, coarse, door }) {
   });
   const lampMat = new THREE.MeshBasicMaterial({ color: "#ffe2ac" });
   for (const side of [-1, 1])
-    for (let b = 0; b < bays; b++) {
+    for (let b = 0; lit(side, b); b++) {
       const z = zStart - (b + 0.5) * BAY;
       const back = add(new THREE.PlaneGeometry(BAY - 0.14, 0.8), warmBack, side * (HALF + DEPTH - 0.04), 1.46, z);
       back.rotation.y = -side * (Math.PI / 2);
@@ -290,19 +293,19 @@ export function buildLibrary({ scene, items, reduced, coarse, door }) {
     roughness: 0.95,
   });
 
-  const meshes = items.map((item, i) => {
-    // The best ones are nearest to the entrance: two on each side of a bay, crossing the room and back.
-    const bay = Math.floor(i / 4);
-    const first = i % 4 < 2;
-    const side = first === (bay % 2 === 0) ? -1 : 1;
-    const z = zStart - (bay + 0.5) * BAY + ((i % 2 === 1) === bay > 0 ? -0.52 : 0.52); // in the first bay, the far spot is the one in view
+  const meshes = items.map((item) => {
+    const wall = walls.find((w) => w.items.includes(item));
+    const { side } = wall;
+    const at = wall.items.indexOf(item);
+    const bay = Math.floor(at / 2);
+    const z = zStart - (bay + 0.5) * BAY + ((at % 2 === 1) === bay > 0 ? -0.52 : 0.52); // in the first bay, the far spot is the one in view
     const color = CLOTH[hash(item.title) % CLOTH.length];
     const cover = drawCover(item, color);
-    const lit = (map) => new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: "#ffffff", emissiveIntensity: 0.32, roughness: 0.6 });
-    const front = lit(cover);
+    const shiny = (map) => new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: "#ffffff", emissiveIntensity: 0.32, roughness: 0.6 });
+    const front = shiny(cover);
     const cloth = new THREE.MeshStandardMaterial({ color, roughness: 0.8 });
     const thick = 0.045 + (hash(item.title + "t") % 100) / 2600;
-    const mesh = new THREE.Mesh(box(0.31, ITEM_H, thick), [pageMat, lit(drawSpine(item, color)), pageMat, pageMat, front, cloth]);
+    const mesh = new THREE.Mesh(box(0.31, ITEM_H, thick), [pageMat, shiny(drawSpine(item, color)), pageMat, pageMat, front, cloth]);
     mesh.position.set(side * (HALF + 0.16), 1.09 + ITEM_H / 2, z);
     mesh.rotation.set(0, -side * (Math.PI / 2), 0);
     mesh.rotateX(-0.12);
@@ -315,6 +318,28 @@ export function buildLibrary({ scene, items, reduced, coarse, door }) {
     });
     return mesh;
   });
+
+  // The name of each area, on a board hung under the gallery: near the entrance, and again further down.
+  for (const { side, name } of walls) {
+    if (!name) continue;
+    const text = canvasTexture(768, 176, (g, w, h) => {
+      g.fillStyle = "#24130a";
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = g.fillStyle = "#e8c67c";
+      g.lineWidth = 5;
+      g.strokeRect(14, 14, w - 28, h - 28);
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const t = fitText(g, name.toUpperCase(), "700 $px 'Roboto Slab', Georgia, serif", w - 90, h - 50, 88, 24);
+      g.fillText(t.lines[0], w / 2, h / 2 + 6);
+    });
+    const face = new THREE.MeshStandardMaterial({ map: text, emissiveMap: text, emissive: "#ffffff", emissiveIntensity: 0.65, roughness: 0.5 });
+    for (const z of [zStart - BAY, zStart - Math.ceil(bays * 0.6) * BAY]) {
+      const x = side * 2.12;
+      add(box(1.5, 0.345, 0.05), [darkWood, darkWood, darkWood, darkWood, face, face], x, 2.56, z);
+      for (const e of [-0.6, 0.6]) add(box(0.012, 0.24, 0.012), brass, x + e, 2.85, z);
+    }
+  }
 
   // The window and the desk ------------------------------------------------------------------------------------------------
   // There is a real sky above: the end walls follow the arch of the roof.
@@ -512,6 +537,9 @@ export function buildLibrary({ scene, items, reduced, coarse, door }) {
     itemHeight: ITEM_H,
     exposure: 1.15,
     start: { position: new THREE.Vector3(0, 0, zStart + 1.6), yaw: 0 },
+    // Where to stand to look at each area, and the one you are looking at.
+    areas: walls.map(({ side }) => ({ x: side * -0.9, z: zStart + 0.1, yaw: side * -0.85, pitch: -0.03 })),
+    areaAt: (p, yaw) => (Math.sin(yaw) > 0.3 ? 0 : Math.sin(yaw) < -0.3 ? 1 : -1),
     constrain(p) {
       p.x = Math.max(-HALF + 0.75, Math.min(HALF - 0.75, p.x));
       p.z = Math.max(zFar + 2.3, Math.min(zNear - 0.5, p.z));

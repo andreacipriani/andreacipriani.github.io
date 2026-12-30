@@ -1,6 +1,7 @@
 // Refreshes the data behind /books/ and /movies/. Runs monthly in .github/workflows/sync-favorites.yml.
 //
-// Books: reads Andrea's shelves from the public Goodreads widget into assets/data/goodreads.csv.
+// Books: reads Andrea's shelves from the public Goodreads widget into assets/data/goodreads.csv. The "Area" column says which
+//         side of the library a book is on, literature or nonfiction. It is looked up once; correct it by hand and it stays.
 // Movies: turns the IMDb export in assets/data/imdb.csv, when there is one, into _data/movies.json.
 //         IMDb does not allow automated reading of its pages, so that export has to be downloaded by hand.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -9,6 +10,7 @@ import { fileURLToPath } from "node:url";
 const GOODREADS_USER = "51137577";
 const SHELVES = ["read", "currently-reading"];
 const MIN_MOVIE_RATING = 8;
+const MIN_BOOK_RATING = 4; // the ones on the site, see assets/js/favorites/books-data.js
 
 const path = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const BOOKS = path("assets/data/goodreads.csv");
@@ -86,7 +88,8 @@ async function fetchShelf(shelf) {
 // Updates the ratings of known books and puts new ones first. Books missing from the shelves are left alone.
 export function mergeBooks(csv, books) {
   const [header, ...rows] = parseCSV(csv);
-  if (!header.includes("Cover")) header.push("Cover");
+  for (const name of ["Cover", "Area"]) if (!header.includes(name)) header.push(name);
+  for (const row of rows) while (row.length < header.length) row.push(""); // a column may be new
   const at = Object.fromEntries(header.map((name, i) => [name, i]));
   const known = new Map(rows.map((r) => [r[at["Book Id"]], r]));
   const added = [];
@@ -114,6 +117,69 @@ export function mergeBooks(csv, books) {
     }
   }
   return { csv: log.some((l) => l[0] !== "!") ? toCSV([header, ...added, ...rows]) : csv, log };
+}
+
+// Library records of a book, { ddc, subjects }, to "literature", "nonfiction" or "" when they do not say.
+// In the Dewey numbers the 800s are literature by language and form: 813 American fiction, 814 American essays.
+export function areaOf(records) {
+  let fiction = 0;
+  let fact = 0;
+  for (const { ddc = [], subjects = [] } of records) {
+    for (const number of ddc) {
+      const n = String(number).match(/^(\d)\d(\d)/);
+      if (!n) continue;
+      if (n[1] !== "8") fact += number.startsWith("741.5") ? 0 : 2;
+      else if (/^8[1-7][123]/.test(number) || /^89\d\.\d*?[123]/.test(number)) fiction += 2;
+      else if (/^8[1-7][4568]/.test(number) || /^80[89]/.test(number)) fact += 2;
+    }
+    for (const subject of subjects) {
+      if (/non-?fiction|essay|history and criticism|biograph|diaries|philosophy|psychology|science(?! fiction)|economics|self-help/i.test(subject)) fact++;
+      else if (/fiction|novel|poetry|drama|short stories|romanzi|racconti/i.test(subject)) fiction++;
+    }
+  }
+  return fiction === fact ? "" : fiction > fact ? "literature" : "nonfiction";
+}
+
+async function lookUpArea(title, author) {
+  const short = title.split(/[:(]/)[0].trim();
+  const get = async (url, query) => {
+    const res = await fetch(`${url}?${new URLSearchParams(query)}`, { signal: AbortSignal.timeout(30000) });
+    if (!res.ok) throw new Error(`${res.status} from ${url}`);
+    return res.json();
+  };
+  const openLibrary = async (query) =>
+    (await get("https://openlibrary.org/search.json", { ...query, fields: "ddc,subject" })).docs.map((d) => ({ ddc: d.ddc, subjects: d.subject }));
+  const sources = [
+    () => openLibrary({ title: short, author, limit: "5" }),
+    async () =>
+      ((await get("https://www.googleapis.com/books/v1/volumes", { q: `intitle:"${short}" inauthor:"${author}"` })).items ?? []).map((v) => ({
+        subjects: v.volumeInfo.categories,
+      })),
+    () => openLibrary({ author, limit: "20" }), // what the author mostly writes
+  ];
+  for (const source of sources) {
+    try {
+      const area = areaOf(await source());
+      if (area) return area;
+    } catch (error) {
+      console.log(`! ${title}: ${error.message}`);
+    }
+  }
+  return "";
+}
+
+// Fills in the area of the books on the site that have none. One that is not found stays empty, which the site shows under
+// literature, and is looked up again the next time.
+export async function fillAreas(csv, lookUp = lookUpArea) {
+  const [header, ...rows] = parseCSV(csv);
+  const at = Object.fromEntries(header.map((name, i) => [name, i]));
+  const log = [];
+  for (const row of rows) {
+    if (row[at.Area] || !(Number(row[at["My Rating"]]) >= MIN_BOOK_RATING)) continue;
+    row[at.Area] = await lookUp(row[at.Title], row[at.Author]);
+    log.push(`${row[at.Area] ? "~" : "!"} ${row[at.Title]}: ${row[at.Area] || "no area found, shown under literature"}`);
+  }
+  return { csv: log.some((l) => l[0] !== "!") ? toCSV([header, ...rows]) : csv, log };
 }
 
 // Adds the liked films of the export to the favorites, top rated first. Within a rating the order in the file is kept, since it
@@ -148,7 +214,9 @@ async function main() {
 
   const books = (await Promise.all(SHELVES.map(fetchShelf))).flat();
   if (!books.length) throw new Error("Goodreads: the shelves came back empty");
-  const { csv, log } = mergeBooks(readFileSync(BOOKS, "utf8"), books);
+  const merged = mergeBooks(readFileSync(BOOKS, "utf8"), books);
+  const { csv, log: areas } = await fillAreas(merged.csv);
+  const log = [...merged.log, ...areas];
   writeFileSync(BOOKS, csv);
   console.log(`Books: ${books.length} on the shelves, ${log.length ? "changes:" : "nothing new"}`);
   log.forEach((line) => console.log(line));

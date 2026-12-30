@@ -25,7 +25,7 @@ const AIR = {
   milano: { exposure: 1.15, fog: ["#1b1d3a", 26, 120], hemi: ["#a6a4dc", "#4a3830", 0.85], moon: 0.45 },
 };
 
-// sections: [{ key, items, build, street }], in the order of the previous and next buttons. startIn: the key of one, "tram", or
+// sections: [{ key, items, build, street, areas }], in the order of the previous and next buttons. startIn: the key of one, "tram", or
 // nothing for the square.
 export function createTown(stage, sections, startIn) {
   const ui = (name) => stage.querySelector(`[data-ui="${name}"]`);
@@ -57,7 +57,7 @@ export function createTown(stage, sections, startIn) {
   let count = 0;
   for (const section of sections) {
     section.first = count;
-    section.last = -1;
+    section.last = section.next = -1;
     count += section.items.length;
   }
 
@@ -463,12 +463,64 @@ export function createTown(stage, sections, startIn) {
     zone = next;
     stage.classList.toggle("is-aboard", zone === cabin);
     if (zone && zone.items && selected < 0) current = zone;
+    showAreas();
     const place = !zone ? "square" : zone === cabin || zone.street ? "tram" : zone.key;
     for (const b of stage.querySelectorAll("[data-place]")) {
       const here = b.dataset.place === place;
       if (here) b.setAttribute("aria-current", "true");
       else b.removeAttribute("aria-current");
     }
+  }
+
+  // The parts of a room, such as the restaurants in a street: a button for each, and the one you are at is marked.
+  const areaRow = ui("areas");
+  const areasOf = (s) => (s && s.areas && s.areas.length > 1 ? s.areas : []);
+  function showAreas() {
+    const areas = areasOf(zone);
+    areaRow.hidden = !areas.length;
+    areaRow.replaceChildren(
+      ...areas.map(({ name }, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = name;
+        b.addEventListener("click", () => visitArea(i));
+        return b;
+      })
+    );
+    areaRow.scrollLeft = 0;
+    areaHere = -1;
+  }
+
+  let areaHere = -1;
+  let areaAsked = null; // the one of the last button, until you walk on
+  function stepAreas() {
+    if (areaRow.hidden) return;
+    const { room, group, areas } = zone;
+    const turn = zone.street ? 0 : PLACES[zone.key].turn;
+    const item = selected >= 0 && items[selected].section === zone ? selected - zone.first : -1;
+    if (areaAsked && (areaAsked.section !== zone || item >= 0 || (!walk && pos.distanceTo(areaAsked.at) > 0.6))) areaAsked = null;
+    const here = areaAsked ? areaAsked.i : item >= 0 ? areas.findLastIndex((a) => item >= a.first) : room.areaAt(group.worldToLocal(pos.clone()), yaw - turn);
+    if (here === areaHere) return;
+    areaHere = here;
+    [...areaRow.children].forEach((b, i) => {
+      if (i === here) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    });
+    // On a phone the row is wider than the screen.
+    const b = areaRow.children[here];
+    if (b) areaRow.scrollTo({ left: b.offsetLeft - (areaRow.clientWidth - b.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" });
+  }
+
+  function visitArea(i) {
+    const s = zone;
+    if (!areasOf(s).length) return;
+    close();
+    dismissHint();
+    const { x, z, yaw: y, pitch: p } = s.room.areas[i];
+    const at = outRoom(s, new THREE.Vector3(x, EYE, z));
+    areaAsked = { section: s, i, at: at.clone() };
+    walkTo(at, y + (s.street ? 0 : PLACES[s.key].turn), p);
+    s.next = s.first + s.areas[i].first; // where the arrows go on from here
   }
 
   // Where a visit to a room begins: just inside, with the door behind you.
@@ -579,6 +631,7 @@ export function createTown(stage, sections, startIn) {
     selected = index;
     const section = (current = items[index].section);
     section.last = index;
+    section.next = -1;
     showCard(items[index], index - section.first, section);
     if (section.room.fixed) frameFixed();
     else {
@@ -598,6 +651,7 @@ export function createTown(stage, sections, startIn) {
   function step(by) {
     dismissHint();
     if (selected >= 0) return open(selected + by);
+    if (current.next >= 0) return open(by > 0 ? current.next : current.next - 1);
     if (current.last >= 0) return open(current.last + by);
     open(by > 0 ? current.first : current.first + current.items.length - 1);
   }
@@ -611,7 +665,8 @@ export function createTown(stage, sections, startIn) {
     const view = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); // visible height at a distance of 1
     const text = ui("text");
     const frame = stage.getBoundingClientRect();
-    const top = stage.querySelector(".fav-places").getBoundingClientRect().bottom - frame.top;
+    // The row of areas is there by the time you are.
+    const top = stage.querySelector(".fav-places").getBoundingClientRect().bottom - frame.top + (areasOf(items[selected].section).length ? 42 : 0);
     let free, dist;
     const solve = () => {
       free = Math.max(H * 0.3, ui("card").getBoundingClientRect().top - frame.top - top);
@@ -651,7 +706,8 @@ export function createTown(stage, sections, startIn) {
     const painting = !!item.text;
     stage.classList.toggle("fav-stage--street", !!section.street);
     for (const s of sections) stage.classList.toggle(`fav-stage--${s.key}`, s === section);
-    ui("count").textContent = `${i + 1} / ${section.items.length}`;
+    const area = areasOf(section).findLast((a) => i >= a.first);
+    ui("count").textContent = area ? `${area.name} ${i - area.first + 1} / ${area.items.length}` : `${i + 1} / ${section.items.length}`;
     ui("title").textContent = item.title;
     ui("subtitle").textContent = item.subtitle || "";
     ui("subtitle").hidden = ui("link").hidden = painting;
@@ -969,6 +1025,7 @@ export function createTown(stage, sections, startIn) {
     stepJump(dt);
     camera.updateMatrixWorld();
     setZone(zoneAt(pos));
+    stepAreas();
     stepAir(dt);
     stepLamps(dt);
     stepVisible();

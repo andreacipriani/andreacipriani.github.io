@@ -1,5 +1,8 @@
 // Reads the books in assets/data/goodreads.csv: a Goodreads export that scripts/sync-favorites.mjs keeps up to date.
 
+// The two sides of the library. "Area" in the file says which one a book is in; the sync fills it in for new books.
+export const AREAS = { literature: "Literature", nonfiction: "Nonfiction" };
+
 // Books to exclude by ID
 const EXCLUDE_IDS = new Set([
   "49402100", // Francesco Costa
@@ -75,6 +78,7 @@ export function parseBooks(text) {
     if (goodreadsCover) covers.push(goodreadsCover);
     books.push({
       id,
+      area: AREAS[col(cols, "Area")] || AREAS.literature,
       rating,
       title: TITLE_OVERRIDES[id] || col(cols, "Title"),
       subtitle: col(cols, "Author").replace(/\s+/g, " "),
@@ -84,8 +88,9 @@ export function parseBooks(text) {
     });
   }
 
-  // Highest rated first, keeping the file's order for ties
+  // One area after the other, each with the highest rated first, keeping the file's order for ties
+  const areas = Object.values(AREAS);
   const mainstream = (b) => (MAINSTREAM_IDS.has(b.id) ? 1 : 0);
-  books.sort((a, b) => b.rating - a.rating || mainstream(a) - mainstream(b));
+  books.sort((a, b) => areas.indexOf(a.area) - areas.indexOf(b.area) || b.rating - a.rating || mainstream(a) - mainstream(b));
   return books;
 }

@@ -1,5 +1,5 @@
 // The stops of the tram: a night street for each city in _data/spots.yml, where every place is a lit storefront. The street
-// runs towards -z from the tram, with the shops on both sides in the order of the list.
+// runs towards -z from the tram, with the shops on both sides in the order of the list, one group after the other.
 import * as THREE from "./three.min.js";
 import { Batch } from "./batch.js";
 import { buildTram, TRAM } from "./tram.js";
@@ -481,7 +481,17 @@ export const buildStreet = (key, city) =>
     const look = LOOK[key] || LOOK.milano;
     const rand = seeded(hash(key));
     const from = (list) => list[Math.floor(rand() * list.length)];
-    const slots = Math.ceil(items.length / 2);
+    // Two shops to a slot, one on each side. Every group begins with a new slot.
+    const groups = [];
+    const shops = []; // the item of each shop, or nothing where one is closed
+    items.forEach((item) => {
+      if (groups.at(-1)?.name !== item.area) {
+        if (shops.length % 2) shops.push(null);
+        groups.push({ name: item.area, slot: shops.length / 2 });
+      }
+      shops.push(item);
+    });
+    const slots = Math.ceil(shops.length / 2);
     const length = 3 + slots * PITCH;
     const std = (extra) => new THREE.MeshStandardMaterial({ roughness: 0.8, ...extra });
     const textures = [];
@@ -507,7 +517,7 @@ export const buildStreet = (key, city) =>
     // The names, on one sheet.
     const S = coarse ? 0.5 : 1;
     const CELL = { w: 1024, h: 150 };
-    const rows = Math.max(1, slots);
+    const rows = Math.max(1, Math.ceil(items.length / 2));
     const styles = items.map((item) => {
       const h = hash(item.title);
       const neon = item.kind === "bar";
@@ -712,9 +722,57 @@ export const buildStreet = (key, city) =>
 
     // The first shop is on the right, the second across the street, and so on. Closed shops line the way to the tram.
     const zOf = (slot) => -3 - (slot + 0.5) * PITCH;
-    for (let i = 0; i < slots * 2; i++) building(i % 2 ? -1 : 1, Math.floor(i / 2), zOf(Math.floor(i / 2)), items[i], i);
+    for (let k = 0; k < slots * 2; k++) building(k % 2 ? -1 : 1, Math.floor(k / 2), zOf(Math.floor(k / 2)), shops[k], items.indexOf(shops[k]));
     for (const slot of [-1, -2, -3]) for (const s of [1, -1]) building(s, slot + 9, zOf(slot));
     for (const b of every) b.from(new THREE.Matrix4());
+
+    // An arch of lights over the street where a group begins, as for a festa, with its name on both sides. The first one is a
+    // little further on, to be in view from the tram.
+    const titles = keep(
+      canvasTexture(1024, 160 * groups.length, (g, w) => {
+        groups.forEach(({ name }, k) => {
+          g.fillStyle = "#1a0f16";
+          g.fillRect(0, k * 160, w, 160);
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          const t = fitText(g, name.toUpperCase(), "700 $px 'Roboto Slab', Georgia, serif", w - 80, 130, 104, 30);
+          g.shadowColor = "#ffb648";
+          g.shadowBlur = 22;
+          g.fillStyle = "#ffe9b8";
+          g.fillText(t.lines[0], w / 2, k * 160 + 86);
+          g.shadowBlur = 0;
+        });
+      })
+    );
+    const banners = new Batch();
+    groups.forEach((group, k) => {
+      const z = -3 - (group.slot || 1) * PITCH;
+      group.z = -3 - group.slot * PITCH;
+      group.arch = z;
+      const uv = [0, 1 - (k + 1) / groups.length, 1, 1 - k / groups.length];
+      matte.box(4.7, 0.8, 0.1, "#1a0f16", 0, 4.62, z);
+      for (const e of [1, -1]) banners.plane(4.5, 0.7, "#ffffff", 0, 4.62, z + e * 0.056, { ry: e > 0 ? 0 : Math.PI, uv });
+      const bulb = (x, y, tint, r = 0.055) => warm.add(new THREE.SphereGeometry(r, 8, 6), tint, x, y, z);
+      const TINTS = ["#ffd27a", "#ff6a5a", "#ffd27a", "#7fd0ff"];
+      for (const [rx, ry, n] of [[4.9, 2.1, 44], [4.45, 1.75, 40]]) // prettier-ignore
+        for (let i = 0; i <= n; i++) {
+          const a = (i / n) * Math.PI;
+          bulb(Math.cos(a) * rx, 4.25 + Math.sin(a) * ry, TINTS[i % 4]);
+          if (i < n && rx > 4.6) {
+            const b = ((i + 1) / n) * Math.PI;
+            const dx = (Math.cos(b) - Math.cos(a)) * rx;
+            const dy = (Math.sin(b) - Math.sin(a)) * ry;
+            matte.box(Math.hypot(dx, dy) + 0.02, 0.04, 0.04, "#2a2024", ((Math.cos(a) + Math.cos(b)) * rx) / 2, 4.25 + ((Math.sin(a) + Math.sin(b)) * ry) / 2, z - 0.05, { rz: Math.atan2(dy, dx) });
+          }
+        }
+      // Rays in the fan above the name.
+      for (let i = 1; i < 10; i++) {
+        const a = (i / 10) * Math.PI;
+        for (let r = 0.5; r < 0.95; r += 0.11) if (Math.sin(a) * 1.75 * r > 0.9) bulb(Math.cos(a) * 4.45 * r, 4.25 + Math.sin(a) * 1.75 * r, "#fff0c8", 0.04);
+      }
+      matte.box(2 * FRONT, 0.05, 0.05, "#2a2024", 0, 5.05, z - 0.02);
+      light("#ffc870", 14, 9, new THREE.Vector3(0, 4.9, z + 0.6));
+    });
 
     // Road, pavements, rails.
     const START = 3 * PITCH - 3;
@@ -775,7 +833,8 @@ export const buildStreet = (key, city) =>
       light(look.lamp, 30, 13, new THREE.Vector3(0, y - 0.2, z));
     }
     // The wire of the tram, and a wall behind it.
-    matte.box(0.015, 0.015, long, "#0c0d10", 0, 4.05, mid);
+    // The end of the line: the wire stops here, clear of the signs.
+    matte.box(0.015, 0.015, START + 1, "#0c0d10", 0, 4.06, (START - 1) / 2);
     matte.box(2 * FRONT + 4, 13, 0.4, look.walls[2], 0, 6.5, START + 0.2);
     for (const x of [-PITCH, 0, PITCH]) uppers[2].plane(PITCH, 9, "#ffffff", x, SHOP + 1.4 + 4.5, START - 0.05, { ry: Math.PI });
     matte.box(2 * FRONT + 1, 0.3, 0.3, look.brick ? "#3a302c" : "#d9c8a4", 0, SHOP + 1.3, START - 0.1);
@@ -809,6 +868,7 @@ export const buildStreet = (key, city) =>
     matte.mesh(std(), scene);
     warm.mesh(new THREE.MeshBasicMaterial(), scene);
     signs.mesh(std({ map: names, emissiveMap: names, emissive: "#ffffff", emissiveIntensity: 0.8 }), scene);
+    banners.mesh(std({ map: titles, emissiveMap: titles, emissive: "#ffffff", emissiveIntensity: 1 }), scene);
     badges.mesh(std({ map: badgeMap, emissiveMap: badgeMap, emissive: "#ffffff", emissiveIntensity: 0.55 }), scene);
     glass.mesh(std({ color: "#b8d0ff", transparent: true, opacity: 0.08, roughness: 0.05, depthWrite: false }), scene);
     pools.mesh(new THREE.MeshBasicMaterial({ map: glow("rgba(255,255,255,.3)"), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), scene);
@@ -839,6 +899,8 @@ export const buildStreet = (key, city) =>
       start: { x: 1.5, z: -1.2, yaw: 0.05, pitch: 0.07 },
       stop: { x: 2.3, z: -0.4, yaw: Math.PI * 0.8 },
       city,
+      areas: groups.map(({ arch }, k) => (k ? { x: 0, z: arch + 9, yaw: 0, pitch: 0.07 } : { x: 1.5, z: -1.2, yaw: 0.05, pitch: 0.07 })),
+      areaAt: (p) => groups.findLastIndex((group, k) => !k || p.z < group.z + 0.6),
       constrain(p) {
         p.x = Math.min(WALK, Math.max(-WALK, p.x));
         p.z = Math.min(-0.35, Math.max(-length - 1, p.z));
