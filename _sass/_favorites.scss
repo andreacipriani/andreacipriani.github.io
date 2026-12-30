@@ -4,6 +4,7 @@
   --fav-accent: #e3b765;
   --fav-panel: rgba(24, 14, 8, 0.86);
   position: relative;
+  scroll-margin-top: 57px; // the fixed navigation bar
   // Out of the text column, edge to edge.
   width: 100vw;
   left: 50%;
@@ -157,6 +158,10 @@
   transform: translateX(-50%);
   pointer-events: none;
   transition: opacity 0.5s;
+
+  span {
+    color: inherit;
+  }
 }
 
 .fav-stage.is-explored .fav-hint {
