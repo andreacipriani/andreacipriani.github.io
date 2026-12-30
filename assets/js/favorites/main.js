@@ -1,5 +1,6 @@
 // Entry point for /books/, /movies/ and /quotes/. The list under the 3D room holds the same content and works without WebGL.
 import { parseBooks } from "./books-data.js";
+import { loadPaintedFonts, loadSiteFonts } from "./fonts.js";
 
 const stage = document.getElementById("fav-stage");
 const list = document.getElementById("fav-list");
@@ -62,32 +63,15 @@ function readQuotes() {
   }));
 }
 
-const PAINTED = {
-  "Rock Salt": "rock-salt",
-  "Caveat Brush": "caveat-brush",
-  "Homemade Apple": "homemade-apple",
-  "Special Elite": "special-elite",
-  "IM Fell": "im-fell-dw-pica",
-  "Covered By Your Grace": "covered-by-your-grace",
-};
-
-function loadPaintedFonts() {
-  return Promise.all(
-    Object.entries(PAINTED).map(async ([name, file]) => {
-      const face = new FontFace(name, `url(${stage.dataset.fonts}${file}.woff2)`);
-      document.fonts.add(await face.load());
-    })
-  );
-}
-
-function loadSiteFonts() {
-  return Promise.all([document.fonts.load("700 20px 'Roboto Slab'"), document.fonts.load("700 20px Roboto")]);
-}
-
 const ROOMS = {
   library: { load: loadBooks, fonts: loadSiteFonts, wait: 1500, build: () => import("./library.js").then((m) => m.buildLibrary) },
   videostore: { load: readMovies, fonts: loadSiteFonts, wait: 1500, build: () => import("./videostore.js").then((m) => m.buildVideoStore) },
-  gallery: { load: readQuotes, fonts: loadPaintedFonts, wait: 8000, build: () => import("./gallery.js").then((m) => m.buildGallery) },
+  gallery: {
+    load: readQuotes,
+    fonts: () => loadPaintedFonts(stage.dataset.fonts),
+    wait: 8000,
+    build: () => import("./gallery.js").then((m) => m.buildGallery),
+  },
 };
 
 function hasWebGL() {

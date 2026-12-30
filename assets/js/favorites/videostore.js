@@ -99,7 +99,8 @@ const sign = (text, bg, fg, w = 1024, h = 192, size = 110) =>
     t.lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 + 6 + (i - (t.lines.length - 1) / 2) * t.step));
   });
 
-export function buildVideoStore({ scene, items, reduced }) {
+// With a `door` the shop window is left out: the piazza at /world/ has its own, with a real street behind it.
+export function buildVideoStore({ scene, items, reduced, door }) {
   const rand = seeded(1994);
   // Four faces with two rows each: left wall, the two sides of the middle shelf, right wall.
   const perFace = Math.ceil(items.length / 4);
@@ -504,9 +505,11 @@ export function buildVideoStore({ scene, items, reduced }) {
       g.fillRect(x - 22, y - 22, 44, 44);
     }
   });
-  add(new THREE.PlaneGeometry(W, H), basic(street), 0, H / 2, zNear).rotation.y = Math.PI;
-  for (let i = 0; i <= 6; i++) add(box(0.08, H, 0.1), white, -wallX + (i / 6) * W, H / 2, zNear - 0.04);
-  for (const y of [0.04, 2.5]) add(box(W, 0.1, 0.12), white, 0, y, zNear - 0.05);
+  if (!door) {
+    add(new THREE.PlaneGeometry(W, H), basic(street), 0, H / 2, zNear).rotation.y = Math.PI;
+    for (let i = 0; i <= 6; i++) add(box(0.08, H, 0.1), white, -wallX + (i / 6) * W, H / 2, zNear - 0.04);
+    for (const y of [0.04, 2.5]) add(box(W, 0.1, 0.12), white, 0, y, zNear - 0.05);
+  }
 
   // Light --------------------------------------------------------------------------------------------------------------
   scene.add(new THREE.HemisphereLight("#eef3ff", "#33407c", 1.7));
@@ -539,6 +542,8 @@ export function buildVideoStore({ scene, items, reduced }) {
   return {
     meshes,
     occluders,
+    front: zNear,
+    halfWidth: wallX,
     itemHeight: ITEM_H,
     exposure: 0.95,
     start: { position: new THREE.Vector3(1.55, 0, zRun0 + 3.1), yaw: 0.32 },

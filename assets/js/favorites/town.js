@@ -1,0 +1,750 @@
+// The engine of /world/: the library, the video store and the gallery stand around the square in piazza.js, and you walk
+// from one to the other through their doors. The rooms are the same ones as on /books/, /movies/ and /quotes/, where
+// world.js runs them one at a time.
+import * as THREE from "./three.min.js";
+import { buildPiazza, PLACES, SQUARE, WALL } from "./piazza.js";
+
+const EYE = 1.62;
+const UP = new THREE.Vector3(0, 1, 0);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const cruise = (t) => t * t * (3 - 2 * t);
+const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+// What the air and the light are like where you stand; the change is gradual as you go through a door.
+const AIR = {
+  square: { exposure: 1.2, fog: ["#101a3a", 24, 90], hemi: ["#8fa2e6", "#3b3038", 0.85], moon: 0.75 },
+  library: { exposure: 1.15, hemi: ["#ffdcae", "#3a2010", 0.75], moon: 0 },
+  videostore: { exposure: 0.95, fog: ["#0a1026", 26, 90], hemi: ["#eef3ff", "#33407c", 1.7], moon: 0 },
+  gallery: { exposure: 1.15, hemi: ["#8fa2e6", "#3b3038", 0.6], moon: 0 },
+};
+
+// sections: [{ key, items, build }], in the order of the previous and next buttons.
+export async function createTown(stage, sections, pause) {
+  const ui = (name) => stage.querySelector(`[data-ui="${name}"]`);
+  const canvas = ui("canvas");
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  let pixelRatio = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 140);
+  camera.rotation.order = "YXZ";
+  scene.fog = new THREE.Fog("#101a3a", 24, 90);
+
+  // Building -------------------------------------------------------------------------------------------------------------
+
+  const piazza = buildPiazza({ scene, coarse, reduced, counts: Object.fromEntries(sections.map((s) => [s.key, s.items.length])) });
+  const lamps = [...piazza.lights];
+  const meshes = []; // every item, in order
+  const items = [];
+  const occluders = [];
+  const uploads = [];
+
+  for (const section of sections) {
+    await pause();
+    const { door } = PLACES[section.key];
+    const group = new THREE.Group();
+    // The gallery opens in front of its first painting.
+    const opening = { x: section.key === "gallery" ? -1.75 : 0, w: door.w, h: door.h };
+    const room = section.build({ scene: group, items: section.items, reduced, coarse, door: opening });
+    group.position.set(-opening.x, 0, -WALL - room.front);
+    piazza.sides[section.key].add(group);
+    group.updateWorldMatrix(true, true);
+    Object.assign(section, { room, group, opening, first: items.length, last: -1, held: new THREE.Group() });
+    scene.add(section.held);
+
+    // Lights are shared: see stepLamps.
+    const found = [];
+    group.traverse((o) => o.isLight && found.push(o));
+    for (const l of found)
+      if (l.isPointLight) lamps.push(l);
+      else l.parent.remove(l);
+
+    room.meshes.forEach((mesh, i) => {
+      section.held.attach(mesh);
+      mesh.userData = { index: items.length, home: mesh.position.clone(), homeQ: mesh.quaternion.clone(), out: 0, lift: 0, spin: 0, spinTo: 0 };
+      meshes.push(mesh);
+      items.push(section.items[i]);
+      section.items[i].section = section;
+      for (const m of [].concat(mesh.material)) if (m.map && m.map.isCanvasTexture) uploads.push(m.map);
+    });
+    occluders.push(...(room.occluders || []));
+  }
+  await pause();
+
+  // A fixed number of real lights stands in for all the lamps, always the ones nearest to you: a changing number would
+  // make every material compile again.
+  const sources = lamps.map((lamp) => {
+    const at = lamp.getWorldPosition(new THREE.Vector3());
+    lamp.visible = false;
+    return { lamp, at, used: false };
+  });
+  const bulbs = Array.from({ length: coarse ? 6 : 10 }, () => {
+    const light = new THREE.PointLight("#ffffff", 0, 10, 1.6);
+    scene.add(light);
+    return { light, source: null, level: 0 };
+  });
+  const hemi = new THREE.HemisphereLight("#8fa2e6", "#3b3038", 0.85);
+  const moon = new THREE.DirectionalLight("#a9bcff", 0.75);
+  moon.position.set(-9, 26, 16);
+  scene.add(hemi, moon);
+
+  function stepLamps(dt, now) {
+    for (const s of sources) s.d = s.at.distanceTo(camera.position) - (s.lamp.distance || 0) * 0.25;
+    const wanted = new Set([...sources].sort((a, b) => a.d - b.d).slice(0, bulbs.length));
+    for (const b of bulbs) {
+      const keep = b.source && wanted.has(b.source);
+      b.level = clamp(b.level + (keep ? 1 : -1) * (now ? 1 : dt * 2.5), 0, 1);
+      if (b.level === 0 || !b.source) {
+        if (b.source) b.source.used = false;
+        b.source = [...wanted].find((s) => !s.used) || null;
+        if (b.source) {
+          b.source.used = true;
+          b.light.position.copy(b.source.at);
+          b.light.color.copy(b.source.lamp.color);
+          b.light.distance = b.source.lamp.distance;
+          b.light.decay = b.source.lamp.decay;
+          if (now) b.level = 1;
+        }
+      }
+      b.light.intensity = b.source ? b.source.lamp.intensity * b.level : 0;
+    }
+  }
+
+  const goal = new THREE.Color();
+  function stepAir(dt, now) {
+    const k = now ? 1 : 1 - Math.exp(-dt * 2.6);
+    const air = AIR[zone ? zone.key : "square"];
+    const own = zone && zone.group.fog;
+    const [color, near, far] = own ? [own.color, own.near, own.far * 1.8] : air.fog; // further than on their own pages: the doors have a view
+    scene.fog.color.lerp(goal.set(color), k);
+    scene.fog.near += (near - scene.fog.near) * k;
+    scene.fog.far += (far - scene.fog.far) * k;
+    hemi.color.lerp(goal.set(air.hemi[0]), k);
+    hemi.groundColor.lerp(goal.set(air.hemi[1]), k);
+    hemi.intensity += (air.hemi[2] - hemi.intensity) * k;
+    moon.intensity += (air.moon - moon.intensity) * k;
+    renderer.toneMappingExposure += (air.exposure - renderer.toneMappingExposure) * k;
+  }
+
+  // Where you are ----------------------------------------------------------------------------------------------------------
+
+  const byKey = Object.fromEntries(sections.map((s) => [s.key, s]));
+  const inRoom = (s, p) => s.group.worldToLocal(p.clone());
+  const outRoom = (s, p) => s.group.localToWorld(p.clone());
+  const doorPoint = (s, out) => outRoom(s, new THREE.Vector3(s.opening.x, EYE, s.room.front + out));
+
+  function zoneAt(p) {
+    for (const s of sections) {
+      const q = inRoom(s, p);
+      if (q.z < s.room.front + WALL * 0.6 && Math.abs(q.x) < s.room.halfWidth + 0.1) return s;
+    }
+    return null;
+  }
+
+  function onSquare(p) {
+    const { minX, maxX, minZ, maxZ, fountain: f } = SQUARE;
+    p.x = clamp(p.x, minX, maxX);
+    p.z = clamp(p.z, minZ, maxZ);
+    const d = Math.hypot(p.x - f.x, p.z - f.z);
+    if (d < f.r) {
+      const a = d ? Math.atan2(p.x - f.x, p.z - f.z) : 0;
+      p.x = f.x + Math.sin(a) * f.r;
+      p.z = f.z + Math.cos(a) * f.r;
+    }
+    return p;
+  }
+
+  // The nearest spot where one can stand: in the square, in a doorway or in a room.
+  function constrain(p) {
+    let best = onSquare(p.clone());
+    let d = flat(best, p);
+    for (const s of sections) {
+      const q = inRoom(s, p);
+      const half = s.opening.w / 2 - 0.35;
+      const passage = q.clone();
+      passage.x = clamp(q.x, s.opening.x - half, s.opening.x + half);
+      passage.z = clamp(q.z, s.room.front - 1, s.room.front + WALL + 1.6);
+      for (const c of [passage, s.room.constrain(q.clone())]) {
+        const e = flat(c, q);
+        if (e < d - 1e-5) {
+          d = e;
+          best = outRoom(s, c);
+        }
+      }
+    }
+    return p.set(best.x, p.y, best.z);
+  }
+
+  const constrainIn = (s, p) => (s ? outRoom(s, s.room.constrain(inRoom(s, p))) : onSquare(p));
+
+  function aroundFountain(a, b) {
+    const { x, z, r } = SQUARE.fountain;
+    const cuts = (p, q) => {
+      const dx = q.x - p.x;
+      const dz = q.z - p.z;
+      const t = clamp(((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+      return Math.hypot(p.x + dx * t - x, p.z + dz * t - z) < r - 0.04;
+    };
+    if (!cuts(a, b)) return [];
+    const from = Math.atan2(a.x - x, a.z - z);
+    const turn = wrapAngle(Math.atan2(b.x - x, b.z - z) - from);
+    const steps = Math.max(2, Math.ceil(Math.abs(turn) / 0.3));
+    const arc = Array.from({ length: steps + 1 }, (_, i) => {
+      const angle = from + (turn * i) / steps;
+      return new THREE.Vector3(x + Math.sin(angle) * r * 1.07, EYE, z + Math.cos(angle) * r * 1.07);
+    });
+    const points = [];
+    let at = a;
+    for (let i = 0; i <= steps && cuts(at, b); ) {
+      let far = i;
+      for (let k = i; k <= steps; k++) if (!cuts(at, arc[k])) far = k;
+      points.push((at = arc[far]));
+      i = far + 1;
+    }
+    return points;
+  }
+
+  function route(a, b) {
+    const from = zoneAt(a);
+    const to = zoneAt(b);
+    const within = (s, p, q) => s.room.route(inRoom(s, p), inRoom(s, q)).map((r) => outRoom(s, r));
+    if (from === to) return from ? within(from, a, b) : aroundFountain(a, b);
+    const points = [];
+    let at = a;
+    if (from) {
+      const door = doorPoint(from, -0.9);
+      points.push(...within(from, a, door), door, (at = doorPoint(from, WALL + 1.5)));
+    }
+    if (!to) return [...points, ...aroundFountain(at, b)];
+    const outside = doorPoint(to, WALL + 1.5);
+    const door = doorPoint(to, -0.9);
+    return [...points, ...aroundFountain(at, outside), outside, door, ...within(to, door, b)];
+  }
+
+  // Moving -----------------------------------------------------------------------------------------------------------------
+
+  const { start } = SQUARE;
+  const pos = new THREE.Vector3(start.x, EYE, start.z);
+  let yaw = start.yaw;
+  let pitch = start.pitch;
+  let zone = null;
+  let walk = null;
+  const velocity = new THREE.Vector3();
+  let selected = -1;
+  let hovered = -1;
+  let current = sections[0]; // whose items the previous and next buttons go through
+  const keys = new Set();
+
+  function walkTo(target, lookYaw, lookPitch) {
+    const points = [pos.clone(), ...route(pos, target), target.clone()];
+    for (const p of points.slice(1, -1)) p.y = EYE;
+    const lengths = [0];
+    for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + points[i].distanceTo(points[i - 1]));
+    const total = lengths[lengths.length - 1];
+    // On a longer way you look where you are going, and only turn to the item at the end.
+    const guided = lookYaw !== undefined && (total > 9 || zoneAt(target) !== zoneAt(pos));
+    walk = {
+      points,
+      lengths,
+      total,
+      guided,
+      left: total,
+      t: 0,
+      time: reduced ? 0.001 : guided ? clamp(1.2 + total * 0.15, 1.6, 9) : clamp(0.7 + total * 0.17, 0.8, 3),
+      yaw0: yaw,
+      dYaw: lookYaw === undefined ? 0 : wrapAngle(lookYaw - yaw),
+      yaw1: lookYaw,
+      pitch0: pitch,
+      dPitch: lookPitch === undefined ? 0 : lookPitch - pitch,
+    };
+  }
+
+  function along(d, out) {
+    let i = 1;
+    while (i < walk.lengths.length - 1 && walk.lengths[i] < d) i++;
+    const span = walk.lengths[i] - walk.lengths[i - 1] || 1;
+    return out.lerpVectors(walk.points[i - 1], walk.points[i], clamp((d - walk.lengths[i - 1]) / span, 0, 1));
+  }
+
+  const ahead = new THREE.Vector3();
+  function stepWalk(dt) {
+    walk.t = Math.min(1, walk.t + dt / walk.time);
+    const e = walk.guided ? cruise(walk.t) : ease(walk.t);
+    const d = e * walk.total;
+    walk.left = walk.total - d;
+    along(d, pos);
+    if (!walk.guided) {
+      yaw = walk.yaw0 + walk.dYaw * e;
+      pitch = walk.pitch0 + walk.dPitch * e;
+      if (walk.t === 1) walk = null;
+      return;
+    }
+    if (!walk.free) {
+      along(Math.min(walk.total, d + 2.2), ahead);
+      const w = cruise(clamp(1 - walk.left / 3, 0, 1));
+      const way = flat(ahead, pos) > 0.05 ? Math.atan2(pos.x - ahead.x, pos.z - ahead.z) : walk.yaw1;
+      const want = way + wrapAngle(walk.yaw1 - way) * w;
+      const off = wrapAngle(want - yaw);
+      yaw += off * (reduced ? 1 : 1 - Math.exp(-dt * 4.5));
+      pitch = walk.pitch0 * (1 - w) * (1 - e) + (walk.pitch0 + walk.dPitch) * w;
+      if (walk.t === 1 && Math.abs(off) > 0.004) return; // still turning
+    }
+    if (walk.t === 1) walk = null;
+  }
+
+  function stepKeys(dt) {
+    const f = (keys.has("w") || keys.has("arrowup") ? 1 : 0) - (keys.has("s") || keys.has("arrowdown") ? 1 : 0);
+    const s = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
+    const turn = (keys.has("arrowleft") ? 1 : 0) - (keys.has("arrowright") ? 1 : 0);
+    if (turn) {
+      if (walk) walk = null;
+      yaw += turn * dt * 1.7;
+    }
+    const want = new THREE.Vector3(-Math.sin(yaw) * f + Math.cos(yaw) * s, 0, -Math.cos(yaw) * f - Math.sin(yaw) * s);
+    if (want.lengthSq()) {
+      want.normalize().multiplyScalar(keys.has("shift") ? 6 : 3.4);
+      walk = null;
+      if (selected >= 0) close();
+    }
+    velocity.lerp(want, 1 - Math.exp(-dt * 9));
+    if (velocity.lengthSq() < 1e-4) return;
+    if (!walk) pos.y += (EYE - pos.y) * (1 - Math.exp(-dt * 4));
+    pos.addScaledVector(velocity, dt);
+    constrain(pos);
+  }
+
+  function setZone(next) {
+    if (next === zone) return;
+    zone = next;
+    if (zone && selected < 0) current = zone;
+    for (const b of stage.querySelectorAll("[data-place]")) {
+      const here = b.dataset.place === (zone ? zone.key : "square");
+      if (here) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    }
+  }
+
+  function visit(key) {
+    close();
+    dismissHint();
+    const s = byKey[key];
+    if (!s) return walkTo(new THREE.Vector3(start.x, EYE, start.z), start.yaw, start.pitch);
+    current = s;
+    const { position, yaw: y, pitch: p } = s.room.start;
+    const target = outRoom(s, s.key === "gallery" ? new THREE.Vector3(s.opening.x + 0.9, EYE, s.room.front - 1.2) : position.clone().setY(EYE));
+    walkTo(target, wrapAngle((y || 0) * (s.key === "gallery" ? 0.6 : 1) + PLACES[key].turn), p || 0);
+  }
+
+  // Items --------------------------------------------------------------------------------------------------------------------
+
+  const facing = (u) => new THREE.Vector3(0, 0, 1).applyQuaternion(u.homeQ).setY(0).normalize();
+
+  function open(index) {
+    index = (index + items.length) % items.length;
+    if (selected >= 0) meshes[selected].userData.spinTo = 0;
+    selected = index;
+    const section = (current = items[index].section);
+    section.last = index;
+    showCard(items[index], index - section.first, section);
+    if (section.room.fixed) frameFixed();
+    else {
+      const u = meshes[index].userData;
+      const normal = facing(u);
+      u.spin = u.spinTo = 0;
+      const target = constrainIn(section, u.home.clone().addScaledVector(normal, 1.3)).setY(EYE);
+      walkTo(target, Math.atan2(normal.x, normal.z), clamp(Math.atan2(u.home.y - EYE, 1.3) * 0.8, -0.5, 0.5));
+    }
+    setHover(-1);
+    dismissHint();
+    // On small screens the card can be below the fold.
+    if (!stage.classList.contains("is-expanded")) stage.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+  }
+
+  // From one section to the next, and around.
+  function step(by) {
+    dismissHint();
+    if (selected >= 0) return open(selected + by);
+    if (current.last >= 0) return open(current.last + by);
+    open(by > 0 ? current.first : current.first + current.items.length - 1);
+  }
+
+  // Stands where the whole painting fits between the buttons and the card, which repeats the words when they would be too small to read.
+  function frameFixed() {
+    const { w, h, font } = items[selected].frame;
+    const u = meshes[selected].userData;
+    const normal = facing(u);
+    const H = stage.clientHeight;
+    const view = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); // visible height at a distance of 1
+    const text = ui("text");
+    const frame = stage.getBoundingClientRect();
+    const top = stage.querySelector(".fav-places").getBoundingClientRect().bottom - frame.top;
+    let free, dist;
+    const solve = () => {
+      free = Math.max(H * 0.3, ui("card").getBoundingClientRect().top - frame.top - top);
+      dist = Math.max((h * H) / (free * 0.95 * view), w / (view * camera.aspect * 0.95), 1.4);
+      dist = Math.min(dist, items[selected].section.room.reach);
+    };
+    text.hidden = true;
+    solve();
+    if ((font * H) / (view * dist) < 14) {
+      text.hidden = false;
+      text.scrollTop = 0;
+      solve();
+    }
+    const shift = ((H - free - 2 * top) / 2 / H) * view * dist;
+    const eye = Math.max(0.35, u.home.y - shift);
+    walkTo(u.home.clone().addScaledVector(normal, dist).setY(eye), Math.atan2(normal.x, normal.z), Math.atan2(u.home.y - shift - eye, dist));
+  }
+
+  // Away from a painting, back to eye level.
+  function stepBack() {
+    if (selected < 0 || !current.room.fixed) return;
+    const u = meshes[selected].userData;
+    if (zone !== current) return void (walk = null);
+    const target = u.home.clone().addScaledVector(facing(u), Math.min(current.room.reach, Math.max(pos.distanceTo(u.home), 4.6)));
+    walkTo(constrainIn(current, target).setY(EYE), yaw, 0.04);
+  }
+
+  function close() {
+    if (selected < 0) return;
+    meshes[selected].userData.spinTo = 0;
+    selected = -1;
+    stage.classList.remove("has-card");
+    ui("card").hidden = true;
+  }
+
+  function showCard(item, i, section) {
+    const painting = !!section.room.fixed;
+    for (const s of sections) stage.classList.toggle(`fav-stage--${s.key}`, s === section);
+    ui("count").textContent = `${i + 1} / ${section.items.length}`;
+    ui("title").textContent = item.title;
+    ui("subtitle").textContent = item.subtitle || "";
+    ui("subtitle").hidden = ui("link").hidden = painting;
+    ui("text").hidden = !painting;
+    ui("text").textContent = painting ? item.text : "";
+    ui("text").lang = item.lang || "";
+    ui("close").setAttribute("aria-label", painting ? "Step back" : "Put it back");
+    if (!painting) {
+      ui("link").href = item.url;
+      ui("link").textContent = section.linkLabel;
+    }
+    // The plain image stands in when WebGL was not allowed to use the cover.
+    const img = ui("cover");
+    img.hidden = true;
+    img.onload = null;
+    if (!painting && !item.coverInScene && item.image) {
+      img.onload = () => (img.hidden = img.naturalWidth < 20 || item.coverInScene === true);
+      img.src = item.image;
+    }
+    ui("card").hidden = false;
+    stage.classList.add("has-card");
+  }
+
+  const held = new THREE.Vector3();
+  const heldQ = new THREE.Quaternion();
+  const spinQ = new THREE.Quaternion();
+
+  function stepItems(dt, t) {
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 5.5);
+    const portrait = camera.aspect < 0.95;
+    meshes.forEach((mesh, i) => {
+      const u = mesh.userData;
+      const { room } = items[i].section;
+      const isOpen = i === selected;
+      // Leave the shelf only once the walk is nearly over.
+      const ready = isOpen && (!walk || walk.left < Math.min(1.6, walk.total * 0.4) + 0.01);
+      u.out += ((ready ? 1 : 0) - u.out) * k;
+      u.lift += ((i === hovered && !isOpen ? 1 : 0) - u.lift) * k;
+      u.spin += (u.spinTo - u.spin) * k;
+      if (room.fixed) return room.highlight(mesh, u.lift);
+      if (u.out < 0.001 && u.lift < 0.001) {
+        mesh.position.copy(u.home);
+        mesh.quaternion.copy(u.homeQ);
+        return;
+      }
+      const fill = portrait ? 0.4 : 0.6;
+      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const dist = Math.max(room.itemHeight / (2 * halfH * fill), portrait ? 0.34 / (2 * halfH * camera.aspect * 0.62) : 0);
+      held.set(portrait ? 0 : -halfH * dist * Math.min(camera.aspect, 1.9) * 0.36, portrait ? halfH * dist * 0.34 : 0, -dist);
+      held.applyQuaternion(camera.quaternion).add(camera.position);
+      const sway = reduced || !isOpen ? 0 : Math.sin(t * 0.9) * 0.09 + 0.14;
+      spinQ.setFromAxisAngle(UP, u.spin + sway);
+      heldQ.copy(camera.quaternion).multiply(spinQ);
+      mesh.position.copy(u.home).addScaledVector(facing(u), u.lift * 0.09);
+      mesh.position.lerp(held, u.out);
+      mesh.quaternion.copy(u.homeQ).slerp(heldQ, u.out);
+    });
+  }
+
+  // Pointer and keyboard -------------------------------------------------------------------------------------------------------
+
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const floor = new THREE.Plane(UP, 0);
+
+  // What is under the pointer: an item or a place. From inside a room, only what is in it.
+  function under(e) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const targets = zone ? [...zone.held.children, ...(zone.room.occluders || [])] : [...meshes, ...piazza.portals, ...occluders];
+    // An item in your hand is in front of everything.
+    if (selected >= 0 && ray.intersectObject(meshes[selected], false).length && !items[selected].section.room.fixed) return { index: selected };
+    const hit = ray.intersectObjects(targets, false)[0];
+    if (!hit) return {};
+    const { index, place } = hit.object.userData;
+    // The ground in front of a building is still ground.
+    if (place) {
+      const ground = ray.ray.intersectPlane(floor, new THREE.Vector3());
+      if (ground && ground.distanceTo(ray.ray.origin) < hit.distance) return {};
+    }
+    return { index, place };
+  }
+
+  function setHover(index, e, place) {
+    hovered = index;
+    const tip = ui("tip");
+    const on = index >= 0 || !!place;
+    canvas.style.cursor = on ? "pointer" : "";
+    tip.hidden = !on;
+    if (!on || !e) return;
+    tip.textContent = place ? `Go to the ${PLACES[place].label.toLowerCase()}` : items[index].title;
+    const r = stage.getBoundingClientRect();
+    tip.style.transform = `translate(${clamp(e.clientX - r.left, 90, r.width - 90)}px, ${e.clientY - r.top}px)`;
+  }
+
+  function dismissHint() {
+    stage.classList.add("is-explored");
+  }
+
+  function walkToFloor() {
+    const point = ray.ray.intersectPlane(floor, new THREE.Vector3());
+    if (!point) return;
+    const target = pos.clone().add(
+      point
+        .sub(pos)
+        .setY(0)
+        .clampLength(0, zone ? 7 : 12)
+    );
+    if (zone) {
+      // Out of the room only through the door.
+      const a = inRoom(zone, pos);
+      const b = inRoom(zone, target);
+      const edge = zone.room.front - 0.3;
+      if (b.z > edge && a.z < edge) {
+        const x = a.x + ((b.x - a.x) * (edge - a.z)) / (b.z - a.z);
+        if (Math.abs(x - zone.opening.x) > zone.opening.w / 2) return walkTo(constrainIn(zone, target).setY(EYE));
+      } else if (b.z <= edge) return walkTo(constrainIn(zone, target).setY(EYE));
+    }
+    walkTo(constrain(target).setY(EYE));
+  }
+
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    const spin = selected >= 0 && !current.room.fixed && under(e).index === selected;
+    drag = { x: e.clientX, y: e.clientY, moved: 0, spin };
+    canvas.setPointerCapture(e.pointerId);
+    canvas.focus({ preventScroll: true });
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag) {
+      if (e.pointerType === "mouse") {
+        const { index = -1, place } = under(e);
+        setHover(index === selected ? -1 : index, e, place);
+      }
+      return;
+    }
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (drag.moved < 6) return;
+    setHover(-1);
+    dismissHint();
+    if (drag.spin && selected >= 0) {
+      meshes[selected].userData.spinTo += dx * 0.012;
+      return;
+    }
+    const speed = (e.pointerType === "mouse" ? 1.5 : 2.4) / canvas.clientHeight;
+    yaw += dx * speed;
+    pitch = clamp(pitch + dy * speed, -0.9, 0.9);
+    if (walk) {
+      walk.free = true;
+      walk.dYaw = walk.dPitch = 0;
+      walk.yaw0 = yaw;
+      walk.pitch0 = pitch;
+    }
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    const wasClick = drag && drag.moved < 6;
+    drag = null;
+    if (!wasClick) return;
+    dismissHint();
+    const { index = -1, place } = under(e);
+    if (index >= 0) return index === selected ? undefined : open(index);
+    if (selected >= 0) {
+      stepBack();
+      return close();
+    }
+    if (place) return visit(place);
+    walkToFloor();
+  });
+  canvas.addEventListener("pointercancel", () => (drag = null));
+  canvas.addEventListener("pointerleave", () => !drag && setHover(-1));
+
+  const MOVE = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
+  canvas.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "shift") return void keys.add(key);
+    if (!MOVE.includes(key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dismissHint();
+    // With an item in hand, left and right go through the collection.
+    if (selected >= 0 && (key === "arrowleft" || key === "arrowright")) {
+      if (!e.repeat) step(key === "arrowright" ? 1 : -1);
+      return;
+    }
+    keys.add(key);
+  });
+  addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+  addEventListener("blur", () => keys.clear());
+  canvas.addEventListener("blur", () => keys.clear());
+  stage.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (selected >= 0) {
+      stepBack();
+      close();
+      canvas.focus({ preventScroll: true });
+    } else if (stage.classList.contains("is-expanded")) setExpanded(false);
+  });
+
+  ui("next").addEventListener("click", () => step(1));
+  ui("prev").addEventListener("click", () => step(-1));
+  ui("close").addEventListener("click", () => {
+    stepBack();
+    close();
+    canvas.focus({ preventScroll: true });
+  });
+  for (const b of stage.querySelectorAll("[data-place]")) b.addEventListener("click", () => visit(b.dataset.place));
+
+  // iPhones have no fullscreen for elements, so this pins the stage over the page instead.
+  function setExpanded(on) {
+    stage.classList.toggle("is-expanded", on);
+    document.documentElement.classList.toggle("fav-locked", on);
+    ui("expand").setAttribute("aria-pressed", String(on));
+    ui("expand").setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+    if (!on) stage.scrollIntoView({ block: "center" });
+  }
+  ui("expand").addEventListener("click", () => setExpanded(!stage.classList.contains("is-expanded")));
+
+  // Loop ------------------------------------------------------------------------------------------------------------------------
+
+  function resize() {
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setPixelRatio(pixelRatio);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = camera.aspect < 0.95 ? 74 : 60;
+    camera.updateProjectionMatrix();
+    if (selected >= 0 && current.room.fixed) frameFixed();
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+
+  // What is behind a wall can't be seen, whatever the frustum says.
+  const look = new THREE.Vector3();
+  function stepVisible() {
+    camera.getWorldDirection(look);
+    for (const s of sections) {
+      let seen = s === zone;
+      if (!seen) {
+        const door = doorPoint(s, 0).sub(camera.position);
+        const far = door.length();
+        const front = piazza.sides[s.key].worldToLocal(camera.position.clone());
+        // From the square: in front of the building, and with its door not behind you.
+        seen = front.z > -0.6 && (far < 6 || door.dot(look) / far > (camera.aspect > 1.4 ? 0.1 : 0.35));
+        if (seen && zone) seen = doorPoint(zone, 0).sub(camera.position).dot(look) > 0;
+      }
+      s.group.visible = s.held.visible = seen;
+    }
+  }
+
+  // Textures go to the GPU a few at a time, before they come into view, and their canvases are then let go.
+  uploads.forEach((tex) => {
+    tex.onUpdate = () => {
+      tex.onUpdate = null;
+      tex.image.width = tex.image.height = 0;
+    };
+  });
+  const stepUploads = () => {
+    for (let i = 0; i < 2 && uploads.length; i++) {
+      const tex = uploads.shift();
+      if (tex.onUpdate) renderer.initTexture(tex);
+    }
+  };
+
+  let last = 0;
+  let time = 0;
+  let slow = 0;
+  function frame(now) {
+    const raw = last ? (now - last) / 1000 : 0.016;
+    last = now;
+    const dt = Math.min(raw, 0.05);
+    time += dt;
+    // Trade sharpness for smoothness on machines that struggle.
+    slow = !uploads.length && raw > 0.03 && raw < 0.5 ? slow + 1 : Math.max(0, slow - 0.5);
+    if (slow > 45 && pixelRatio > 0.8) {
+      pixelRatio = Math.max(0.8, pixelRatio * 0.8);
+      slow = 0;
+      resize();
+    }
+    stepUploads();
+    stepKeys(dt);
+    if (walk) stepWalk(dt);
+    camera.position.copy(pos);
+    camera.rotation.set(pitch, yaw, 0);
+    camera.updateMatrixWorld();
+    setZone(zoneAt(pos));
+    stepAir(dt);
+    stepLamps(dt);
+    stepVisible();
+    stepItems(dt, time);
+    piazza.update(time, dt, camera.position);
+    for (const s of sections) if (s.group.visible) s.room.update(time, dt);
+    renderer.render(scene, camera);
+  }
+
+  camera.position.copy(pos);
+  camera.updateMatrixWorld();
+  stepAir(0, true);
+  stepLamps(0, true);
+  // Everything compiles now rather than at the first door.
+  renderer.compile(scene, camera);
+
+  let onScreen = true;
+  const setRunning = () => {
+    last = 0;
+    renderer.setAnimationLoop(onScreen && !document.hidden ? frame : null);
+  };
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    setRunning();
+  }).observe(stage);
+  document.addEventListener("visibilitychange", setRunning);
+  canvas.addEventListener("webglcontextlost", () => stage.classList.add("is-unavailable"));
+  setRunning();
+
+  return { open, close, visit, renderer, camera, frame, state: () => ({ pos, yaw, pitch, zone: zone && zone.key, walking: !!walk }) };
+}

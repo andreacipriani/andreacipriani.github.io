@@ -1,0 +1,47 @@
+// The square at /world/. The rest of its look is in _favorites.scss; the card takes the colours of the room its item is in.
+.fav-world {
+  background: #0a1128;
+
+  &:not(.fav-stage--library, .fav-stage--videostore, .fav-stage--gallery) {
+    --fav-accent: #ffc978;
+    --fav-panel: rgba(12, 18, 42, 0.86);
+  }
+
+  &.fav-stage--gallery .fav-card .fav-count {
+    order: 1;
+  }
+
+  .fav-places {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 24px;
+    background: rgba(12, 16, 32, 0.72);
+    transform: translateX(-50%);
+
+    button {
+      width: auto;
+      height: 38px;
+      padding: 0 1rem;
+      border: 0;
+      border-radius: 20px;
+      background: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+
+      &[aria-current],
+      &:hover,
+      &:focus-visible {
+        background: #ffc978;
+        color: #17100a;
+      }
+    }
+  }
+
+  &:not(.is-ready) .fav-places {
+    display: none;
+  }
+}

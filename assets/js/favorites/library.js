@@ -51,7 +51,8 @@ function drawSpine(item, color) {
   });
 }
 
-export function buildLibrary({ scene, items, reduced, coarse }) {
+// With a `door` ({ x, w, h }) the entrance wall has an opening: the piazza at /world/ is on the other side.
+export function buildLibrary({ scene, items, reduced, coarse, door }) {
   const rand = seeded(7);
   const perSide = Math.ceil(items.length / 2);
   const bays = Math.max(3, Math.ceil(perSide / 2));
@@ -316,8 +317,23 @@ export function buildLibrary({ scene, items, reduced, coarse }) {
   });
 
   // The window and the desk ------------------------------------------------------------------------------------------------
-  add(box(2 * HALF + 1, TOP + 2.4, 0.1), deepWood, 0, (TOP + 2.4) / 2, zFar);
-  add(box(2 * HALF + 1, TOP + 2.4, 0.1), deepWood, 0, (TOP + 2.4) / 2, zNear);
+  if (door) {
+    // There is a real sky over this one: the end walls follow the arch of the roof.
+    const top = new THREE.Shape();
+    top.absarc(0, 0, HALF + DEPTH, 0, Math.PI, false);
+    for (const [z, turn] of [
+      [zFar + 0.05, 0],
+      [zNear - 0.05, Math.PI],
+    ]) {
+      const end = add(new THREE.ShapeGeometry(top, 28), deepWood, 0, TOP, z);
+      end.scale.y = 0.55;
+      end.rotation.y = turn;
+    }
+    add(box(2 * HALF + 1, TOP, 0.1), deepWood, 0, TOP / 2, zFar);
+    const jamb = HALF + 0.5 - door.w / 2;
+    for (const s of [-1, 1]) add(box(jamb, TOP, 0.1), deepWood, s * (door.w / 2 + jamb / 2), TOP / 2, zNear);
+    add(box(door.w, TOP - door.h, 0.1), deepWood, 0, (TOP + door.h) / 2, zNear);
+  } else for (const z of [zFar, zNear]) add(box(2 * HALF + 1, TOP + 2.4, 0.1), deepWood, 0, (TOP + 2.4) / 2, z);
   const sky = canvasTexture(512, 768, (g, w, h) => {
     const grad = g.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0, "#0c1838");
@@ -493,6 +509,8 @@ export function buildLibrary({ scene, items, reduced, coarse }) {
 
   return {
     meshes,
+    front: zNear,
+    halfWidth: HALF + DEPTH,
     itemHeight: ITEM_H,
     exposure: 1.15,
     start: { position: new THREE.Vector3(0, 0, zStart + 1.6), yaw: 0 },
