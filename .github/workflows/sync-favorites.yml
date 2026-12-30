@@ -2,7 +2,7 @@ name: Sync favorites
 
 on:
   schedule:
-    - cron: "23 5 * * *"
+    - cron: "23 5 1 * *" # the 1st of each month
   push:
     branches: [master]
     paths:

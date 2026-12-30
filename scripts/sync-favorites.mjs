@@ -1,4 +1,4 @@
-// Refreshes the data behind /books/ and /movies/. Runs daily in .github/workflows/sync-favorites.yml.
+// Refreshes the data behind /books/ and /movies/. Runs monthly in .github/workflows/sync-favorites.yml.
 //
 // Books: reads Andrea's shelves from the public Goodreads widget into assets/data/goodreads.csv.
 // Movies: turns the IMDb export in assets/data/imdb.csv, when there is one, into _data/movies_imdb.json.

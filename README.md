@@ -28,7 +28,7 @@ Every push to `master` builds the site and publishes it to the `gh-pages` branch
 
 ## Refresh the movies and books
 
-The "Sync favorites" workflow runs every day and publishes the site when something changed.
+The "Sync favorites" workflow runs on the 1st of each month and publishes the site when something changed.
 
 - Books come from Goodreads by themselves.
 - Movies need the IMDb export, because IMDb does not allow automated reading. Export your ratings from IMDb, name the file `imdb.csv` and upload it to `assets/data/`. The workflow adds the movies rated 8 or more.
