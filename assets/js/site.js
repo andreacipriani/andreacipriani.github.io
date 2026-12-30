@@ -39,3 +39,17 @@ for (const img of document.querySelectorAll(".fav-item-cover img")) {
   else img.addEventListener("load", check);
   img.addEventListener("error", () => img.remove());
 }
+
+// The rows of logos roll, unless the visitor prefers less motion
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  for (const row of document.querySelectorAll(".carousel")) {
+    const track = document.createElement("span");
+    track.className = "track";
+    track.append(...row.querySelectorAll("img"));
+    const copy = track.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    for (const image of copy.children) image.alt = "";
+    row.replaceChildren(track, copy);
+    row.classList.add("rolling");
+  }
+}

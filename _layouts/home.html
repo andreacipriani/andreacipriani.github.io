@@ -15,10 +15,7 @@ layout: default
 
 <section class="about">
   <figure class="portrait">
-    <div>
-      {{ page.photo | picture: site.title }}
-      {% if page.photo_hover %}{{ page.photo_hover | picture: '' }}{% endif %}
-    </div>
+    <div>{{ page.photo | picture: site.title }}</div>
     <figcaption>{{ page.facts | join: '<br>' }}</figcaption>
   </figure>
   <div class="prose">
