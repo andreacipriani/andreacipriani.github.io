@@ -43,7 +43,7 @@ Backend Driven UI can be approached in different ways and the key is deciding ho
 If traditional mobile UI is the simplest but less flexible approach, the [Hub framework](https://github.com/spotify/HubFramework) developed at Spotify is biased towards customization and, at the end of the spectrum, a web browser gives maximum flexibility for the highest cost.
 
 <div class="row" style="background-color: white; display: flex; justify-content: center;">
-    {% include figure.liquid loading="eager" path="assets/img/bdui-compromise" title="BDUI compromise" class="img-fluid rounded" %}
+    {% include figure.liquid loading="eager" path="assets/img/bdui-compromise.png" title="BDUI compromise" class="img-fluid rounded" %}
 </div>
 <div class="caption">
     The spectrum of Backend Driven UI
@@ -70,7 +70,7 @@ Additionally, when dealing with a dynamic layout, thorough testing of all possib
 I had the pleasure to talk more in detail about Backend Driven UI at the mobOS conference in Cluj and Cocoaheads in Berlin, [you can find the slides here!](https://www.slideshare.net/andreacipriani357/backend-driven-ui-on-mobile-apps).
 
 <div class="row">
-    {% include figure.liquid loading="eager" path="assets/img/bdui-mobos" title="BDUI mobOS" class="img-fluid rounded z-depth-1" %}
+    {% include figure.liquid loading="eager" path="assets/img/bdui-mobos.jpg" title="BDUI mobOS" class="img-fluid rounded z-depth-1" %}
 </div>
 <div class="caption">
     Backend Driven UI at the mobOS conference in Cluj
