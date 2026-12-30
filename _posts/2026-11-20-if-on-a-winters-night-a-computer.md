@@ -15,7 +15,7 @@ _styles: >
   .post-content img { max-width: 100%; height: auto; margin: 0.5rem 0 1.5rem; border-radius: 6px; }
 ---
 
-<p class="translation-note">This piece was written in Italian and translated into English automatically. <a href="/blog/2026/se-una-notte-d-inverno-un-calcolatore/">🇮🇹 Read the original</a>.</p>
+<p class="translation-note">This note was written in Italian and translated into English automatically. <a href="/blog/2026/se-una-notte-d-inverno-un-calcolatore/">🇮🇹 Read the original</a>.</p>
 
 <h2 class="piece-title">If on a winter's night a computer</h2>
 
