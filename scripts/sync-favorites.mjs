@@ -118,7 +118,7 @@ export function mergeBooks(csv, books) {
 
 // Adds the liked films of the export to the favorites, top rated first. Within a rating the order in the file is kept, since it
 // is chosen by hand, and new films go last, the least voted (least mainstream) first. Films under "hidden" never come back.
-// Films picked by hand stay whatever their rating. The export has no posters.
+// Films picked by hand stay whatever their rating, and "rank" places a film as if it had that rating. The export has no posters.
 export function mergeMovies(csv, { favorites, hidden }) {
   const [header, ...rows] = parseCSV(csv);
   for (const name of ["Const", "Your Rating", "Num Votes", "Title", "Title Type"])
@@ -134,7 +134,7 @@ export function mergeMovies(csv, { favorites, hidden }) {
     .filter((f) => !skip.has(f.Const) && !skip.has(f.Title))
     .sort((a, b) => Number(a["Num Votes"]) - Number(b["Num Votes"]))
     .map((f) => ({ id: f.Const, title: f.Title, rating: Number(f["Your Rating"]), image: "" }));
-  const rank = (m) => m.rating ?? MIN_MOVIE_RATING;
+  const rank = (m) => m.rank ?? m.rating ?? MIN_MOVIE_RATING;
   return { favorites: [...kept, ...added].sort((a, b) => rank(b) - rank(a)), hidden };
 }
 
