@@ -1,1 +1,0 @@
-$(document).ready(function(){if($("#toc-sidebar").length){var t="#toc-sidebar",o=$(t);Toc.init(o),$("body").scrollspy({target:t})}});
