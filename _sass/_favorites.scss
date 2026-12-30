@@ -1,4 +1,4 @@
-// The 3D piazza at /world/, /books/, /movies/ and /quotes/, and the lists under it.
+// The 3D piazza at /world/, /books/, /movies/, /quotes/ and /spots/, and the lists under it.
 
 .fav-stage {
   --fav-accent: #e3b765;
@@ -26,6 +26,12 @@
     --fav-accent: #d8d0c0;
     --fav-panel: rgba(14, 13, 13, 0.92);
     background: #0a0a0b;
+  }
+
+  &--street {
+    --fav-accent: #ffc978;
+    --fav-panel: rgba(16, 15, 24, 0.9);
+    background: #0a1128;
   }
 
   canvas {
@@ -307,8 +313,9 @@
   }
 }
 
-// The painting hangs above, so this card is a caption under them.
-.fav-stage--gallery .fav-card {
+// The painting or the storefront is above, so this card is a caption under it.
+.fav-stage--gallery .fav-card,
+.fav-stage--street .fav-card {
   top: auto;
   right: auto;
   bottom: 74px;
@@ -346,6 +353,15 @@
   .fav-close {
     top: 2px;
     right: 4px;
+  }
+}
+
+.fav-stage--street .fav-card {
+  align-items: center;
+  padding-block: 0.8rem;
+
+  p {
+    margin: 0;
   }
 }
 

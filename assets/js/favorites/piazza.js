@@ -1,12 +1,15 @@
 // The square at /world/: a small Italian piazza at night. The library is on the left, the video store on the right and
-// the gallery at the far end; the open side looks over the hills. Sizes are in metres, and the middle is the origin.
+// the gallery at the far end; a tram comes out of an arch between them, and the open side looks over the hills. Sizes are in metres, and the middle is the origin.
 import * as THREE from "./three.min.js";
+import { buildTram, TRAM } from "./tram.js";
 import { seeded, canvasTexture, fitText, glow } from "./textures.js";
 
 const X = 11; // the fronts of the library and of the video store are at -X and X
 const NORTH = -11; // the front of the gallery
 const SOUTH = 13; // the parapet
 export const WALL = 0.5; // how deep the doorways are
+const RAILS = -8.2; // where the tram crosses, in front of the gallery
+const NOSE = -5.1; // the front of the tram
 const DISPLAY = "'Arial Black', 'Archivo Black', Impact, Roboto, sans-serif";
 const SERIF = "'Roboto Slab', Georgia, serif";
 
@@ -23,10 +26,16 @@ export const SQUARE = {
   minZ: NORTH + 1.3,
   maxZ: SOUTH - 0.9,
   fountain: { x: 0, z: 1, r: 2.75 },
+  // The corner the tram takes up, where you wait for it and where it leaves you.
+  tram: { x: NOSE + 0.65, z: RAILS + 1.7 },
+  stop: { x: NOSE - TRAM.length / 2 + TRAM.doorX, z: RAILS + 2.1, yaw: 0 },
+  off: { x: NOSE - 0.6, z: RAILS + 2.6, yaw: -2.75, pitch: 0.05 },
   start: { x: 1.5, z: 11.4, yaw: 0.06, pitch: 0.1 },
 };
 
-export function buildPiazza({ scene, coarse, reduced, counts }) {
+// `scene` is the group the square is in, `backdrop` the scene itself. The sky has a group of its own, as it is also over the
+// streets.
+export function buildPiazza({ scene, sky: heavens, backdrop, coarse, reduced, counts }) {
   const rand = seeded(1861);
   const portals = [];
   const lights = [];
@@ -77,7 +86,7 @@ export function buildPiazza({ scene, coarse, reduced, counts }) {
     g.fillRect(0, 0, w, h);
   });
   sky.mapping = THREE.EquirectangularReflectionMapping;
-  scene.background = sky;
+  backdrop.background = sky;
 
   const starCount = 1100;
   const stars = new Float32Array(starCount * 3);
@@ -93,7 +102,7 @@ export function buildPiazza({ scene, coarse, reduced, counts }) {
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute("position", new THREE.BufferAttribute(stars, 3));
   starGeo.setAttribute("color", new THREE.BufferAttribute(tones, 3));
-  scene.add(
+  heavens.add(
     new THREE.Points(
       starGeo,
       new THREE.PointsMaterial({
@@ -114,7 +123,7 @@ export function buildPiazza({ scene, coarse, reduced, counts }) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: false, ...extra }));
     s.position.copy(at);
     s.scale.setScalar(size);
-    scene.add(s);
+    heavens.add(s);
     return s;
   };
   sprite(glow("rgba(190,205,255,.5)"), 58, moonAt, { blending: THREE.AdditiveBlending });
@@ -410,14 +419,70 @@ export function buildPiazza({ scene, coarse, reduced, counts }) {
   // Left side. Its x runs from the parapet (-13) to the gallery (11).
   const west = sides.library;
   house(west, -9.2, 7.6, 9.4, { plaster: PLASTER[1] });
-  house(west, 8.2, 5.6, 10.8, { plaster: PLASTER[2] });
+  // The tram goes through under these two houses.
+  const arch = { w: 3.3, h: 4.35, spring: 2.7 };
+  house(west, 8.2, 5.6, 10.8, { plaster: PLASTER[2], ground: 4.7, shop: true, hole: arch });
   // Right side, the other way around.
   const east = sides.videostore;
   house(east, 9.3, 7.4, 10.4, { plaster: PLASTER[0] });
-  house(east, -8.3, 5.4, 9.2, { plaster: PLASTER[3] });
+  house(east, -8.3, 5.4, 9.2, { plaster: PLASTER[3], ground: 4.7, shop: true, hole: { ...arch, x: 0.1 } });
   const north = sides.gallery;
   house(north, -9.2, 3.6, 11.4, { plaster: PLASTER[4] });
   house(north, 9.2, 3.6, 10.2, { plaster: PLASTER[5] });
+
+  // The tram --------------------------------------------------------------------------------------------------------------
+  const vault = std("#5b4a42", { side: THREE.BackSide });
+  const quoin = std("#cbbd9f", { roughness: 0.75 });
+  for (const s of [-1, 1]) {
+    const deep = 9;
+    const x = s * (X + deep / 2);
+    const tube = add(new THREE.CylinderGeometry(1.66, 1.66, deep, 28, 1, true), vault, x, arch.spring, RAILS);
+    tube.rotation.z = Math.PI / 2;
+    for (const e of [-1, 1]) add(box(deep, arch.spring, 0.1), std("#5b4a42"), x, arch.spring / 2, RAILS + e * 1.71);
+    add(plane(3.6, 4.6), new THREE.MeshBasicMaterial({ color: "#05060c" }), s * (X + deep), 2.2, RAILS).rotation.y = (-s * Math.PI) / 2;
+    const bed = add(plane(deep, 3.4), std("#26262c"), x, 0.012, RAILS);
+    bed.rotation.x = -Math.PI / 2;
+    // Stones around the opening.
+    for (let i = 0; i <= 14; i++) {
+      const a = (i / 14) * Math.PI;
+      const m = add(box(0.1, 0.33, 0.4), quoin, s * (X - 0.03), arch.spring + Math.sin(a) * 1.83, RAILS + Math.cos(a) * 1.83);
+      m.rotation.x = Math.PI / 2 - a;
+    }
+    for (const e of [-1, 1]) for (let k = 0; k < 6; k++) add(box(0.1, 0.42, k % 2 ? 0.34 : 0.46), quoin, s * (X - 0.03), 0.23 + k * 0.45, RAILS + e * 1.84);
+  }
+  light("#ffb468", 9, 8, -X - 1.2, 3.7, RAILS + 1.2);
+  light("#ffb468", 9, 8, X + 1.6, 3.6, RAILS);
+  const rail = std("#a9aeb6", { roughness: 0.25, metalness: 0.7 });
+  for (const s of [-1, 1]) add(box(2 * X + 18, 0.02, 0.07), rail, 0, 0.008, RAILS + s * 0.72);
+  add(box(2 * X + 18, 0.015, 0.015), std("#0b0b10"), 0, 4.05, RAILS);
+
+  const tram = buildTram({ sign: "Spots" });
+  tram.group.position.set(NOSE - TRAM.length / 2, 0, RAILS);
+  scene.add(tram.group);
+  portal(tram.pick, "tram");
+  lights.push(...tram.lights);
+
+  // Its stop.
+  const fermata = canvasTexture(256, 340, (g, w, h) => {
+    g.fillStyle = "#f0a01e";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#1a130a";
+    g.fillRect(0, 0, w, 76);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = "700 42px Roboto, Arial, sans-serif";
+    g.fillStyle = "#f0a01e";
+    g.fillText("FERMATA", w / 2, 41);
+    g.fillStyle = "#1a130a";
+    g.font = `700 126px ${SERIF}`;
+    g.fillText("1", w / 2, 158);
+    g.font = "700 34px Roboto, Arial, sans-serif";
+    g.fillText("MILANO", w / 2, 256);
+    g.fillText("NEW YORK", w / 2, 300);
+  });
+  const stopMat = lit(fermata, 0.5, { side: THREE.DoubleSide });
+  add(new THREE.CylinderGeometry(0.035, 0.045, 2.9, 10), std("#14161a", { roughness: 0.45, metalness: 0.5 }), -4.75, 1.45, RAILS + 2);
+  portal(add(plane(0.62, 0.82), stopMat, -4.4, 2.42, RAILS + 2), "tram");
 
   // The library ----------------------------------------------------------------------------------------------------------
   const LW = 10.8;
@@ -787,7 +852,7 @@ export function buildPiazza({ scene, coarse, reduced, counts }) {
     parent.add(s);
   };
   for (const [x, z] of [
-    [-6.2, -6.4],
+    [-8.7, -5.9],
     [6.2, -6.4],
     [-6.2, 7.6],
     [6.2, 7.6],
@@ -955,6 +1020,7 @@ export function buildPiazza({ scene, coarse, reduced, counts }) {
   arrow("library", "Books", 2.5, true, "#6d2222", "#f3e3bf", 0.12);
   arrow("gallery", "Quotes", 2.1, true, "#161416", "#e4dbc8", -0.1);
   arrow("videostore", "Movies", 1.7, false, "#123c9c", "#ffc91f", -0.12);
+  arrow("tram", "Spots", 1.3, true, "#e0a020", "#2a1a08", 0.08);
   light("#ffd9a0", 3, 4, 0.2, 2.6, 1.3, post);
 
   // A ginger cat on the rim of the fountain, who keeps an eye on you.

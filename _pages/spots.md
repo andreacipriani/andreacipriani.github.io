@@ -1,9 +1,11 @@
 ---
-layout: page
+layout: favorites
 permalink: /spots/
 title: My favorite spots
 description: Restaurants, bars, cafés and more.
 nav: false
+room: tram
+loading: Waiting for the tram…
 ---
 
 <style>
@@ -11,6 +13,23 @@ nav: false
   font-size: 0.95rem;
   color: var(--global-text-color-light, #888);
   margin-bottom: 2.5rem;
+}
+
+.spot-list {
+  columns: 15rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+}
+
+.spot-list li {
+  break-inside: avoid;
+  padding: 0.15rem 0;
+}
+
+.spot-list span {
+  color: var(--global-text-color-light, #888);
 }
 
 .spot-city-section {
@@ -98,26 +117,25 @@ nav: false
 }
 </style>
 
+<div id="fav-list">
 <p class="spots-intro">A curated map of places I actually like — updated as I discover new ones.</p>
 
+{% for city in site.data.spots %}
 <div class="spot-city-section">
   <div class="spot-city-header">
-    <span class="spot-city-flag">🗽</span>
-    <h3 class="spot-city-name">New York City</h3>
+    <span class="spot-city-flag">{{ city.flag }}</span>
+    <h3 class="spot-city-name">{{ city.name }}</h3>
   </div>
   <div class="spot-map-wrapper">
-    <iframe src="https://www.google.com/maps/d/embed?mid=1VuOEbXNRlylForz736rzFhNdkboIt88&ehbc=2E312F" allowfullscreen loading="lazy"></iframe>
+    <iframe src="https://www.google.com/maps/d/embed?mid={{ city.map }}&ehbc=2E312F" title="Map of {{ city.name }}" allowfullscreen loading="lazy"></iframe>
   </div>
+  <ul class="spot-list">
+    {%- for place in city.places %}
+    <li><a href="https://www.google.com/maps/search/{{ place.name | url_encode }}/@{{ place.lat }},{{ place.lng }},17z" target="_blank" rel="noopener">{{ place.name | escape }}</a> <span>{{ place.kind | replace: 'cafe', 'café' | replace: 'sight', 'art and sightseeing' }}</span></li>
+    {%- endfor %}
+  </ul>
 </div>
-
-<div class="spot-city-section">
-  <div class="spot-city-header">
-    <span class="spot-city-flag">🇮🇹</span>
-    <h3 class="spot-city-name">Milano</h3>
-  </div>
-  <div class="spot-map-wrapper">
-    <iframe src="https://www.google.com/maps/d/embed?mid=1BA1coon7YOlv51RkIn_iLBy325-_8ZI" allowfullscreen loading="lazy"></iframe>
-  </div>
+{% endfor %}
 </div>
 
 <div class="amigo-card">

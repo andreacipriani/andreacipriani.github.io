@@ -1,5 +1,5 @@
-// Entry point for /world/, /books/, /movies/ and /quotes/: the same piazza, starting in the square or in one of its rooms.
-// The movies and the quotes come with the page, the books from a file. The list under the room works without WebGL.
+// Entry point for /world/, /books/, /movies/, /quotes/ and /spots/: the same piazza, starting in the square, in one of its
+// rooms or in the tram. The movies, the quotes and the spots come with the page, the books from a file. The list under the room works without WebGL.
 import { parseBooks } from "./books-data.js";
 import { loadPaintedFonts, loadSiteFonts } from "./fonts.js";
 
@@ -57,6 +57,19 @@ const readMovies = () =>
 const readQuotes = () =>
   read("world-quotes").flatMap(({ lang, quotes }) => quotes.map(({ text, author, place }) => ({ title: author, text: text.trim(), lang, place })));
 
+// The map opens around the place, so that the name finds the right one.
+const readSpots = (kinds) =>
+  read("world-spots").map(({ key, name, places }) => ({
+    key,
+    name,
+    items: places.map((p) => ({
+      title: p.name,
+      kind: p.kind,
+      subtitle: `${kinds[p.kind] || p.kind}, ${name}`,
+      url: `https://www.google.com/maps/search/${encodeURIComponent(p.name)}/@${p.lat},${p.lng},17z`,
+    })),
+  }));
+
 function hasWebGL() {
   try {
     return !!document.createElement("canvas").getContext("webgl2");
@@ -96,11 +109,12 @@ async function start() {
       Promise.all([loadPaintedFonts(stage.dataset.fonts), loadSiteFonts()]),
       new Promise((r) => setTimeout(r, 8000)),
     ]).catch(() => {});
-    const [{ createTown }, { buildLibrary }, { buildVideoStore }, { buildGallery }, books] = await Promise.all([
+    const [{ createTown }, { buildLibrary }, { buildVideoStore }, { buildGallery }, { buildStreet, KINDS }, books] = await Promise.all([
       import("./town.js"),
       import("./library.js"),
       import("./videostore.js"),
       import("./gallery.js"),
+      import("./streets.js"),
       loading,
       fonts,
     ]);
@@ -108,13 +122,14 @@ async function start() {
       { key: "library", items: books, build: buildLibrary, linkLabel: "View on Goodreads" },
       { key: "videostore", items: readMovies(), build: buildVideoStore, linkLabel: "View on IMDb" },
       { key: "gallery", items: readQuotes(), build: buildGallery },
+      ...readSpots(KINDS).map(({ key, name, items }) => ({ key, items, street: true, build: buildStreet(key, name), linkLabel: "Open in Google Maps" })),
     ];
     const town = createTown(stage, sections, startIn);
     if (location.hostname === "localhost") window.town = town;
     stage.classList.add("is-ready");
     // A link such as /world/#gallery starts with a walk there.
     const place = location.hash.slice(1);
-    if (sections.some((s) => s.key === place)) town.visit(place);
+    if (place === "tram" || sections.some((s) => s.key === place)) town.visit(place);
   } catch (error) {
     console.error(error);
     stage.classList.add("is-unavailable");

@@ -1,7 +1,9 @@
 // The engine of /world/: the library, the video store and the gallery stand around the square in piazza.js, and you walk
 // from one to the other through their doors. The rooms are in library.js, videostore.js and gallery.js; one can start in the
-// square or in a room, and the other rooms are built once the first view is up.
+// square, in a room or in the tram, and the other rooms are built once the first view is up. The tram goes to the streets in
+// streets.js: each of those is a world of its own, far from the square, and only built when you are on your way.
 import * as THREE from "./three.min.js";
+import { buildCabin } from "./tram.js";
 import { buildPiazza, PLACES, SQUARE, WALL } from "./piazza.js";
 
 const EYE = 1.62;
@@ -18,10 +20,13 @@ const AIR = {
   library: { exposure: 1.15, hemi: ["#ffdcae", "#3a2010", 0.75], moon: 0 },
   videostore: { exposure: 0.95, fog: ["#0a1026", 26, 90], hemi: ["#eef3ff", "#33407c", 1.7], moon: 0 },
   gallery: { exposure: 1.15, hemi: ["#8fa2e6", "#3b3038", 0.6], moon: 0 },
+  tram: { exposure: 1.1, fog: ["#0a0f22", 20, 80], hemi: ["#ffe2b8", "#4a3020", 0.55], moon: 0 },
+  newyork: { exposure: 1.15, fog: ["#151b38", 30, 135], hemi: ["#93a4e0", "#40332f", 0.8], moon: 0.45 },
+  milano: { exposure: 1.15, fog: ["#1b1d3a", 26, 120], hemi: ["#a6a4dc", "#4a3830", 0.85], moon: 0.45 },
 };
 
-// sections: [{ key, items, build }], in the order of the previous and next buttons. startIn: the key of one, or nothing for the
-// square.
+// sections: [{ key, items, build, street }], in the order of the previous and next buttons. startIn: the key of one, "tram", or
+// nothing for the square.
 export function createTown(stage, sections, startIn) {
   const ui = (name) => stage.querySelector(`[data-ui="${name}"]`);
   const canvas = ui("canvas");
@@ -39,10 +44,15 @@ export function createTown(stage, sections, startIn) {
 
   // Building -------------------------------------------------------------------------------------------------------------
 
-  const piazza = buildPiazza({ scene, coarse, reduced, counts: Object.fromEntries(sections.map((s) => [s.key, s.items.length])) });
+  const square = new THREE.Group();
+  const sky = new THREE.Group();
+  scene.add(square, sky);
+  const piazza = buildPiazza({ scene: square, sky, backdrop: scene, coarse, reduced, counts: Object.fromEntries(sections.map((s) => [s.key, s.items.length])) });
   const meshes = []; // every item, in order; the ones in rooms not built yet are missing
   const items = [];
-  const rooms = []; // the sections that are built
+  const rooms = []; // the sections around the square that are built
+  const away = []; // the streets that are built, and the inside of the tram
+  const APART = 400;
   const uploads = [];
   let count = 0;
   for (const section of sections) {
@@ -60,8 +70,24 @@ export function createTown(stage, sections, startIn) {
   };
   piazza.lights.forEach(addLamp);
 
+  // The inside of the tram, between the square and the streets.
+  const cabin = { key: "tram", group: new THREE.Group(), held: new THREE.Group(), ride: null };
+  {
+    const inside = buildCabin({ reduced });
+    const { seat } = inside;
+    cabin.inside = inside;
+    cabin.group.add(inside.group);
+    cabin.group.position.x = APART;
+    scene.add(cabin.group);
+    cabin.group.updateWorldMatrix(true, true);
+    cabin.room = { constrain: (p) => p.set(seat.x, p.y, seat.z), update() {} };
+    inside.lights.forEach(addLamp);
+    away.push(cabin);
+  }
+
   function build(section) {
     if (section.room) return;
+    if (section.street) return buildStreet(section);
     const { door } = PLACES[section.key];
     const group = new THREE.Group();
     // The gallery opens in front of its first painting.
@@ -81,7 +107,36 @@ export function createTown(stage, sections, startIn) {
       if (l.isPointLight) addLamp(l);
       else l.parent.remove(l);
 
-    room.meshes.forEach((mesh, i) => {
+    hold(section);
+    rooms.push(section);
+  }
+
+  function buildStreet(section) {
+    const group = new THREE.Group();
+    const room = section.build({ scene: group, items: section.items, reduced, coarse });
+    group.position.x = APART * (2 + sections.indexOf(section));
+    scene.add(group);
+    group.updateWorldMatrix(true, true);
+    Object.assign(section, { room, group, held: new THREE.Group() });
+    scene.add(section.held);
+    room.lights.forEach(addLamp);
+    hold(section);
+    for (const tex of room.textures) freed(tex);
+    away.push(section);
+  }
+
+  // Once a texture is on the GPU, its canvas is let go.
+  function freed(tex) {
+    tex.onUpdate = () => {
+      tex.onUpdate = null;
+      tex.image.width = tex.image.height = 0;
+    };
+    uploads.push(tex);
+  }
+
+  // The items of a room, taken out of it so that they can move on their own.
+  function hold(section) {
+    section.room.meshes.forEach((mesh, i) => {
       section.held.attach(mesh);
       const index = section.first + i;
       mesh.userData = { index, home: mesh.position.clone(), homeQ: mesh.quaternion.clone(), out: 0, lift: 0, spin: 0, spinTo: 0 };
@@ -90,16 +145,9 @@ export function createTown(stage, sections, startIn) {
       section.items[i].section = section;
       for (const m of [].concat(mesh.material)) {
         const tex = m.map;
-        if (!tex || !tex.isCanvasTexture) continue;
-        // Once it is on the GPU, the canvas is let go.
-        tex.onUpdate = () => {
-          tex.onUpdate = null;
-          tex.image.width = tex.image.height = 0;
-        };
-        uploads.push(tex);
+        if (tex && tex.isCanvasTexture) freed(tex);
       }
     });
-    rooms.push(section);
   }
 
   const bulbs = Array.from({ length: coarse ? 6 : 10 }, () => {
@@ -157,7 +205,12 @@ export function createTown(stage, sections, startIn) {
   const outRoom = (s, p) => s.group.localToWorld(p.clone());
   const doorPoint = (s, out) => outRoom(s, new THREE.Vector3(s.opening.x, EYE, s.room.front + out));
 
+  // The street or the tram that a point is in; nothing around the square.
+  const awayAt = (p) => (p.x < APART / 2 ? null : away.find((s) => Math.abs(p.x - s.group.position.x) < APART / 2));
+
   function zoneAt(p) {
+    const far = awayAt(p);
+    if (far) return far;
     for (const s of rooms) {
       const q = inRoom(s, p);
       if (q.z < s.room.front + WALL * 0.6 && Math.abs(q.x) < s.room.halfWidth + 0.1) return s;
@@ -166,9 +219,13 @@ export function createTown(stage, sections, startIn) {
   }
 
   function onSquare(p) {
-    const { minX, maxX, minZ, maxZ, fountain: f } = SQUARE;
+    const { minX, maxX, minZ, maxZ, fountain: f, tram } = SQUARE;
     p.x = clamp(p.x, minX, maxX);
     p.z = clamp(p.z, minZ, maxZ);
+    if (p.x < tram.x && p.z < tram.z) {
+      if (tram.x - p.x < tram.z - p.z) p.x = tram.x;
+      else p.z = tram.z;
+    }
     const d = Math.hypot(p.x - f.x, p.z - f.z);
     if (d < f.r) {
       const a = d ? Math.atan2(p.x - f.x, p.z - f.z) : 0;
@@ -180,6 +237,8 @@ export function createTown(stage, sections, startIn) {
 
   // The nearest spot where one can stand: in the square, in a doorway or in a room.
   function constrain(p) {
+    const far = awayAt(p);
+    if (far) return p.copy(constrainIn(far, p));
     let best = onSquare(p.clone());
     let d = flat(best, p);
     for (const s of rooms) {
@@ -200,6 +259,17 @@ export function createTown(stage, sections, startIn) {
   }
 
   const constrainIn = (s, p) => (s ? outRoom(s, s.room.constrain(inRoom(s, p))) : onSquare(p));
+
+  // A way across the square, past the tram and around the fountain.
+  function across(a, b) {
+    const { x, z } = SQUARE.tram;
+    // Where the line between the two is when it gets to the front of the tram.
+    const t = (x - a.x) / (b.x - a.x || 1);
+    const blocked = t > 0 && t < 1 && a.z + (b.z - a.z) * t < z - 0.01 && Math.max(a.z, b.z) > z;
+    if (!blocked) return aroundFountain(a, b);
+    const corner = new THREE.Vector3(x + 0.1, EYE, z + 0.1);
+    return [...aroundFountain(a, corner), corner, ...aroundFountain(corner, b)];
+  }
 
   function aroundFountain(a, b) {
     const { x, z, r } = SQUARE.fountain;
@@ -232,17 +302,18 @@ export function createTown(stage, sections, startIn) {
     const from = zoneAt(a);
     const to = zoneAt(b);
     const within = (s, p, q) => s.room.route(inRoom(s, p), inRoom(s, q)).map((r) => outRoom(s, r));
-    if (from === to) return from ? within(from, a, b) : aroundFountain(a, b);
+    if (from && from === to && awayAt(a)) return [];
+    if (from === to) return from ? within(from, a, b) : across(a, b);
     const points = [];
     let at = a;
     if (from) {
       const door = doorPoint(from, -0.9);
       points.push(...within(from, a, door), door, (at = doorPoint(from, WALL + 1.5)));
     }
-    if (!to) return [...points, ...aroundFountain(at, b)];
+    if (!to) return [...points, ...across(at, b)];
     const outside = doorPoint(to, WALL + 1.5);
     const door = doorPoint(to, -0.9);
-    return [...points, ...aroundFountain(at, outside), outside, door, ...within(to, door, b)];
+    return [...points, ...across(at, outside), outside, door, ...within(to, door, b)];
   }
 
   // Moving -----------------------------------------------------------------------------------------------------------------
@@ -259,7 +330,49 @@ export function createTown(stage, sections, startIn) {
   let current = sections[0]; // whose items the previous and next buttons go through
   const keys = new Set();
 
-  function walkTo(target, lookYaw, lookPitch) {
+  // There is no walking to another world: the picture goes dark and you are there. `then` is called in the dark.
+  let jump = null;
+  function jumpTo(target, lookYaw, lookPitch = 0, then) {
+    walk = null;
+    velocity.set(0, 0, 0);
+    jump = { target: target.clone(), yaw: lookYaw, pitch: lookPitch, then: then || (jump && jump.then), dark: jump ? jump.dark : 0 };
+  }
+
+  function stepJump(dt) {
+    if (!jump) return;
+    jump.dark += dt / (reduced ? 0.01 : 0.45) / (jump.target ? 1 : -1.6);
+    // The first frame somewhere new takes long: it stays dark until that is over.
+    if (jump.target && jump.dark >= 1.15) {
+      pos.copy(jump.target);
+      if (jump.yaw !== undefined) yaw = jump.yaw;
+      pitch = jump.pitch;
+      const { then } = jump;
+      jump = { target: null, dark: 1.3 };
+      arrive();
+      if (then) then();
+    }
+    ui("fade").style.opacity = jump ? clamp(jump.dark, 0, 1) : 0;
+    if (!jump.target && jump.dark <= 0) jump = null;
+  }
+
+  // What changes at once when you are suddenly elsewhere.
+  function arrive() {
+    camera.position.copy(pos);
+    camera.rotation.set(pitch, yaw, 0);
+    camera.updateMatrixWorld();
+    setZone(zoneAt(pos));
+    stepAir(0, true);
+    for (const b of bulbs) {
+      if (b.source) b.source.used = false;
+      b.source = null;
+      b.level = 0;
+    }
+    stepLamps(0, true);
+  }
+
+  function walkTo(target, lookYaw, lookPitch, then) {
+    if (jump && jump.target) return jumpTo(target, lookYaw, lookPitch, then);
+    if (awayAt(target) !== awayAt(pos)) return jumpTo(target, lookYaw, lookPitch, then);
     const points = [pos.clone(), ...route(pos, target), target.clone()];
     for (const p of points.slice(1, -1)) p.y = EYE;
     const lengths = [0];
@@ -268,6 +381,7 @@ export function createTown(stage, sections, startIn) {
     // On a longer way you look where you are going, and only turn to the item at the end.
     const guided = lookYaw !== undefined && (total > 9 || zoneAt(target) !== zoneAt(pos));
     walk = {
+      then,
       points,
       lengths,
       total,
@@ -300,7 +414,7 @@ export function createTown(stage, sections, startIn) {
     if (!walk.guided) {
       yaw = walk.yaw0 + walk.dYaw * e;
       pitch = walk.pitch0 + walk.dPitch * e;
-      if (walk.t === 1) walk = null;
+      if (walk.t === 1) endWalk();
       return;
     }
     if (!walk.free) {
@@ -313,10 +427,17 @@ export function createTown(stage, sections, startIn) {
       pitch = walk.pitch0 * (1 - w) * (1 - e) + (walk.pitch0 + walk.dPitch) * w;
       if (walk.t === 1 && Math.abs(off) > 0.004) return; // still turning
     }
-    if (walk.t === 1) walk = null;
+    if (walk.t === 1) endWalk();
+  }
+
+  function endWalk() {
+    const { then } = walk;
+    walk = null;
+    if (then) then();
   }
 
   function stepKeys(dt) {
+    if (jump || zone === cabin) return void velocity.set(0, 0, 0);
     const f = (keys.has("w") || keys.has("arrowup") ? 1 : 0) - (keys.has("s") || keys.has("arrowdown") ? 1 : 0);
     const s = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
     const turn = (keys.has("arrowleft") ? 1 : 0) - (keys.has("arrowright") ? 1 : 0);
@@ -340,9 +461,10 @@ export function createTown(stage, sections, startIn) {
   function setZone(next) {
     if (next === zone) return;
     zone = next;
-    if (zone && selected < 0) current = zone;
+    if (zone && zone.items && selected < 0) current = zone;
+    const place = !zone ? "square" : zone === cabin || zone.street ? "tram" : zone.key;
     for (const b of stage.querySelectorAll("[data-place]")) {
-      const here = b.dataset.place === (zone ? zone.key : "square");
+      const here = b.dataset.place === place;
       if (here) b.setAttribute("aria-current", "true");
       else b.removeAttribute("aria-current");
     }
@@ -357,12 +479,89 @@ export function createTown(stage, sections, startIn) {
     return { at: outRoom(s, at), yaw: wrapAngle(y * (gallery ? 0.6 : 1) + PLACES[s.key].turn), pitch: p };
   }
 
+  // The tram ---------------------------------------------------------------------------------------------------------------
+
+  const stops = ui("stops");
+
+  // In a seat, with the stops to choose from; the one you got on at is not among them.
+  function board() {
+    const { seat } = cabin.inside;
+    const from = zone && zone.street ? zone.key : "square";
+    jumpTo(new THREE.Vector3(APART + seat.x, seat.y, seat.z), seat.yaw, seat.pitch, () => showStops(from));
+  }
+
+  function showStops(from) {
+    cabin.ride = null;
+    for (const b of stops.querySelectorAll("[data-stop]")) b.hidden = b.dataset.stop === from;
+    stops.hidden = false;
+  }
+
+  function toTram() {
+    if (zone === cabin) return;
+    const street = zone && zone.street ? zone : null;
+    const { x, z, yaw: y } = street ? street.room.stop : SQUARE.stop;
+    const at = new THREE.Vector3(x, EYE, z);
+    if (street) at.copy(outRoom(street, at));
+    // From far down a street there is no walk back.
+    if (street && flat(at, pos) > 16) return board();
+    walkTo(at, y, 0, board);
+  }
+
+  function getOff(key) {
+    const s = byKey[key];
+    const to = s ? s.room.start : SQUARE.off;
+    const at = new THREE.Vector3(to.x, EYE, to.z);
+    if (s) current = s;
+    jumpTo(s ? outRoom(s, at) : at, to.yaw, to.pitch);
+  }
+
+  // Off it goes. The street is built on the way, before the tram picks up speed.
+  function ride(key) {
+    if (zone !== cabin || cabin.ride) return;
+    stops.hidden = true;
+    canvas.focus({ preventScroll: true });
+    cabin.ride = { key, t: 0, time: reduced ? 0 : 3.6 };
+  }
+
+  function stepRide(dt, t) {
+    if (zone !== cabin) {
+      stops.hidden = true;
+      cabin.ride = null;
+      return;
+    }
+    const { ride: r, inside } = cabin;
+    if (!r) return;
+    if (r.t === 0 && byKey[r.key] && !byKey[r.key].room) {
+      build(byKey[r.key]);
+      renderer.compile(scene, camera);
+      last = 0;
+    }
+    r.t += dt;
+    const speed = 17 * cruise(clamp(r.t / 1.6, 0, 1));
+    inside.update(speed, dt);
+    if (!reduced) {
+      camera.position.y += Math.sin(t * 11) * 0.0035 * (speed / 17);
+      camera.rotation.z = Math.sin(t * 2.3) * 0.007 * (speed / 17);
+    }
+    if (r.t >= r.time && !r.over) {
+      r.over = true;
+      getOff(r.key);
+    }
+  }
+
+  for (const b of stops.querySelectorAll("[data-stop]")) b.addEventListener("click", () => ride(b.dataset.stop));
+
   function visit(key) {
     close();
-    dismissHint();
+    if (key !== "tram" || startIn !== "tram") dismissHint();
+    if (key === "tram") return toTram();
     const s = byKey[key];
     if (!s) return walkTo(new THREE.Vector3(start.x, EYE, start.z), start.yaw, start.pitch);
     current = s;
+    if (s.street) {
+      build(s);
+      return zone === s ? walkTo(outRoom(s, new THREE.Vector3(s.room.start.x, EYE, s.room.start.z)), s.room.start.yaw, s.room.start.pitch) : getOff(key);
+    }
     const { at, yaw: y, pitch: p } = entrance(s);
     walkTo(at, y, p);
   }
@@ -447,7 +646,8 @@ export function createTown(stage, sections, startIn) {
   }
 
   function showCard(item, i, section) {
-    const painting = !!section.room.fixed;
+    const painting = !!item.text;
+    stage.classList.toggle("fav-stage--street", !!section.street);
     for (const s of sections) stage.classList.toggle(`fav-stage--${s.key}`, s === section);
     ui("count").textContent = `${i + 1} / ${section.items.length}`;
     ui("title").textContent = item.title;
@@ -456,7 +656,7 @@ export function createTown(stage, sections, startIn) {
     ui("text").hidden = !painting;
     ui("text").textContent = painting ? item.text : "";
     ui("text").lang = item.lang || "";
-    ui("close").setAttribute("aria-label", painting ? "Step back" : "Put it back");
+    ui("close").setAttribute("aria-label", section.room.fixed ? "Step back" : "Put it back");
     if (!painting) {
       ui("link").href = item.url;
       ui("link").textContent = section.linkLabel;
@@ -521,7 +721,7 @@ export function createTown(stage, sections, startIn) {
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const targets = zone
-      ? [...zone.held.children, ...(zone.room.occluders || [])]
+      ? [...zone.held.children, ...(zone.room.occluders || []), ...(zone.room.portals || [])]
       : [...rooms.flatMap((s) => [...s.held.children, ...(s.room.occluders || [])]), ...piazza.portals];
     // An item in your hand is in front of everything.
     if (selected >= 0 && ray.intersectObject(meshes[selected], false).length && !items[selected].section.room.fixed) return { index: selected };
@@ -543,7 +743,7 @@ export function createTown(stage, sections, startIn) {
     canvas.style.cursor = on ? "pointer" : "";
     tip.hidden = !on;
     if (!on || !e) return;
-    tip.textContent = place ? `Go to the ${PLACES[place].label.toLowerCase()}` : items[index].title;
+    tip.textContent = place === "tram" ? "Take the tram" : place ? `Go to the ${PLACES[place].label.toLowerCase()}` : items[index].title;
     const r = stage.getBoundingClientRect();
     tip.style.transform = `translate(${clamp(e.clientX - r.left, 90, r.width - 90)}px, ${e.clientY - r.top}px)`;
   }
@@ -559,9 +759,10 @@ export function createTown(stage, sections, startIn) {
       point
         .sub(pos)
         .setY(0)
-        .clampLength(0, zone ? 7 : 12)
+        .clampLength(0, zone && !zone.street ? 7 : 12)
     );
-    if (zone) {
+    if (zone === cabin) return;
+    if (zone && !zone.street) {
       // Out of the room only through the door.
       const a = inRoom(zone, pos);
       const b = inRoom(zone, target);
@@ -696,6 +897,14 @@ export function createTown(stage, sections, startIn) {
   const look = new THREE.Vector3();
   function stepVisible() {
     camera.getWorldDirection(look);
+    const far = awayAt(camera.position);
+    square.visible = !far;
+    for (const s of away) s.group.visible = s.held.visible = s === far;
+    // The sky is over wherever you are; in a street it is further away than the end of it.
+    sky.position.set(far ? camera.position.x : 0, 0, far ? camera.position.z : 0);
+    sky.scale.setScalar(far ? 1.4 : 1);
+    if (far) for (const s of rooms) s.group.visible = s.held.visible = false;
+    if (far) return;
     for (const s of rooms) {
       let seen = s === zone;
       if (!seen) {
@@ -721,10 +930,12 @@ export function createTown(stage, sections, startIn) {
   // The other rooms are built one by one while nothing moves, or at the latest when you head for the door.
   let quiet = 0;
   function stepBuilding(dt) {
-    const next = sections.find((s) => !s.room);
-    if (!next) return;
+    // The streets only once you are in the tram, and the rooms only once you are out of it.
+    const far = !!awayAt(pos);
+    const next = sections.find((s) => !s.room && !!s.street === far && (!far || zone === cabin));
+    if (!next || jump || cabin.ride) return;
     quiet = walk || drag || keys.size ? 0 : quiet + dt;
-    const leaving = !zone || inRoom(zone, pos).z > zone.room.front - 0.6;
+    const leaving = !zone || far || inRoom(zone, pos).z > zone.room.front - 0.6;
     if (quiet < (startIn ? 1 : 0.15) && !(leaving && startIn)) return;
     quiet = 0;
     build(next);
@@ -738,7 +949,7 @@ export function createTown(stage, sections, startIn) {
   function frame(now) {
     const raw = last ? (now - last) / 1000 : 0.016;
     last = now;
-    const dt = Math.min(raw, 0.05);
+    const dt = clamp(raw, 0, 0.05);
     time += dt;
     // Trade sharpness for smoothness on machines that struggle.
     slow = !uploads.length && raw > 0.03 && raw < 0.5 ? slow + 1 : Math.max(0, slow - 0.5);
@@ -752,19 +963,28 @@ export function createTown(stage, sections, startIn) {
     if (walk) stepWalk(dt);
     camera.position.copy(pos);
     camera.rotation.set(pitch, yaw, 0);
+    stepRide(dt, time);
+    stepJump(dt);
     camera.updateMatrixWorld();
     setZone(zoneAt(pos));
     stepAir(dt);
     stepLamps(dt);
     stepVisible();
     stepItems(dt, time);
-    piazza.update(time, dt, camera.position);
+    if (square.visible) piazza.update(time, dt, camera.position);
     for (const s of rooms) if (s.group.visible) s.room.update(time, dt);
     renderer.render(scene, camera);
     stepBuilding(dt);
   }
 
-  if (byKey[startIn]) {
+  if (startIn === "tram") {
+    const { seat } = cabin.inside;
+    pos.set(APART + seat.x, seat.y, seat.z);
+    ({ yaw, pitch } = seat);
+    setZone(cabin);
+    current = sections.find((s) => s.street);
+    showStops();
+  } else if (byKey[startIn]) {
     current = byKey[startIn];
     const from = entrance(current);
     pos.copy(from.at);
@@ -776,6 +996,7 @@ export function createTown(stage, sections, startIn) {
   camera.updateMatrixWorld();
   stepAir(0, true);
   stepLamps(0, true);
+  stepVisible();
   renderer.compile(scene, camera);
 
   let onScreen = true;
@@ -795,6 +1016,7 @@ export function createTown(stage, sections, startIn) {
     open,
     close,
     visit,
+    ride,
     renderer,
     camera,
     frame,

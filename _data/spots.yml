@@ -1,0 +1,80 @@
+# The places on the two Google maps on /spots/, copied from their KML export:
+# https://www.google.com/maps/d/kml?forcekml=1&mid=<map>
+# Each one is a storefront in the piazza's streets, from south to north.
+# kind: restaurant, cafe, bar, street food, gelato or sight.
+- key: newyork
+  name: New York City
+  flag: 🗽
+  map: 1VuOEbXNRlylForz736rzFhNdkboIt88
+  places:
+    - { name: "Hometown Bar-B-Que", kind: restaurant, lat: 40.6749167, lng: -74.0161583 }
+    - { name: "Pizza Secret Ristorante e Pizzeria Napoletana", kind: restaurant, lat: 40.6808089, lng: -73.9777158 }
+    - { name: "Sisters", kind: restaurant, lat: 40.6829194, lng: -73.9651 }
+    - { name: "Samurai Mama", kind: restaurant, lat: 40.7141837, lng: -73.9601152 }
+    - { name: "Maison Premiere", kind: restaurant, lat: 40.7142687, lng: -73.9616646 }
+    - { name: "Ume", kind: restaurant, lat: 40.7165456, lng: -73.9655186 }
+    - { name: "Double Chicken Please", kind: restaurant, lat: 40.719592, lng: -73.9904612 }
+    - { name: "Café Integral", kind: cafe, lat: 40.7203698, lng: -73.9952115 }
+    - { name: "La Compagnie des Vins Surnaturels", kind: bar, lat: 40.7205157, lng: -73.9981652 }
+    - { name: "Thai Diner", kind: restaurant, lat: 40.7207143, lng: -73.99565 }
+    - { name: "Black Seed Bagels", kind: street food, lat: 40.7209046, lng: -73.9946778 }
+    - { name: "Forsythia", kind: restaurant, lat: 40.7225352, lng: -73.9924919 }
+    - { name: "NYC Falafel Co", kind: street food, lat: 40.722536, lng: -73.989167 }
+    - { name: "The Wayland", kind: bar, lat: 40.7251329, lng: -73.9778508 }
+    - { name: "Pineapple Club", kind: bar, lat: 40.7253444, lng: -73.9832095 }
+    - { name: "Gasoline Alley Coffee", kind: cafe, lat: 40.7255018, lng: -73.9947774 }
+    - { name: "Fish Cheeks", kind: restaurant, lat: 40.725709, lng: -73.992682 }
+    - { name: "Café Lyria", kind: cafe, lat: 40.725846, lng: -73.995426 }
+    - { name: "Giano", kind: restaurant, lat: 40.7262122, lng: -73.98416 }
+    - { name: "Abraço", kind: cafe, lat: 40.7273569, lng: -73.9861578 }
+    - { name: "Osakana East Village", kind: restaurant, lat: 40.7282683, lng: -73.9872465 }
+    - { name: "La Cabra Bakery", kind: cafe, lat: 40.7294459, lng: -73.9868353 }
+    - { name: "Comedy Cellar", kind: sight, lat: 40.7302002, lng: -74.0005639 }
+    - { name: "Motorino Pizzeria", kind: restaurant, lat: 40.7303588, lng: -73.9838277 }
+    - { name: "Soothr", kind: restaurant, lat: 40.7323017, lng: -73.9873417 }
+    - { name: "Fiaschetteria “Pistoia”", kind: restaurant, lat: 40.7330884, lng: -74.0053526 }
+    - { name: "Ribalta", kind: restaurant, lat: 40.7332782, lng: -73.9915595 }
+    - { name: "Sogno Toscano Market & Wine Bar", kind: restaurant, lat: 40.7358738, lng: -74.0019207 }
+    - { name: "Dear Irving Gramercy", kind: restaurant, lat: 40.7362234, lng: -73.9874495 }
+    - { name: "Friend Of A Farmer Gramercy Park", kind: restaurant, lat: 40.7368776, lng: -73.9868623 }
+    - { name: "Bathtub Gin", kind: bar, lat: 40.7435711, lng: -74.0031575 }
+    - { name: "ilili Restaurant", kind: restaurant, lat: 40.7443583, lng: -73.9877361 }
+    - { name: "KazuNori: The Original Hand Roll Bar", kind: restaurant, lat: 40.7451884, lng: -73.988237 }
+    - { name: "La Noxe", kind: bar, lat: 40.7470336, lng: -73.9930852 }
+    - { name: "High Line", kind: sight, lat: 40.7479925, lng: -74.0047649 }
+    - { name: "Pebble Bar", kind: bar, lat: 40.7592338, lng: -73.9805544 }
+    - { name: "Museum of Modern Art", kind: sight, lat: 40.7614327, lng: -73.9776216 }
+    - { name: "Tanner Smith's", kind: bar, lat: 40.7643361, lng: -73.9815917 }
+    - { name: "Dizzy's Club", kind: sight, lat: 40.7685594, lng: -73.9830762 }
+    - { name: "Neue Galerie", kind: sight, lat: 40.781264, lng: -73.9603267 }
+- key: milano
+  name: Milano
+  flag: 🇮🇹
+  map: 1BA1coon7YOlv51RkIn_iLBy325-_8ZI
+  places:
+    - { name: "Fondazione Prada", kind: sight, lat: 45.4443804, lng: 9.2053001 }
+    - { name: "Rita", kind: bar, lat: 45.4504306, lng: 9.1699028 }
+    - { name: "Mag Cafe", kind: bar, lat: 45.4512784, lng: 9.1734365 }
+    - { name: "UGO Cocktail Bar - Bistrot", kind: bar, lat: 45.4518146, lng: 9.1736014 }
+    - { name: "Lacerba", kind: bar, lat: 45.4549067, lng: 9.199427 }
+    - { name: "Osteria Serafina", kind: restaurant, lat: 45.4655678, lng: 9.1519417 }
+    - { name: "Società Del Giardino - Sezione Scherma", kind: sight, lat: 45.4664893, lng: 9.1953118 }
+    - { name: "Gelateria Marghera", kind: gelato, lat: 45.4668882, lng: 9.1525346 }
+    - { name: "Antica Pizzeria Leone", kind: restaurant, lat: 45.4681878, lng: 9.1513527 }
+    - { name: "Villa Necchi Campiglio", kind: sight, lat: 45.4686964, lng: 9.2024859 }
+    - { name: "Chiosco al Politico", kind: street food, lat: 45.4688188, lng: 9.180332 }
+    - { name: "Vesta Fiori Chiari", kind: bar, lat: 45.4721417, lng: 9.1869672 }
+    - { name: "N'Ombra de Vin", kind: bar, lat: 45.4735125, lng: 9.1880344 }
+    - { name: "Yazawa", kind: restaurant, lat: 45.4756511, lng: 9.1893997 }
+    - { name: "Ravioleria Sarpi", kind: street food, lat: 45.4813458, lng: 9.1760553 }
+    - { name: "La Chiesetta", kind: bar, lat: 45.4816195, lng: 9.1727314 }
+    - { name: "oTTo", kind: bar, lat: 45.4819089, lng: 9.1796744 }
+    - { name: "10 Corso Como Café", kind: bar, lat: 45.481942, lng: 9.187517 }
+    - { name: "Emoraya", kind: restaurant, lat: 45.4823678, lng: 9.1820201 }
+    - { name: "Anche", kind: street food, lat: 45.486684, lng: 9.186746 }
+    - { name: "Meat Crew - American Burger", kind: street food, lat: 45.4871835, lng: 9.1868091 }
+    - { name: "Casa Ramen", kind: restaurant, lat: 45.4891051, lng: 9.1885537 }
+    - { name: "Fiuri Milano - Flowers and Coffee", kind: cafe, lat: 45.489167, lng: 9.1859677 }
+    - { name: "Artico Gelateria - Isola", kind: gelato, lat: 45.4892525, lng: 9.1867155 }
+    - { name: "Biga Milano - Isola", kind: restaurant, lat: 45.4895151, lng: 9.1875494 }
+    - { name: "Osteria Delle Commari", kind: restaurant, lat: 45.4913373, lng: 9.1877357 }

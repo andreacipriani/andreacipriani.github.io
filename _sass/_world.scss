@@ -2,7 +2,7 @@
 .fav-world {
   background: #0a1128;
 
-  &:not(.fav-stage--library, .fav-stage--videostore, .fav-stage--gallery) {
+  &:not(.fav-stage--library, .fav-stage--videostore, .fav-stage--gallery, .fav-stage--street) {
     --fav-accent: #ffc978;
     --fav-panel: rgba(12, 18, 42, 0.86);
   }
@@ -32,6 +32,12 @@
       font-size: 0.9rem;
       font-weight: 500;
 
+      @media (max-width: 480px) {
+        height: 36px;
+        padding: 0 0.62rem;
+        font-size: 0.82rem;
+      }
+
       &[aria-current],
       &:hover,
       &:focus-visible {
@@ -42,6 +48,83 @@
   }
 
   &:not(.is-ready) .fav-places {
+    display: none;
+  }
+
+  // Between two worlds.
+  .fav-fade {
+    position: absolute;
+    inset: 0;
+    background: #04060e;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  // The stops to choose from, once you are in the tram.
+  .fav-stops {
+    position: absolute;
+    left: 50%;
+    bottom: 84px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    transform: translateX(-50%);
+
+    p {
+      flex: 0 0 100%;
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 500;
+      text-align: center;
+      color: #fff;
+      text-shadow:
+        0 0 8px #000,
+        0 1px 3px #000;
+    }
+
+    button {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: auto;
+      height: 58px;
+      padding: 0 1.3rem;
+      border: 2px solid #e0a020;
+      border-radius: 10px;
+      background: rgba(18, 16, 14, 0.9);
+
+      strong {
+        font-size: 1.02rem;
+        color: inherit;
+      }
+
+      span {
+        font-size: 0.8rem;
+        color: inherit;
+        opacity: 0.8;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background: #e0a020;
+      }
+
+      @media (max-width: 480px) {
+        padding: 0 0.85rem;
+      }
+    }
+  }
+
+  &:not(.is-ready) .fav-stops {
+    display: none;
+  }
+
+  // Not while there are stops to choose from.
+  .fav-stops:not([hidden]) ~ .fav-hint {
     display: none;
   }
 

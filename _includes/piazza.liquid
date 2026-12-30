@@ -7,25 +7,39 @@
   {% endif %}
   data-source="{{ '/assets/data/goodreads.csv' | relative_url }}"
   data-fonts="{{ '/assets/webfonts/quotes/' | relative_url }}"
-  aria-label="An Italian square at night, with a library, a video store and a gallery to walk into"
+  aria-label="An Italian square at night, with a library, a video store and a gallery to walk into, and a tram to two cities"
 >
   <canvas
     data-ui="canvas"
     tabindex="0"
-    aria-label="3D world. Use W, A, S and D to walk and the arrow keys to turn, or the buttons. Everything in it is also listed on the books, movies and quotes pages."
+    aria-label="3D world. Use W, A, S and D to walk and the arrow keys to turn, or the buttons. Everything in it is also listed on the books, movies, quotes and spots pages."
   ></canvas>
   <p class="fav-loading">{{ page.loading }}</p>
   <p class="fav-unavailable">The 3D piazza can't run in this browser, but everything in it is listed below.</p>
   <button type="button" class="fav-enter" data-ui="enter" hidden>Enter in 3D</button>
   <div class="fav-tip" data-ui="tip" hidden></div>
+  <div class="fav-fade" data-ui="fade"></div>
+  <div class="fav-stops" data-ui="stops" role="group" aria-label="Tram stops" hidden>
+    <p>Where to?</p>
+    {% for city in site.data.spots %}
+      <button type="button" data-stop="{{ city.key }}">
+        <strong>{{ city.name }}</strong><span>{{ city.places | size }} spots</span>
+      </button>
+    {% endfor %}
+    <button type="button" data-stop="square"><strong>Piazza</strong><span>books, movies, quotes</span></button>
+  </div>
   <nav class="fav-places" aria-label="Places">
     <button type="button" data-place="square">Piazza</button>
     <button type="button" data-place="library">Books</button>
     <button type="button" data-place="videostore">Movies</button>
     <button type="button" data-place="gallery">Quotes</button>
+    <button type="button" data-place="tram">Spots</button>
   </nav>
   <p class="fav-hint">
-    {% if page.room %}
+    {% if page.room == 'tram' %}
+      <span class="fav-hint-mouse">Drag to look, click the street or use WASD to walk, click a storefront to see it. The tram takes you back</span>
+      <span class="fav-hint-touch">Swipe to look, tap the street to walk, tap a storefront to see it. The tram takes you back</span>
+    {% elsif page.room %}
       <span class="fav-hint-mouse"
         >Drag to look, click the floor or use WASD to walk, click a {{ page.item_name_one }} to see it. The door behind you opens onto the piazza</span
       >
@@ -59,5 +73,8 @@
 </script>
 <script type="application/json" id="world-quotes">
   {{ site.data.quotes | jsonify | replace: '<', '\u003c' }}
+</script>
+<script type="application/json" id="world-spots">
+  {{ site.data.spots | jsonify | replace: '<', '\u003c' }}
 </script>
 <script type="module" src="{{ '/assets/js/favorites/town-main.js' | relative_url | bust_file_cache }}"></script>

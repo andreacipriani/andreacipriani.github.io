@@ -10,7 +10,9 @@ layout: default
   {% include piazza.liquid %}
 
   <article>
-    {% if page.room == 'gallery' %}
+    {% if page.room == 'tram' %}
+      {% comment %} The page has the maps and the list. {% endcomment %}
+    {% elsif page.room == 'gallery' %}
       <div id="fav-list">
         {% for section in site.data.quotes %}
           <section class="quotes-section">
