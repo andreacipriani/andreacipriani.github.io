@@ -190,6 +190,33 @@ const PAINTINGS = {
     }
   },
 
+  // A brace in red pen, as tall as its canvas.
+  *brace({ W, H, g, red, random, noise }) {
+    const bend = Math.min(W * 0.9, H * 0.12);
+    const lean = (random() - 0.5) * 3;
+    const x = (y) => {
+      const end = Math.max(0, 1 - Math.min(y, H - y) / bend);
+      const middle = Math.max(0, 1 - Math.abs(y - H * 0.48) / bend);
+      return W * (0.46 - 0.38 * end ** 2.2 + 0.44 * middle ** 2.2) + lean * (y / H - 0.5) + (noise(y * 0.02) - 0.5) * 2.5;
+    };
+    const hairs = Array.from({ length: 6 }, (_, i) => ({ o: (i - 2.5) * 0.42, seed: random() * 900 }));
+    g.strokeStyle = red;
+    g.lineCap = "round";
+    for (let y = 2; y < H - 3; y += 3) {
+      const press = 0.55 + 0.9 * noise(40 + y * 0.018);
+      for (const { o, seed } of hairs) {
+        g.globalAlpha = 0.35 + 0.6 * noise(seed + y * 0.05);
+        g.lineWidth = 0.5 + 0.7 * press;
+        g.beginPath();
+        g.moveTo(x(y) + o * press, y);
+        g.lineTo(x(y + 3) + o * press, y + 3);
+        g.stroke();
+      }
+      if (y % 4 < 2) yield "pause";
+    }
+    g.globalAlpha = 1;
+  },
+
   // One stroke, as wide as its canvas.
   *stroke({ W, H, ink, red, random, brush, splatter, data }) {
     const colour = "mark" in data ? red : ink;
@@ -225,25 +252,26 @@ function paint(canvas, animate = !still.matches) {
 
 const canvases = [...document.querySelectorAll("canvas.ink")];
 const widths = new Map();
+// On a phone the height of the sea moves with the address bar, so only a brace, which is as tall as its text, looks at it.
+const size = (canvas) => canvas.clientWidth + (canvas.dataset.ink === "brace" ? canvas.clientHeight / 1e4 : 0);
 
 const seen = new IntersectionObserver((entries) => {
   for (const { isIntersecting, target } of entries) {
     if (!isIntersecting) continue;
     seen.unobserve(target);
-    widths.set(target, target.clientWidth);
+    widths.set(target, size(target));
     paint(target);
   }
 });
 canvases.forEach((canvas) => seen.observe(canvas));
 
-// Only a change in width counts: on a phone the height moves with the address bar.
 let waiting;
 addEventListener("resize", () => {
   clearTimeout(waiting);
   waiting = setTimeout(() => {
     for (const [canvas, width] of widths) {
-      if (canvas.clientWidth === width) continue;
-      widths.set(canvas, canvas.clientWidth);
+      if (size(canvas) === width) continue;
+      widths.set(canvas, size(canvas));
       paint(canvas, false);
     }
   }, 150);

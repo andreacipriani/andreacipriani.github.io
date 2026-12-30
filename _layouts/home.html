@@ -19,7 +19,12 @@ layout: default
     <figcaption>{{ page.facts | join: '<br>' }}</figcaption>
   </figure>
   <div class="prose">
-    {{ content }}
+    {% comment %} Each heading of the page is written in the margin, next to a brace around its paragraphs. {% endcomment %}
+    {% assign parts = content | split: '<h2' %}
+    {{ parts[0] }}
+    {% for part in parts offset: 1 %}
+      <section class="aside-note"><canvas class="ink" data-ink="brace" data-seed="{{ forloop.index }}" aria-hidden="true"></canvas><h2{{ part }}</section>
+    {% endfor %}
     <p class="contact">{{ page.contact }} <a href="mailto:{{ site.email | encode_email }}">Get in touch</a></p>
   </div>
 </section>

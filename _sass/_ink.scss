@@ -562,8 +562,69 @@ button {
     font-size: 1.3rem;
   }
 
+  @media (min-width: 1100px) {
+    padding-right: calc(var(--gutter) + 9rem); // the margin for the notes in pen
+  }
+
   @media (max-width: 800px) {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@font-face {
+  font-family: "Homemade Apple";
+  src: url("../webfonts/quotes/homemade-apple.woff2") format("woff2");
+  font-display: swap;
+}
+
+// Paragraphs with a word about them in pen: in the right margin, or above them when there is no room.
+.aside-note {
+  position: relative;
+  margin-bottom: 2.4rem;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  .ink {
+    position: absolute;
+    top: 0.3rem;
+    left: calc(100% + 1.2rem);
+    width: 1.6rem;
+    height: calc(100% - 0.4rem);
+  }
+
+  h2 {
+    position: absolute;
+    top: 48%;
+    left: calc(100% + 3.6rem);
+    margin: 0;
+    color: var(--red);
+    font: 1.45rem/1.6 "Homemade Apple", cursive;
+    letter-spacing: 0;
+    white-space: nowrap;
+    transform: translateY(-50%) rotate(-5deg);
+  }
+
+  &:nth-of-type(even) h2 {
+    transform: translateY(-50%) rotate(3deg);
+  }
+
+  @media (max-width: 1099px) {
+    .ink {
+      left: calc(var(--gutter) * -0.5 - 0.45rem);
+      width: 0.9rem;
+      transform: scaleX(-1);
+    }
+
+    h2,
+    &:nth-of-type(even) h2 {
+      position: static;
+      width: fit-content;
+      margin: 0 0 0.4rem;
+      font-size: 1.25rem;
+      transform: rotate(-3deg);
+    }
   }
 }
 
