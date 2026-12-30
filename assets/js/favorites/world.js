@@ -1,5 +1,5 @@
 // A small first-person world: look around, walk, pick an item off the shelf. The rooms are in library.js,
-// videostore.js and wall.js. In a room with `fixed` items they stay put, and the camera goes to them instead.
+// videostore.js and gallery.js. In a room with `fixed` items they stay put, and the camera goes to them instead.
 import * as THREE from "./three.min.js";
 
 const EYE = 1.62;
@@ -123,7 +123,8 @@ export function createWorld(stage, items, buildRoom) {
   // Stands where the whole item fits above the card. The card repeats the words when they would be too small to read.
   function frameFixed() {
     const { w, h, font } = items[selected].frame;
-    const { x, y } = room.meshes[selected].userData.home;
+    const { home, homeQ } = room.meshes[selected].userData;
+    const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(homeQ);
     const H = stage.clientHeight;
     const view = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); // visible height at a distance of 1
     const text = ui("text");
@@ -131,6 +132,7 @@ export function createWorld(stage, items, buildRoom) {
     const solve = () => {
       free = Math.max(H * 0.3, ui("card").getBoundingClientRect().top - stage.getBoundingClientRect().top);
       dist = Math.max((h * H) / (free * 0.95 * view), w / (view * camera.aspect * 0.95), 1.4);
+      dist = Math.min(dist, room.reach);
     };
     text.hidden = true;
     solve();
@@ -140,15 +142,19 @@ export function createWorld(stage, items, buildRoom) {
       solve();
     }
     const shift = ((H - free) / 2 / H) * view * dist;
-    // Low quotes: look down rather than sink into the street.
-    const eye = Math.max(0.35, y - shift);
-    walkTo(new THREE.Vector3(x, eye, dist), 0, Math.atan2(y - shift - eye, dist));
+    // Low ones: look down rather than sink into the floor.
+    const eye = Math.max(0.35, home.y - shift);
+    const target = home.clone().addScaledVector(normal, dist).setY(eye);
+    walkTo(target, Math.atan2(normal.x, normal.z), Math.atan2(home.y - shift - eye, dist));
   }
 
-  // Back down on the street.
+  // Back to eye level, a little further away.
   function stepBack() {
     if (!room.fixed || selected < 0) return;
-    walkTo(room.constrain(new THREE.Vector3(pos.x, EYE, Math.max(pos.z, 5.5))), 0, room.start.pitch);
+    const { home, homeQ } = room.meshes[selected].userData;
+    const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(homeQ);
+    const target = home.clone().addScaledVector(normal, Math.min(room.reach, Math.max(pos.distanceTo(home), 4.6)));
+    walkTo(room.constrain(target.setY(EYE)), yaw, 0.04);
   }
 
   function close() {
@@ -305,7 +311,7 @@ export function createWorld(stage, items, buildRoom) {
       stepBack();
       return close();
     }
-    const point = room.pointAt ? room.pointAt(ray.ray, pos) : ray.ray.intersectPlane(floor, new THREE.Vector3());
+    const point = ray.ray.intersectPlane(floor, new THREE.Vector3());
     if (!point) return;
     const step = point.sub(pos).setY(0).clampLength(0, 7);
     walkTo(room.constrain(pos.clone().add(step).setY(EYE)));

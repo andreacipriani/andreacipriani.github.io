@@ -14,8 +14,8 @@ layout: default
     {% if page.source %}
       data-source="{{ page.source | relative_url }}"
     {% endif %}
-    {% if page.room == 'wall' %}
-      data-fonts="{{ '/assets/webfonts/graffiti/' | relative_url }}"
+    {% if page.room == 'gallery' %}
+      data-fonts="{{ '/assets/webfonts/quotes/' | relative_url }}"
     {% endif %}
     aria-label="{{ page.room_label }}"
   >
@@ -27,9 +27,9 @@ layout: default
     <p class="fav-loading">{{ page.loading }}</p>
     <p class="fav-unavailable">The 3D room can't run in this browser, but everything in it is listed below.</p>
     <div class="fav-tip" data-ui="tip" hidden></div>
-    {% if page.room == 'wall' %}
+    {% if page.room == 'gallery' %}
       <p class="fav-hint">
-        <span class="fav-hint-mouse">Drag to look, click the street or use WASD to walk, click a quote to read it</span>
+        <span class="fav-hint-mouse">Drag to look, click the floor or use WASD to walk, click a quote to read it</span>
         <span class="fav-hint-touch">Swipe to look, tap to walk or read a quote</span>
       </p>
       <div class="fav-card" data-ui="card" aria-live="polite" hidden>
@@ -64,14 +64,20 @@ layout: default
   </section>
 
   <article>
-    {% if page.room == 'wall' %}
+    {% if page.room == 'gallery' %}
       <div id="fav-list">
         {% for section in site.data.quotes %}
           <section class="quotes-section">
             <h3>{{ section.title }}</h3>
             <span class="section-note">{{ section.note }}</span>
             {% for quote in section.quotes %}
-              <div class="quote-card" lang="{{ section.lang }}">
+              <div
+                class="quote-card"
+                lang="{{ section.lang }}"
+                {% if quote.place %}
+                  data-place="{{ quote.place }}"
+                {% endif %}
+              >
                 <blockquote>"{{ quote.text | escape }}"</blockquote>
                 <div class="quote-attribution">{{ quote.author }}</div>
               </div>

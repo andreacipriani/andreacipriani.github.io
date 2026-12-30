@@ -58,21 +58,22 @@ function readQuotes() {
     title: card.querySelector(".quote-attribution").textContent.trim(),
     text: card.querySelector("blockquote").textContent.trim().replace(/^"|"$/g, ""),
     lang: card.lang,
+    place: card.dataset.place,
   }));
 }
 
-const GRAFFITI = {
-  Bangers: "bangers",
-  "Sedgwick Ave Display": "sedgwick-ave-display",
-  "Permanent Marker": "permanent-marker",
-  Knewave: "knewave",
-  "Stardos Stencil": "stardos-stencil",
-  "Gochi Hand": "gochi-hand",
+const PAINTED = {
+  "Rock Salt": "rock-salt",
+  "Caveat Brush": "caveat-brush",
+  "Homemade Apple": "homemade-apple",
+  "Special Elite": "special-elite",
+  "IM Fell": "im-fell-dw-pica",
+  "Covered By Your Grace": "covered-by-your-grace",
 };
 
-function loadGraffitiFonts() {
+function loadPaintedFonts() {
   return Promise.all(
-    Object.entries(GRAFFITI).map(async ([name, file]) => {
+    Object.entries(PAINTED).map(async ([name, file]) => {
       const face = new FontFace(name, `url(${stage.dataset.fonts}${file}.woff2)`);
       document.fonts.add(await face.load());
     })
@@ -86,7 +87,7 @@ function loadSiteFonts() {
 const ROOMS = {
   library: { load: loadBooks, fonts: loadSiteFonts, wait: 1500, build: () => import("./library.js").then((m) => m.buildLibrary) },
   videostore: { load: readMovies, fonts: loadSiteFonts, wait: 1500, build: () => import("./videostore.js").then((m) => m.buildVideoStore) },
-  wall: { load: readQuotes, fonts: loadGraffitiFonts, wait: 8000, build: () => import("./wall.js").then((m) => m.buildWall) },
+  gallery: { load: readQuotes, fonts: loadPaintedFonts, wait: 8000, build: () => import("./gallery.js").then((m) => m.buildGallery) },
 };
 
 function hasWebGL() {
@@ -111,7 +112,7 @@ async function start() {
     const [{ createWorld }, build] = await Promise.all([
       import("./world.js"),
       room.build(),
-      // The covers and the graffiti are drawn with these.
+      // The covers and the paintings are drawn with these.
       Promise.race([room.fonts(), new Promise((r) => setTimeout(r, room.wait))]).catch(() => {}),
     ]);
     createWorld(stage, items, build);

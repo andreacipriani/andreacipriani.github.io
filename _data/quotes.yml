@@ -1,4 +1,5 @@
-# The quotes at /quotes/: painted on the 3D wall and listed under it. New ones find their own place on the wall.
+# The quotes at /quotes/: paintings in the 3D exhibition, and listed under it. New ones are hung by themselves.
+# `place: entrance` and `place: end` mark the first and the last thing you see.
 - title: "🇺🇸 English"
   lang: en
   note: Some quotes are translated from their original language
@@ -33,6 +34,25 @@
     - text: >-
         The dream of the individual is to be two. The dream of the state is to be one.
       author: Jean-Luc Godard 🇫🇷
+    - text: >-
+        But really, who wants inoffensive art? Is that why God put us on the planet, to not offend people?
+      author: Blue Moon 🇺🇸
+      place: entrance
+    - text: >-
+        Nobody ever loved me that much.
+      author: Blue Moon 🇺🇸
+    - text: >-
+        Sometimes I feel… and don't laugh, after a lifetime of blindly colliding into strangers, we've finally found a friend. Maybe that's the definition of enchantment.
+      author: Blue Moon 🇺🇸
+    - text: >-
+        To be serious is to press for a specified conclusion. To be playful is to allow for possibility whatever the cost to oneself.
+      author: James P. Carse 🇺🇸
+    - text: >-
+        To believe is to know you believe, and to know you believe is not to believe.
+      author: Jean-Paul Sartre 🇫🇷
+    - text: >-
+        The only true voyage would be not to travel through a hundred different lands with the same pair of eyes, but to see the same land through a hundred different pairs of eyes.
+      author: Marcel Proust 🇫🇷
 - title: "🇮🇹 Italian"
   lang: it
   note: Some quotes are translated from their original language
@@ -82,3 +102,40 @@
     - text: >-
         A questa domanda, da ragazzi, i miei amici davano sempre la stessa risposta: 'La fessa'. Io, invece, rispondevo: 'L'odore delle case dei vecchi'. La domanda era: 'Che cosa ti piace di più veramente nella vita?' Ero destinato alla sensibilità. Ero destinato a diventare uno scrittore. Ero destinato a diventare Jep Gambardella.
       author: Sorrentino 🇮🇹
+    - text: >-
+        Abbandonati all'estate perfetta, siamo stati bellissimi e infelici. Forse è stato meraviglioso essere ragazzi. È durato poco.
+      author: Sorrentino 🇮🇹
+      place: end
+    - text: >-
+        Lei non trova che il desiderio sia un mistero e il sesso il suo funerale?
+      author: Sorrentino 🇮🇹
+    - text: >-
+        Quando si impara a vedere? Quando comincia a mancare tutto il resto. [...]
+      author: Sorrentino 🇮🇹
+    - text: >-
+        La Nausea non m'ha lasciato e non credo che mi lascerà tanto presto; ma non la subisco più, non è più una malattia né un accesso passeggero: sono io stesso.
+      author: Jean-Paul Sartre 🇫🇷
+    - text: >-
+        Dunque, poco fa ero al giardino pubblico. La radice del castagno s'affondava nella terra, proprio sotto la mia panchina. Non mi ricordavo più che era una radice. Le parole erano scomparse, e con esse, il significato delle cose, modi del loro uso, i tenui segni di riconoscimento che gli uomini han tracciato sulla loro superficie. Ero seduto, un po' chino, a testa bassa, solo, di fronte a quella massa nera e nodosa, del tutto bruta, che mi faceva paura. E poi ho avuto questo lampo d'illuminazione.
+      author: Jean-Paul Sartre 🇫🇷
+    - text: >-
+        Il successo è una cosa ben schifosa perché la sua falsa somiglianza con il merito inganna gli uomini.
+      author: Victor Hugo 🇫🇷
+    - text: >-
+        Dei desideri, alcuni sono naturali e necessari, altri naturali e non necessari, altri né naturali né necessari, originati da vana opinione.
+      author: Epicuro 🇬🇷
+    - text: >-
+        Ognuno vive in un mondo diverso, che risulta differente a seconda delle diversità delle menti: in conformità con queste ultime, esso è povero, insulso, piatto, oppure ricco, interessante, significativo. [...]
+      author: Arthur Schopenhauer 🇩🇪
+    - text: >-
+        Le imprese che si basano su di una tenacia interiore devono essere mute e oscure; per poco uno le dichiari o se ne glori, tutto appare fatuo, senza senso o addirittura meschino.
+      author: Calvino 🇮🇹
+    - text: >-
+        Insomma, l'amore per questo suo elemento arboreo seppe farlo diventare, com'è di tutti gli amori veri, anche spietato e doloroso, che ferisce e recide per far ricrescere e dar forma.
+      author: Calvino 🇮🇹
+    - text: >-
+        Come scriverei bene se non ci fossi! [...] Se fossi solo una mano, una mano mozza che impugna una penna e scrive... Chi muoverebbe questa mano? [...]
+      author: Calvino 🇮🇹
+    - text: >-
+        Vorrei poter scrivere un libro che fosse solo un incipit, che mantenesse per tutta la sua durata la potenzialità dell'inizio, l'attesa ancora senza oggetto.
+      author: Calvino 🇮🇹

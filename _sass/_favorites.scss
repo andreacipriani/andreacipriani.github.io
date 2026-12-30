@@ -22,10 +22,10 @@
     background: #0a1026;
   }
 
-  &--wall {
-    --fav-accent: #ffe14a;
-    --fav-panel: rgba(23, 17, 32, 0.9);
-    background: #221a3a;
+  &--gallery {
+    --fav-accent: #d8d0c0;
+    --fav-panel: rgba(14, 13, 13, 0.92);
+    background: #0a0a0b;
   }
 
   canvas {
@@ -307,8 +307,8 @@
   }
 }
 
-// The quotes hang on the wall above, so this card is a caption under them.
-.fav-stage--wall .fav-card {
+// The painting hangs above, so this card is a caption under them.
+.fav-stage--gallery .fav-card {
   top: auto;
   right: auto;
   bottom: 74px;
