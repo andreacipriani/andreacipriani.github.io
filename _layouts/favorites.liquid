@@ -56,6 +56,14 @@ layout: default
             <strong>{{ movie.title }}</strong>
           </a>
         {% endfor %}
+        {% for movie in site.data.movies_imdb %}
+          <a class="fav-item" href="https://www.imdb.com/title/{{ movie.id }}/" target="_blank" rel="noopener">
+            <span class="fav-item-cover">
+              {%- if movie.image != '' %}<img src="{{ movie.image }}" alt="" loading="lazy">{% else %}{{ movie.title | escape }}{% endif -%}
+            </span>
+            <strong>{{ movie.title | escape }}</strong>
+          </a>
+        {% endfor %}
       {% endif %}
     </div>
     {{ content }}

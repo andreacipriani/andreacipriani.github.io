@@ -41,13 +41,13 @@ async function loadBooks() {
 // Movies are already in the page, from _data/movies.yml.
 function readMovies() {
   return [...list.querySelectorAll(".fav-item")].map((a) => {
-    const image = a.querySelector("img").getAttribute("src");
+    const image = a.querySelector("img")?.getAttribute("src") ?? "";
     return {
       title: a.querySelector("strong").textContent.trim(),
       url: a.href,
       image,
       // Amazon sizes images from the file name: ask for a larger one first.
-      covers: [image.replace(/\._V1_.*\.jpg$/, "._V1_UY700_.jpg"), image],
+      covers: image ? [image.replace(/\._V1_.*\.jpg$/, "._V1_UY700_.jpg"), image] : [],
     };
   });
 }

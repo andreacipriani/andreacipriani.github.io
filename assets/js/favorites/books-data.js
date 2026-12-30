@@ -1,4 +1,4 @@
-// Reads the Goodreads export. To update the shelf, replace assets/data/goodreads.csv with a new export.
+// Reads the books in assets/data/goodreads.csv: a Goodreads export that scripts/sync-favorites.mjs keeps up to date.
 
 // Books to exclude by ID
 const EXCLUDE_IDS = new Set([
@@ -61,18 +61,21 @@ export function parseBooks(text) {
   for (const line of lines.slice(1)) {
     const cols = parseCSVLine(line);
     const id = col(cols, "Book Id");
-    const rating = parseInt(col(cols, "My Rating"), 10);
-    if (EXCLUDE_IDS.has(id) || !(rating > 3)) continue;
+    const rating = parseFloat(col(cols, "My Rating"));
+    if (EXCLUDE_IDS.has(id) || !(rating >= 4)) continue;
     const isbn = COVER_OVERRIDES[id] || cleanISBN(col(cols, "ISBN13")) || cleanISBN(col(cols, "ISBN"));
-    const cover = isbn && `https://covers.openlibrary.org/b/isbn/${isbn}`;
+    const openLibrary = isbn && `https://covers.openlibrary.org/b/isbn/${isbn}`;
+    const covers = openLibrary ? [`${openLibrary}-L.jpg`, `${openLibrary}-M.jpg`] : [];
+    const goodreadsCover = col(cols, "Cover"); // only on books added by the sync
+    if (goodreadsCover) covers.push(goodreadsCover);
     books.push({
       id,
       rating,
       title: TITLE_OVERRIDES[id] || col(cols, "Title"),
       subtitle: col(cols, "Author").replace(/\s+/g, " "),
       url: `https://www.goodreads.com/book/show/${id}`,
-      image: cover ? `${cover}-M.jpg` : "",
-      covers: cover ? [`${cover}-L.jpg`, `${cover}-M.jpg`] : [],
+      image: openLibrary ? `${openLibrary}-M.jpg` : goodreadsCover || "",
+      covers,
     });
   }
 

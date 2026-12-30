@@ -7,7 +7,7 @@ Source of [andreacipriani.github.io](https://andreacipriani.github.io/), built w
 - `_pages/`: pages. The navigation menu is defined by their front matter (`nav`, `nav_order`).
 - `_posts/`: notes. `_projects/`: projects. `_news/`: news on the home page.
 - `assets/json/resume.json`: the CV.
-- `_data/movies.yml` and `assets/data/goodreads.csv`: movies and books.
+- `_data/movies.yml`: movies picked by hand. `_data/movies_imdb.json`: movies rated 8 or more on IMDb. `assets/data/goodreads.csv`: books, of which the page shows those rated 4 or more.
 - `_config.yml`: settings. `_sass/`: styles.
 - `abstraction/` and `parole/`: standalone pages outside the theme.
 
@@ -25,6 +25,15 @@ bundle exec jekyll serve
 ## Deploy
 
 Every push to `master` builds the site and publishes it to the `gh-pages` branch. Pull requests only build it.
+
+## Refresh the movies and books
+
+The "Sync favorites" workflow runs every day and publishes the site when something changed.
+
+- Books come from Goodreads by themselves.
+- Movies need the IMDb export, because IMDb does not allow automated reading. Export your ratings from IMDb, name the file `imdb.csv` and upload it to `assets/data/`. The workflow adds the movies rated 8 or more.
+
+GitHub pauses scheduled workflows after 60 days without activity in the repository. If that happens, enable it again in the Actions tab.
 
 ## Update dependencies
 

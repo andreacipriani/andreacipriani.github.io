@@ -1,0 +1,44 @@
+name: Sync favorites
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  push:
+    branches: [master]
+    paths:
+      - assets/data/imdb.csv
+      - scripts/sync-favorites.mjs
+      - .github/workflows/sync-favorites.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: sync-favorites
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v7
+      - name: Setup Node 📦
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Sync 🔄
+        run: node scripts/sync-favorites.mjs
+      - name: Publish the changes 🚀
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add assets/data/goodreads.csv _data/movies_imdb.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync favorites"
+          git pull --rebase origin master
+          git push origin HEAD:master
+          # A push made with this token does not start other workflows.
+          gh workflow run deploy.yml --ref master
