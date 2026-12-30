@@ -1,4 +1,4 @@
-// The 3D rooms at /books/ and /movies/, and the lists under them.
+// The 3D rooms at /books/, /movies/ and /quotes/, and the lists under them.
 
 .fav-stage {
   --fav-accent: #e3b765;
@@ -20,6 +20,12 @@
     --fav-accent: #ffc91f;
     --fav-panel: rgba(9, 20, 62, 0.88);
     background: #0a1026;
+  }
+
+  &--wall {
+    --fav-accent: #ffe14a;
+    --fav-panel: rgba(23, 17, 32, 0.9);
+    background: #221a3a;
   }
 
   canvas {
@@ -301,6 +307,48 @@
   }
 }
 
+// The quotes hang on the wall above, so this card is a caption under them.
+.fav-stage--wall .fav-card {
+  top: auto;
+  right: auto;
+  bottom: 74px;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.9rem;
+  width: max-content;
+  max-width: min(760px, calc(100% - 24px));
+  padding: 0.7rem 3.4rem 0.7rem 1.2rem;
+  border-left: 0;
+  border-top: 3px solid var(--fav-accent);
+  transform: translateX(-50%);
+
+  blockquote {
+    flex: 0 0 100%;
+    max-height: min(30vh, 220px);
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: #fff;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .fav-close {
+    top: 2px;
+    right: 4px;
+  }
+}
+
 html.fav-locked {
   overflow: hidden;
 }
@@ -364,4 +412,51 @@ body:has(.fav-stage) {
   .fav-item:hover & img {
     transform: scale(1.04);
   }
+}
+
+.quotes-section {
+  margin-bottom: 2.5rem;
+
+  h3 {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--global-theme-color);
+    color: var(--global-theme-color);
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .section-note {
+    display: block;
+    margin: -1rem 0 1.5rem;
+    color: var(--global-text-color-light);
+    font-size: 0.8rem;
+  }
+}
+
+.quote-card {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.2rem;
+  border-left: 3px solid var(--global-theme-color);
+  border-radius: 0 8px 8px 0;
+  background: var(--global-code-bg-color);
+
+  blockquote {
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--global-text-color);
+    font-size: 0.95rem;
+    font-style: italic;
+    line-height: 1.7;
+  }
+}
+
+.quote-attribution {
+  color: var(--global-theme-color);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: right;
 }

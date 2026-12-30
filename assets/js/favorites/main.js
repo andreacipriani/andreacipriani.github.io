@@ -1,4 +1,4 @@
-// Entry point for /books/ and /movies/. The list under the 3D room holds the same content and works without WebGL.
+// Entry point for /books/, /movies/ and /quotes/. The list under the 3D room holds the same content and works without WebGL.
 import { parseBooks } from "./books-data.js";
 
 const stage = document.getElementById("fav-stage");
@@ -52,6 +52,43 @@ function readMovies() {
   });
 }
 
+// Quotes too, from _data/quotes.yml.
+function readQuotes() {
+  return [...list.querySelectorAll(".quote-card")].map((card) => ({
+    title: card.querySelector(".quote-attribution").textContent.trim(),
+    text: card.querySelector("blockquote").textContent.trim().replace(/^"|"$/g, ""),
+    lang: card.lang,
+  }));
+}
+
+const GRAFFITI = {
+  Bangers: "bangers",
+  "Sedgwick Ave Display": "sedgwick-ave-display",
+  "Permanent Marker": "permanent-marker",
+  Knewave: "knewave",
+  "Stardos Stencil": "stardos-stencil",
+  "Gochi Hand": "gochi-hand",
+};
+
+function loadGraffitiFonts() {
+  return Promise.all(
+    Object.entries(GRAFFITI).map(async ([name, file]) => {
+      const face = new FontFace(name, `url(${stage.dataset.fonts}${file}.woff2)`);
+      document.fonts.add(await face.load());
+    })
+  );
+}
+
+function loadSiteFonts() {
+  return Promise.all([document.fonts.load("700 20px 'Roboto Slab'"), document.fonts.load("700 20px Roboto")]);
+}
+
+const ROOMS = {
+  library: { load: loadBooks, fonts: loadSiteFonts, wait: 1500, build: () => import("./library.js").then((m) => m.buildLibrary) },
+  videostore: { load: readMovies, fonts: loadSiteFonts, wait: 1500, build: () => import("./videostore.js").then((m) => m.buildVideoStore) },
+  wall: { load: readQuotes, fonts: loadGraffitiFonts, wait: 8000, build: () => import("./wall.js").then((m) => m.buildWall) },
+};
+
 function hasWebGL() {
   try {
     return !!document.createElement("canvas").getContext("webgl2");
@@ -61,26 +98,23 @@ function hasWebGL() {
 }
 
 async function start() {
-  const isBooks = stage.dataset.room === "library";
+  const room = ROOMS[stage.dataset.room];
   let items;
   try {
-    items = isBooks ? await loadBooks() : readMovies();
+    items = await room.load();
   } catch (error) {
     console.error(error);
     list.textContent = "Could not load bookshelf.";
   }
   if (!items || !items.length || !hasWebGL()) return stage.classList.add("is-unavailable");
   try {
-    const [{ createWorld }, room] = await Promise.all([
+    const [{ createWorld }, build] = await Promise.all([
       import("./world.js"),
-      isBooks ? import("./library.js") : import("./videostore.js"),
-      // The covers are drawn with the site's own fonts.
-      Promise.race([
-        Promise.all([document.fonts.load("700 20px 'Roboto Slab'"), document.fonts.load("700 20px Roboto")]),
-        new Promise((r) => setTimeout(r, 1500)),
-      ]).catch(() => {}),
+      room.build(),
+      // The covers and the graffiti are drawn with these.
+      Promise.race([room.fonts(), new Promise((r) => setTimeout(r, room.wait))]).catch(() => {}),
     ]);
-    createWorld(stage, items, isBooks ? room.buildLibrary : room.buildVideoStore);
+    createWorld(stage, items, build);
     stage.classList.add("is-ready");
   } catch (error) {
     console.error(error);

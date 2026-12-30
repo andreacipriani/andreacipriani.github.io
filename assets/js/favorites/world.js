@@ -1,4 +1,5 @@
-// A small first-person world: look around, walk, pick an item off the shelf. The rooms are in library.js and videostore.js.
+// A small first-person world: look around, walk, pick an item off the shelf. The rooms are in library.js,
+// videostore.js and wall.js. In a room with `fixed` items they stay put, and the camera goes to them instead.
 import * as THREE from "./three.min.js";
 
 const EYE = 1.62;
@@ -24,7 +25,7 @@ export function createWorld(stage, items, buildRoom) {
 
   const pos = room.start.position.clone().setY(EYE);
   let yaw = room.start.yaw || 0;
-  let pitch = 0;
+  let pitch = room.start.pitch || 0;
   let walk = null;
   let velocity = new THREE.Vector3();
   let selected = -1;
@@ -39,7 +40,7 @@ export function createWorld(stage, items, buildRoom) {
   // Moving -------------------------------------------------------------------------------------------------------------
 
   function walkTo(target, lookYaw, lookPitch) {
-    const points = [pos.clone(), ...room.route(pos, target), target.clone().setY(EYE)];
+    const points = [pos.clone(), ...room.route(pos, target), room.fixed ? target.clone() : target.clone().setY(EYE)];
     const lengths = [0];
     for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + points[i].distanceTo(points[i - 1]));
     const total = lengths[lengths.length - 1];
@@ -82,6 +83,7 @@ export function createWorld(stage, items, buildRoom) {
     }
     velocity.lerp(want, 1 - Math.exp(-dt * 9));
     if (velocity.lengthSq() < 1e-4) return;
+    if (!walk) pos.y += (EYE - pos.y) * (1 - Math.exp(-dt * 4));
     pos.addScaledVector(velocity, dt);
     room.constrain(pos);
   }
@@ -90,6 +92,7 @@ export function createWorld(stage, items, buildRoom) {
 
   function open(index) {
     index = (index + items.length) % items.length;
+    if (room.fixed) return openFixed(index);
     const mesh = room.meshes[index];
     const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(mesh.userData.homeQ).setY(0).normalize();
     if (selected >= 0) room.meshes[selected].userData.spinTo = 0;
@@ -100,10 +103,52 @@ export function createWorld(stage, items, buildRoom) {
     const dy = mesh.userData.home.y - EYE;
     walkTo(target, Math.atan2(normal.x, normal.z), clamp(Math.atan2(dy, 1.3) * 0.8, -0.5, 0.5));
     showCard(items[index], index);
+    opened();
+  }
+
+  function opened() {
     setHover(-1);
     dismissHint();
     // On small screens the card can be below the fold.
     if (!stage.classList.contains("is-expanded")) stage.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+  }
+
+  function openFixed(index) {
+    selected = lastVisited = index;
+    showCard(items[index], index);
+    frameFixed();
+    opened();
+  }
+
+  // Stands where the whole item fits above the card. The card repeats the words when they would be too small to read.
+  function frameFixed() {
+    const { w, h, font } = items[selected].frame;
+    const { x, y } = room.meshes[selected].userData.home;
+    const H = stage.clientHeight;
+    const view = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); // visible height at a distance of 1
+    const text = ui("text");
+    let free, dist;
+    const solve = () => {
+      free = Math.max(H * 0.3, ui("card").getBoundingClientRect().top - stage.getBoundingClientRect().top);
+      dist = Math.max((h * H) / (free * 0.95 * view), w / (view * camera.aspect * 0.95), 1.4);
+    };
+    text.hidden = true;
+    solve();
+    if ((font * H) / (view * dist) < 14) {
+      text.hidden = false;
+      text.scrollTop = 0;
+      solve();
+    }
+    const shift = ((H - free) / 2 / H) * view * dist;
+    // Low quotes: look down rather than sink into the street.
+    const eye = Math.max(0.35, y - shift);
+    walkTo(new THREE.Vector3(x, eye, dist), 0, Math.atan2(y - shift - eye, dist));
+  }
+
+  // Back down on the street.
+  function stepBack() {
+    if (!room.fixed || selected < 0) return;
+    walkTo(room.constrain(new THREE.Vector3(pos.x, EYE, Math.max(pos.z, 5.5))), 0, room.start.pitch);
   }
 
   function close() {
@@ -116,6 +161,14 @@ export function createWorld(stage, items, buildRoom) {
 
   function showCard(item, index) {
     ui("title").textContent = item.title;
+    if (room.fixed) {
+      ui("text").textContent = item.text;
+      ui("text").lang = item.lang;
+      ui("count").textContent = `${index + 1} / ${items.length}`;
+      ui("card").hidden = false;
+      stage.classList.add("has-card");
+      return;
+    }
     ui("subtitle").textContent = item.subtitle || "";
     ui("count").textContent = `${index + 1} / ${items.length}`;
     ui("link").href = item.url;
@@ -146,6 +199,7 @@ export function createWorld(stage, items, buildRoom) {
       u.out += ((ready ? 1 : 0) - u.out) * k;
       u.lift += ((i === hovered && !isOpen ? 1 : 0) - u.lift) * k;
       u.spin += (u.spinTo - u.spin) * k;
+      if (room.fixed) return room.highlight(mesh, u.lift);
       if (u.out < 0.001 && u.lift < 0.001) {
         mesh.position.copy(u.home);
         mesh.quaternion.copy(u.homeQ);
@@ -202,7 +256,7 @@ export function createWorld(stage, items, buildRoom) {
   let drag = null;
   canvas.addEventListener("pointerdown", (e) => {
     if (e.button) return;
-    drag = { x: e.clientX, y: e.clientY, moved: 0, spin: selected >= 0 && itemAt(e) === selected };
+    drag = { x: e.clientX, y: e.clientY, moved: 0, spin: !room.fixed && selected >= 0 && itemAt(e) === selected };
     canvas.setPointerCapture(e.pointerId);
     canvas.focus({ preventScroll: true });
   });
@@ -247,11 +301,14 @@ export function createWorld(stage, items, buildRoom) {
     const i = itemAt(e);
     if (i >= 0 && i !== selected) return open(i);
     if (i >= 0) return;
-    if (selected >= 0) return close();
-    const point = ray.ray.intersectPlane(floor, new THREE.Vector3());
+    if (selected >= 0) {
+      stepBack();
+      return close();
+    }
+    const point = room.pointAt ? room.pointAt(ray.ray, pos) : ray.ray.intersectPlane(floor, new THREE.Vector3());
     if (!point) return;
     const step = point.sub(pos).setY(0).clampLength(0, 7);
-    walkTo(room.constrain(pos.clone().add(step)));
+    walkTo(room.constrain(pos.clone().add(step).setY(EYE)));
   });
   canvas.addEventListener("pointercancel", () => (drag = null));
   canvas.addEventListener("pointerleave", () => !drag && setHover(-1));
@@ -277,6 +334,7 @@ export function createWorld(stage, items, buildRoom) {
   stage.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (selected >= 0) {
+      stepBack();
       close();
       canvas.focus({ preventScroll: true });
     } else setExpanded(false);
@@ -285,6 +343,7 @@ export function createWorld(stage, items, buildRoom) {
   ui("next").addEventListener("click", () => open(lastVisited + 1));
   ui("prev").addEventListener("click", () => open(lastVisited < 0 ? items.length - 1 : lastVisited - 1));
   ui("close").addEventListener("click", () => {
+    stepBack();
     close();
     canvas.focus({ preventScroll: true });
   });
@@ -310,6 +369,7 @@ export function createWorld(stage, items, buildRoom) {
     camera.aspect = w / h;
     camera.fov = camera.aspect < 0.95 ? 74 : 60;
     camera.updateProjectionMatrix();
+    if (room.fixed && selected >= 0) frameFixed();
   }
   new ResizeObserver(resize).observe(stage);
   resize();

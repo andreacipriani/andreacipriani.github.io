@@ -14,6 +14,9 @@ layout: default
     {% if page.source %}
       data-source="{{ page.source | relative_url }}"
     {% endif %}
+    {% if page.room == 'wall' %}
+      data-fonts="{{ '/assets/webfonts/graffiti/' | relative_url }}"
+    {% endif %}
     aria-label="{{ page.room_label }}"
   >
     <canvas
@@ -24,18 +27,31 @@ layout: default
     <p class="fav-loading">{{ page.loading }}</p>
     <p class="fav-unavailable">The 3D room can't run in this browser, but everything in it is listed below.</p>
     <div class="fav-tip" data-ui="tip" hidden></div>
-    <p class="fav-hint">
-      <span class="fav-hint-mouse">Drag to look, click the floor or use WASD to walk, click a {{ page.item_name_one }} to pick it up</span>
-      <span class="fav-hint-touch">Swipe to look, tap to walk or pick up a {{ page.item_name_one }}</span>
-    </p>
-    <div class="fav-card" data-ui="card" aria-live="polite" hidden>
-      <button type="button" class="fav-close" data-ui="close" aria-label="Put it back">&times;</button>
-      <span class="fav-count" data-ui="count"></span>
-      <img data-ui="cover" alt="" hidden>
-      <h2 data-ui="title"></h2>
-      <p data-ui="subtitle"></p>
-      <a data-ui="link" href="#" target="_blank" rel="noopener">{{ page.link_label }}</a>
-    </div>
+    {% if page.room == 'wall' %}
+      <p class="fav-hint">
+        <span class="fav-hint-mouse">Drag to look, click the street or use WASD to walk, click a quote to read it</span>
+        <span class="fav-hint-touch">Swipe to look, tap to walk or read a quote</span>
+      </p>
+      <div class="fav-card" data-ui="card" aria-live="polite" hidden>
+        <button type="button" class="fav-close" data-ui="close" aria-label="Step back">&times;</button>
+        <blockquote data-ui="text" tabindex="0"></blockquote>
+        <h2 data-ui="title"></h2>
+        <span class="fav-count" data-ui="count"></span>
+      </div>
+    {% else %}
+      <p class="fav-hint">
+        <span class="fav-hint-mouse">Drag to look, click the floor or use WASD to walk, click a {{ page.item_name_one }} to pick it up</span>
+        <span class="fav-hint-touch">Swipe to look, tap to walk or pick up a {{ page.item_name_one }}</span>
+      </p>
+      <div class="fav-card" data-ui="card" aria-live="polite" hidden>
+        <button type="button" class="fav-close" data-ui="close" aria-label="Put it back">&times;</button>
+        <span class="fav-count" data-ui="count"></span>
+        <img data-ui="cover" alt="" hidden>
+        <h2 data-ui="title"></h2>
+        <p data-ui="subtitle"></p>
+        <a data-ui="link" href="#" target="_blank" rel="noopener">{{ page.link_label }}</a>
+      </div>
+    {% endif %}
     <div class="fav-controls">
       <button type="button" data-ui="prev" aria-label="Previous {{ page.item_name_one }}">&#8592;</button>
       <button type="button" data-ui="next" aria-label="Next {{ page.item_name_one }}">&#8594;</button>
@@ -48,24 +64,41 @@ layout: default
   </section>
 
   <article>
-    <div id="fav-list" class="fav-list">
-      {% if page.room == 'videostore' %}
-        {% for movie in site.data.movies.favorites %}
-          <a class="fav-item" href="{{ movie.imdb_link }}" target="_blank" rel="noopener">
-            <span class="fav-item-cover"><img src="{{ movie.image }}" alt="" loading="lazy"></span>
-            <strong>{{ movie.title }}</strong>
-          </a>
+    {% if page.room == 'wall' %}
+      <div id="fav-list">
+        {% for section in site.data.quotes %}
+          <section class="quotes-section">
+            <h3>{{ section.title }}</h3>
+            <span class="section-note">{{ section.note }}</span>
+            {% for quote in section.quotes %}
+              <div class="quote-card" lang="{{ section.lang }}">
+                <blockquote>"{{ quote.text | escape }}"</blockquote>
+                <div class="quote-attribution">{{ quote.author }}</div>
+              </div>
+            {% endfor %}
+          </section>
         {% endfor %}
-        {% for movie in site.data.movies_imdb %}
-          <a class="fav-item" href="https://www.imdb.com/title/{{ movie.id }}/" target="_blank" rel="noopener">
-            <span class="fav-item-cover">
-              {%- if movie.image != '' %}<img src="{{ movie.image }}" alt="" loading="lazy">{% else %}{{ movie.title | escape }}{% endif -%}
-            </span>
-            <strong>{{ movie.title | escape }}</strong>
-          </a>
-        {% endfor %}
-      {% endif %}
-    </div>
+      </div>
+    {% else %}
+      <div id="fav-list" class="fav-list">
+        {% if page.room == 'videostore' %}
+          {% for movie in site.data.movies.favorites %}
+            <a class="fav-item" href="{{ movie.imdb_link }}" target="_blank" rel="noopener">
+              <span class="fav-item-cover"><img src="{{ movie.image }}" alt="" loading="lazy"></span>
+              <strong>{{ movie.title }}</strong>
+            </a>
+          {% endfor %}
+          {% for movie in site.data.movies_imdb %}
+            <a class="fav-item" href="https://www.imdb.com/title/{{ movie.id }}/" target="_blank" rel="noopener">
+              <span class="fav-item-cover">
+                {%- if movie.image != '' %}<img src="{{ movie.image }}" alt="" loading="lazy">{% else %}{{ movie.title | escape }}{% endif -%}
+              </span>
+              <strong>{{ movie.title | escape }}</strong>
+            </a>
+          {% endfor %}
+        {% endif %}
+      </div>
+    {% endif %}
     {{ content }}
   </article>
 </div>
