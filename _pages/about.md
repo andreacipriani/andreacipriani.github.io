@@ -13,8 +13,7 @@ profile:
     <p>But really: 🎥🤺🎾🛫🌊</p>
     <p><a href="mailto:andreacipriani89@gmail.com">Contact me</a></p>
 
-news: true # includes a list of news items
-latest_posts: true # includes a list of the newest posts
+latest_notes: true # includes a list of the newest notes
 selected_papers: false # includes a list of papers marked as "selected={true}"
 social: true # includes social icons at the bottom of the page
 ---

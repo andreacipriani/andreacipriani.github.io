@@ -5,7 +5,7 @@ Source of [andreacipriani.github.io](https://andreacipriani.github.io/), built w
 ## Where things are
 
 - `_pages/`: pages. The navigation menu is defined by their front matter (`nav`, `nav_order`).
-- `_posts/`: notes. `_projects/`: projects. `_news/`: news on the home page.
+- `_posts/`: notes. `_projects/`: projects.
 - `assets/json/resume.json`: the CV.
 - `_data/movies.json`: movies, in the order they are shown. Those under `hidden` stay out of the page. `assets/data/goodreads.csv`: books, of which the page shows those rated 4 or more.
 - `_config.yml`: settings. `_sass/`: styles.
