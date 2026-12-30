@@ -461,6 +461,7 @@ export function createTown(stage, sections, startIn) {
   function setZone(next) {
     if (next === zone) return;
     zone = next;
+    stage.classList.toggle("is-aboard", zone === cabin);
     if (zone && zone.items && selected < 0) current = zone;
     const place = !zone ? "square" : zone === cabin || zone.street ? "tram" : zone.key;
     for (const b of stage.querySelectorAll("[data-place]")) {
@@ -523,7 +524,8 @@ export function createTown(stage, sections, startIn) {
     cabin.ride = { key, t: 0, time: reduced ? 0 : 3.6 };
   }
 
-  function stepRide(dt, t) {
+  // `real` is the time that went by, however few frames there were: a slow phone gets there as soon as a fast one.
+  function stepRide(dt, t, real) {
     if (zone !== cabin) {
       stops.hidden = true;
       cabin.ride = null;
@@ -536,7 +538,7 @@ export function createTown(stage, sections, startIn) {
       renderer.compile(scene, camera);
       last = 0;
     }
-    r.t += dt;
+    r.t += real;
     const speed = 17 * cruise(clamp(r.t / 1.6, 0, 1));
     inside.update(speed, dt);
     if (!reduced) {
@@ -963,7 +965,7 @@ export function createTown(stage, sections, startIn) {
     if (walk) stepWalk(dt);
     camera.position.copy(pos);
     camera.rotation.set(pitch, yaw, 0);
-    stepRide(dt, time);
+    stepRide(dt, time, clamp(raw, 0, 0.5));
     stepJump(dt);
     camera.updateMatrixWorld();
     setZone(zoneAt(pos));

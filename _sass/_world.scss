@@ -123,8 +123,8 @@
     display: none;
   }
 
-  // Not while there are stops to choose from.
-  .fav-stops:not([hidden]) ~ .fav-hint {
+  // In the tram there is nowhere to walk yet.
+  &.is-aboard .fav-hint {
     display: none;
   }
 

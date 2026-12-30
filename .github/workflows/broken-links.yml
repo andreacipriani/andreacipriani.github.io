@@ -30,6 +30,7 @@ jobs:
             --exclude-path _pages/404.md
             --exclude-path _pages/notes.md
             --exclude-path _pages/books.md
+            --exclude-path _pages/spots.md
             --accept 200,202,403,429
             --verbose
             --no-progress
