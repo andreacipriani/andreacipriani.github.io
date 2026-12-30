@@ -1,8 +1,11 @@
-// Entry point for /world/. The movies and the quotes come with the page, the books from the same file as /books/.
+// Entry point for /world/, /books/, /movies/ and /quotes/: the same piazza, starting in the square or in one of its rooms.
+// The movies and the quotes come with the page, the books from a file. The list under the room works without WebGL.
 import { parseBooks } from "./books-data.js";
 import { loadPaintedFonts, loadSiteFonts } from "./fonts.js";
 
 const stage = document.getElementById("fav-stage");
+const list = document.getElementById("fav-list");
+const startIn = stage.dataset.start;
 
 const read = (id) => JSON.parse(document.getElementById(id).textContent);
 
@@ -10,6 +13,36 @@ async function loadBooks() {
   const res = await fetch(stage.dataset.source);
   if (!res.ok) throw new Error(`Bookshelf: ${res.status}`);
   return parseBooks(await res.text());
+}
+
+function listBooks(books) {
+  list.replaceChildren(
+    ...books.map((book) => {
+      const a = document.createElement("a");
+      a.className = "fav-item";
+      a.href = book.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      const cover = document.createElement("span");
+      cover.className = "fav-item-cover";
+      cover.textContent = book.title;
+      if (book.image) {
+        const img = new Image();
+        img.loading = "lazy";
+        img.alt = "";
+        img.onload = () => img.naturalWidth < 20 && img.remove();
+        img.onerror = () => img.remove();
+        img.src = book.image;
+        cover.append(img);
+      }
+      const title = document.createElement("strong");
+      title.textContent = book.title;
+      const author = document.createElement("em");
+      author.textContent = book.subtitle;
+      a.append(cover, title, author);
+      return a;
+    })
+  );
 }
 
 const readMovies = () =>
@@ -24,11 +57,41 @@ const readMovies = () =>
 const readQuotes = () =>
   read("world-quotes").flatMap(({ lang, quotes }) => quotes.map(({ text, author, place }) => ({ title: author, text: text.trim(), lang, place })));
 
-const pause = () => new Promise((r) => setTimeout(r, 30));
+function hasWebGL() {
+  try {
+    return !!document.createElement("canvas").getContext("webgl2");
+  } catch {
+    return false;
+  }
+}
+
+// With data saving on, or very little memory, the 3D only loads when asked for.
+function asked() {
+  if (!navigator.connection?.saveData && !(navigator.deviceMemory <= 2)) return Promise.resolve();
+  const button = stage.querySelector('[data-ui="enter"]');
+  button.hidden = false;
+  stage.classList.add("is-waiting");
+  return new Promise((resolve) =>
+    button.addEventListener("click", () => {
+      button.hidden = true;
+      stage.classList.remove("is-waiting");
+      resolve();
+    })
+  );
+}
 
 async function start() {
+  const loading = loadBooks();
+  loading.catch(() => {});
+  if (startIn === "library")
+    loading.then(listBooks).catch((error) => {
+      console.error(error);
+      list.textContent = "Could not load bookshelf.";
+    });
+  if (!hasWebGL()) return stage.classList.add("is-unavailable");
+  await asked();
   try {
-    if (!document.createElement("canvas").getContext("webgl2")) throw new Error("No WebGL");
+    // The covers, the paintings and the signs are drawn with these.
     const fonts = Promise.race([
       Promise.all([loadPaintedFonts(stage.dataset.fonts), loadSiteFonts()]),
       new Promise((r) => setTimeout(r, 8000)),
@@ -38,7 +101,7 @@ async function start() {
       import("./library.js"),
       import("./videostore.js"),
       import("./gallery.js"),
-      loadBooks(),
+      loading,
       fonts,
     ]);
     const sections = [
@@ -46,7 +109,7 @@ async function start() {
       { key: "videostore", items: readMovies(), build: buildVideoStore, linkLabel: "View on IMDb" },
       { key: "gallery", items: readQuotes(), build: buildGallery },
     ];
-    const town = await createTown(stage, sections, pause);
+    const town = createTown(stage, sections, startIn);
     if (location.hostname === "localhost") window.town = town;
     stage.classList.add("is-ready");
     // A link such as /world/#gallery starts with a walk there.

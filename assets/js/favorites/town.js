@@ -1,6 +1,6 @@
 // The engine of /world/: the library, the video store and the gallery stand around the square in piazza.js, and you walk
-// from one to the other through their doors. The rooms are the same ones as on /books/, /movies/ and /quotes/, where
-// world.js runs them one at a time.
+// from one to the other through their doors. The rooms are in library.js, videostore.js and gallery.js; one can start in the
+// square or in a room, and the other rooms are built once the first view is up.
 import * as THREE from "./three.min.js";
 import { buildPiazza, PLACES, SQUARE, WALL } from "./piazza.js";
 
@@ -20,8 +20,9 @@ const AIR = {
   gallery: { exposure: 1.15, hemi: ["#8fa2e6", "#3b3038", 0.6], moon: 0 },
 };
 
-// sections: [{ key, items, build }], in the order of the previous and next buttons.
-export async function createTown(stage, sections, pause) {
+// sections: [{ key, items, build }], in the order of the previous and next buttons. startIn: the key of one, or nothing for the
+// square.
+export function createTown(stage, sections, startIn) {
   const ui = (name) => stage.querySelector(`[data-ui="${name}"]`);
   const canvas = ui("canvas");
   const coarse = matchMedia("(pointer: coarse)").matches;
@@ -39,51 +40,68 @@ export async function createTown(stage, sections, pause) {
   // Building -------------------------------------------------------------------------------------------------------------
 
   const piazza = buildPiazza({ scene, coarse, reduced, counts: Object.fromEntries(sections.map((s) => [s.key, s.items.length])) });
-  const lamps = [...piazza.lights];
-  const meshes = []; // every item, in order
+  const meshes = []; // every item, in order; the ones in rooms not built yet are missing
   const items = [];
-  const occluders = [];
+  const rooms = []; // the sections that are built
   const uploads = [];
-
+  let count = 0;
   for (const section of sections) {
-    await pause();
+    section.first = count;
+    section.last = -1;
+    count += section.items.length;
+  }
+
+  // A fixed number of real lights stands in for all the lamps, always the ones nearest to you: a changing number would
+  // make every material compile again.
+  const sources = [];
+  const addLamp = (lamp) => {
+    sources.push({ lamp, at: lamp.getWorldPosition(new THREE.Vector3()), used: false });
+    lamp.visible = false;
+  };
+  piazza.lights.forEach(addLamp);
+
+  function build(section) {
+    if (section.room) return;
     const { door } = PLACES[section.key];
     const group = new THREE.Group();
     // The gallery opens in front of its first painting.
     const opening = { x: section.key === "gallery" ? -1.75 : 0, w: door.w, h: door.h };
-    const room = section.build({ scene: group, items: section.items, reduced, coarse, door: opening });
+    // The hole in the room's own wall is a little larger, so that its edges stay behind the doorway.
+    const hole = { x: opening.x, w: door.w + 0.06, h: door.h + 0.04 };
+    const room = section.build({ scene: group, items: section.items, reduced, coarse, door: hole });
     group.position.set(-opening.x, 0, -WALL - room.front);
     piazza.sides[section.key].add(group);
     group.updateWorldMatrix(true, true);
-    Object.assign(section, { room, group, opening, first: items.length, last: -1, held: new THREE.Group() });
+    Object.assign(section, { room, group, opening, held: new THREE.Group() });
     scene.add(section.held);
 
-    // Lights are shared: see stepLamps.
-    const found = [];
-    group.traverse((o) => o.isLight && found.push(o));
-    for (const l of found)
-      if (l.isPointLight) lamps.push(l);
+    const lights = [];
+    group.traverse((o) => o.isLight && lights.push(o));
+    for (const l of lights)
+      if (l.isPointLight) addLamp(l);
       else l.parent.remove(l);
 
     room.meshes.forEach((mesh, i) => {
       section.held.attach(mesh);
-      mesh.userData = { index: items.length, home: mesh.position.clone(), homeQ: mesh.quaternion.clone(), out: 0, lift: 0, spin: 0, spinTo: 0 };
-      meshes.push(mesh);
-      items.push(section.items[i]);
+      const index = section.first + i;
+      mesh.userData = { index, home: mesh.position.clone(), homeQ: mesh.quaternion.clone(), out: 0, lift: 0, spin: 0, spinTo: 0 };
+      meshes[index] = mesh;
+      items[index] = section.items[i];
       section.items[i].section = section;
-      for (const m of [].concat(mesh.material)) if (m.map && m.map.isCanvasTexture) uploads.push(m.map);
+      for (const m of [].concat(mesh.material)) {
+        const tex = m.map;
+        if (!tex || !tex.isCanvasTexture) continue;
+        // Once it is on the GPU, the canvas is let go.
+        tex.onUpdate = () => {
+          tex.onUpdate = null;
+          tex.image.width = tex.image.height = 0;
+        };
+        uploads.push(tex);
+      }
     });
-    occluders.push(...(room.occluders || []));
+    rooms.push(section);
   }
-  await pause();
 
-  // A fixed number of real lights stands in for all the lamps, always the ones nearest to you: a changing number would
-  // make every material compile again.
-  const sources = lamps.map((lamp) => {
-    const at = lamp.getWorldPosition(new THREE.Vector3());
-    lamp.visible = false;
-    return { lamp, at, used: false };
-  });
   const bulbs = Array.from({ length: coarse ? 6 : 10 }, () => {
     const light = new THREE.PointLight("#ffffff", 0, 10, 1.6);
     scene.add(light);
@@ -140,7 +158,7 @@ export async function createTown(stage, sections, pause) {
   const doorPoint = (s, out) => outRoom(s, new THREE.Vector3(s.opening.x, EYE, s.room.front + out));
 
   function zoneAt(p) {
-    for (const s of sections) {
+    for (const s of rooms) {
       const q = inRoom(s, p);
       if (q.z < s.room.front + WALL * 0.6 && Math.abs(q.x) < s.room.halfWidth + 0.1) return s;
     }
@@ -164,7 +182,7 @@ export async function createTown(stage, sections, pause) {
   function constrain(p) {
     let best = onSquare(p.clone());
     let d = flat(best, p);
-    for (const s of sections) {
+    for (const s of rooms) {
       const q = inRoom(s, p);
       const half = s.opening.w / 2 - 0.35;
       const passage = q.clone();
@@ -233,7 +251,7 @@ export async function createTown(stage, sections, pause) {
   const pos = new THREE.Vector3(start.x, EYE, start.z);
   let yaw = start.yaw;
   let pitch = start.pitch;
-  let zone = null;
+  let zone; // the section you are in, null in the square
   let walk = null;
   const velocity = new THREE.Vector3();
   let selected = -1;
@@ -330,15 +348,23 @@ export async function createTown(stage, sections, pause) {
     }
   }
 
+  // Where a visit to a room begins: just inside, with the door behind you.
+  function entrance(s) {
+    build(s);
+    const { position, yaw: y = 0, pitch: p = 0 } = s.room.start;
+    const gallery = s.key === "gallery";
+    const at = gallery ? new THREE.Vector3(s.opening.x + 0.9, EYE, s.room.front - 1.2) : position.clone().setY(EYE);
+    return { at: outRoom(s, at), yaw: wrapAngle(y * (gallery ? 0.6 : 1) + PLACES[s.key].turn), pitch: p };
+  }
+
   function visit(key) {
     close();
     dismissHint();
     const s = byKey[key];
     if (!s) return walkTo(new THREE.Vector3(start.x, EYE, start.z), start.yaw, start.pitch);
     current = s;
-    const { position, yaw: y, pitch: p } = s.room.start;
-    const target = outRoom(s, s.key === "gallery" ? new THREE.Vector3(s.opening.x + 0.9, EYE, s.room.front - 1.2) : position.clone().setY(EYE));
-    walkTo(target, wrapAngle((y || 0) * (s.key === "gallery" ? 0.6 : 1) + PLACES[key].turn), p || 0);
+    const { at, yaw: y, pitch: p } = entrance(s);
+    walkTo(at, y, p);
   }
 
   // Items --------------------------------------------------------------------------------------------------------------------
@@ -346,7 +372,8 @@ export async function createTown(stage, sections, pause) {
   const facing = (u) => new THREE.Vector3(0, 0, 1).applyQuaternion(u.homeQ).setY(0).normalize();
 
   function open(index) {
-    index = (index + items.length) % items.length;
+    index = (index + count) % count;
+    build(sections.findLast((s) => index >= s.first));
     if (selected >= 0) meshes[selected].userData.spinTo = 0;
     selected = index;
     const section = (current = items[index].section);
@@ -493,7 +520,9 @@ export async function createTown(stage, sections, pause) {
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const targets = zone ? [...zone.held.children, ...(zone.room.occluders || [])] : [...meshes, ...piazza.portals, ...occluders];
+    const targets = zone
+      ? [...zone.held.children, ...(zone.room.occluders || [])]
+      : [...rooms.flatMap((s) => [...s.held.children, ...(s.room.occluders || [])]), ...piazza.portals];
     // An item in your hand is in front of everything.
     if (selected >= 0 && ray.intersectObject(meshes[selected], false).length && !items[selected].section.room.fixed) return { index: selected };
     const hit = ray.intersectObjects(targets, false)[0];
@@ -667,7 +696,7 @@ export async function createTown(stage, sections, pause) {
   const look = new THREE.Vector3();
   function stepVisible() {
     camera.getWorldDirection(look);
-    for (const s of sections) {
+    for (const s of rooms) {
       let seen = s === zone;
       if (!seen) {
         const door = doorPoint(s, 0).sub(camera.position);
@@ -681,19 +710,27 @@ export async function createTown(stage, sections, pause) {
     }
   }
 
-  // Textures go to the GPU a few at a time, before they come into view, and their canvases are then let go.
-  uploads.forEach((tex) => {
-    tex.onUpdate = () => {
-      tex.onUpdate = null;
-      tex.image.width = tex.image.height = 0;
-    };
-  });
+  // Textures go to the GPU a few at a time, before they come into view.
   const stepUploads = () => {
     for (let i = 0; i < 2 && uploads.length; i++) {
       const tex = uploads.shift();
       if (tex.onUpdate) renderer.initTexture(tex);
     }
   };
+
+  // The other rooms are built one by one while nothing moves, or at the latest when you head for the door.
+  let quiet = 0;
+  function stepBuilding(dt) {
+    const next = sections.find((s) => !s.room);
+    if (!next) return;
+    quiet = walk || drag || keys.size ? 0 : quiet + dt;
+    const leaving = !zone || inRoom(zone, pos).z > zone.room.front - 0.6;
+    if (quiet < (startIn ? 1 : 0.15) && !(leaving && startIn)) return;
+    quiet = 0;
+    build(next);
+    renderer.compile(scene, camera);
+    last = 0;
+  }
 
   let last = 0;
   let time = 0;
@@ -722,15 +759,23 @@ export async function createTown(stage, sections, pause) {
     stepVisible();
     stepItems(dt, time);
     piazza.update(time, dt, camera.position);
-    for (const s of sections) if (s.group.visible) s.room.update(time, dt);
+    for (const s of rooms) if (s.group.visible) s.room.update(time, dt);
     renderer.render(scene, camera);
+    stepBuilding(dt);
   }
 
+  if (byKey[startIn]) {
+    current = byKey[startIn];
+    const from = entrance(current);
+    pos.copy(from.at);
+    ({ yaw, pitch } = from);
+    setZone(current);
+  }
   camera.position.copy(pos);
+  camera.rotation.set(pitch, yaw, 0);
   camera.updateMatrixWorld();
   stepAir(0, true);
   stepLamps(0, true);
-  // Everything compiles now rather than at the first door.
   renderer.compile(scene, camera);
 
   let onScreen = true;
@@ -746,5 +791,13 @@ export async function createTown(stage, sections, pause) {
   canvas.addEventListener("webglcontextlost", () => stage.classList.add("is-unavailable"));
   setRunning();
 
-  return { open, close, visit, renderer, camera, frame, state: () => ({ pos, yaw, pitch, zone: zone && zone.key, walking: !!walk }) };
+  return {
+    open,
+    close,
+    visit,
+    renderer,
+    camera,
+    frame,
+    state: () => ({ pos, yaw, pitch, zone: zone && zone.key, walking: !!walk, built: rooms.length }),
+  };
 }

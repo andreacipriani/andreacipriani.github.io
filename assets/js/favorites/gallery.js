@@ -311,7 +311,7 @@ function design(work, i, big) {
 
 // The hall --------------------------------------------------------------------------------------------------------------
 
-// With a `door` ({ x, w, h }) the entrance wall has an opening: the piazza at /world/ is on the other side.
+// `door` ({ x, w, h }) is the opening in the entrance wall, with the piazza on the other side.
 export function buildGallery({ scene, items, coarse, reduced, door }) {
   const { entrance, end, middle } = curate(items);
   // Four paintings on the side walls of a bay, up to two on each side of a free-standing wall.
@@ -424,15 +424,13 @@ export function buildGallery({ scene, items, coarse, reduced, door }) {
     add(plane(L, H), wallMat(L), W / 2, H / 2, 0, -Math.PI / 2),
     add(plane(W, H), wallMat(W), 0, H / 2, -zTop),
   ];
-  if (door) {
-    const left = W / 2 + door.x - door.w / 2;
-    const right = W / 2 - door.x - door.w / 2;
-    occluders.push(
-      add(plane(left, H), wallMat(left), (left - W) / 2, H / 2, zTop, Math.PI),
-      add(plane(right, H), wallMat(right), (W - right) / 2, H / 2, zTop, Math.PI),
-      add(plane(door.w, H - door.h), wallMat(door.w), door.x, (H + door.h) / 2, zTop, Math.PI)
-    );
-  } else occluders.push(add(plane(W, H), wallMat(W), 0, H / 2, zTop, Math.PI));
+  const left = W / 2 + door.x - door.w / 2;
+  const right = W / 2 - door.x - door.w / 2;
+  occluders.push(
+    add(plane(left, H), wallMat(left), (left - W) / 2, H / 2, zTop, Math.PI),
+    add(plane(right, H), wallMat(right), (W - right) / 2, H / 2, zTop, Math.PI),
+    add(plane(door.w, H - door.h), wallMat(door.w), door.x, (H + door.h) / 2, zTop, Math.PI)
+  );
   const slabTall = 3.95;
   const edge = flat("#111011");
   for (let s = 0; s < slabs; s++) {

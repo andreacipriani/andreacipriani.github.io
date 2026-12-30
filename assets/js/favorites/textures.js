@@ -104,5 +104,7 @@ export function loadCover(urls, onLoad) {
     onLoad(tex, img.naturalWidth / img.naturalHeight);
   };
   img.onerror = () => loadCover(rest, onLoad);
-  img.src = url;
+  // Its own address, so that it never gets the copy the plain list left in the cache: that one was fetched without CORS
+  // and WebGL would refuse it.
+  img.src = `${url}${url.includes("?") ? "&" : "?"}3d`;
 }

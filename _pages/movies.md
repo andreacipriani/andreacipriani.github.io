@@ -5,10 +5,7 @@ title: My favorite movies
 description: Top rated first.
 nav: false
 room: videostore
-room_label: A video store to explore
-item_name: movies
 item_name_one: movie
-link_label: View on IMDb
 loading: Rewinding the tapes…
 ---
 

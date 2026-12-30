@@ -7,63 +7,13 @@ layout: default
     <p class="post-description">{{ page.description }}</p>
   </header>
 
-  <section
-    id="fav-stage"
-    class="fav-stage fav-world"
-    data-source="{{ page.source | relative_url }}"
-    data-fonts="{{ '/assets/webfonts/quotes/' | relative_url }}"
-    aria-label="An Italian square at night, with a library, a video store and a gallery to walk into"
-  >
-    <canvas
-      data-ui="canvas"
-      tabindex="0"
-      aria-label="3D world. Use W, A, S and D to walk and the arrow keys to turn, or the buttons. Everything in it is also listed on the books, movies and quotes pages linked below."
-    ></canvas>
-    <p class="fav-loading">{{ page.loading }}</p>
-    <p class="fav-unavailable">The 3D world can't run in this browser, but everything in it is on the pages below.</p>
-    <div class="fav-tip" data-ui="tip" hidden></div>
-    <nav class="fav-places" aria-label="Places">
-      <button type="button" data-place="square" aria-current="true">Piazza</button>
-      <button type="button" data-place="library">Books</button>
-      <button type="button" data-place="videostore">Movies</button>
-      <button type="button" data-place="gallery">Quotes</button>
-    </nav>
-    <p class="fav-hint">
-      <span class="fav-hint-mouse">Drag to look, click the ground or use WASD to walk, click a building to go in</span>
-      <span class="fav-hint-touch">Swipe to look, tap the ground to walk, tap a building to go in</span>
-    </p>
-    <div class="fav-card" data-ui="card" aria-live="polite" hidden>
-      <button type="button" class="fav-close" data-ui="close" aria-label="Put it back">&times;</button>
-      <blockquote data-ui="text" tabindex="0"></blockquote>
-      <span class="fav-count" data-ui="count"></span>
-      <img data-ui="cover" alt="" hidden>
-      <h2 data-ui="title"></h2>
-      <p data-ui="subtitle"></p>
-      <a data-ui="link" href="#" target="_blank" rel="noopener"></a>
-    </div>
-    <div class="fav-controls">
-      <button type="button" data-ui="prev" aria-label="Previous">&#8592;</button>
-      <button type="button" data-ui="next" aria-label="Next">&#8594;</button>
-      <button type="button" data-ui="expand" aria-label="Full screen" aria-pressed="false">
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>
-        </svg>
-      </button>
-    </div>
-  </section>
+  {% include piazza.liquid %}
 
   <article>
     <p>
-      One room at a time: <a href="{{ '/books/' | relative_url }}">books</a>, <a href="{{ '/movies/' | relative_url }}">movies</a>,
-      <a href="{{ '/quotes/' | relative_url }}">quotes</a>.
+      As plain lists: <a href="{{ '/books/' | relative_url }}#fav-list">books</a>, <a href="{{ '/movies/' | relative_url }}#fav-list">movies</a>,
+      <a href="{{ '/quotes/' | relative_url }}#fav-list">quotes</a>.
     </p>
     {{ content }}
   </article>
 </div>
-<script type="application/json" id="world-movies">
-  {{ site.data.movies.favorites | jsonify | replace: '<', '\u003c' }}
-</script>
-<script type="application/json" id="world-quotes">
-  {{ site.data.quotes | jsonify | replace: '<', '\u003c' }}
-</script>
-<script type="module" src="{{ '/assets/js/favorites/town-main.js' | relative_url | bust_file_cache }}"></script>

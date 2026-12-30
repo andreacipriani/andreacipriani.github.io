@@ -272,10 +272,10 @@ export function buildPiazza({ scene, coarse, reduced, counts }) {
     return add(geo, mat, x, 0, z, parent);
   }
 
-  // The thickness of the wall, seen as you walk through it.
+  // The thickness of the wall, seen as you walk through it. It starts just behind the front: on the same plane they flicker.
   function doorway(parent, { w, h }, mat, floorMat) {
-    for (const s of [-1, 1]) add(box(0.12, h, WALL + 0.04), mat, s * (w / 2 + 0.06), h / 2, -WALL / 2 - 0.02, parent);
-    add(box(w + 0.24, 0.12, WALL + 0.04), mat, 0, h + 0.06, -WALL / 2 - 0.02, parent);
+    for (const s of [-1, 1]) add(box(0.12, h, WALL + 0.02), mat, s * (w / 2 + 0.06), h / 2, -WALL / 2 - 0.04, parent);
+    add(box(w + 0.24, 0.12, WALL + 0.02), mat, 0, h + 0.06, -WALL / 2 - 0.04, parent);
     add(box(w, 0.03, WALL + 0.12), floorMat, 0, -0.002, -WALL / 2, parent);
   }
 
@@ -549,7 +549,7 @@ export function buildPiazza({ scene, coarse, reduced, counts }) {
     for (const x of [0, panel / 2, panel]) add(box(0.07, glassH, 0.12), frameMat, s * (doorHalf + x), glassH / 2, -0.12, east);
   }
   add(box(glassW, 0.09, 0.14), frameMat, 0, glassH - 0.04, -0.12, east);
-  add(box(glassW, 0.12, WALL), blue, 0, glassH + 0.06, -WALL / 2, east);
+  add(box(glassW, 0.12, WALL), blue, 0, glassH + 0.06, -WALL / 2 - 0.03, east);
   add(box(glassW, 0.03, WALL + 0.12), std("#2a3560"), 0, -0.002, -WALL / 2, east);
   const poster = (text, bg, fg, x, y, tilt) => {
     const map = canvasTexture(256, 340, (g, w, h) => {

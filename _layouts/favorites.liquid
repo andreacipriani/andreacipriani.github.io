@@ -7,61 +7,7 @@ layout: default
     <p class="post-description">{{ page.description }}</p>
   </header>
 
-  <section
-    id="fav-stage"
-    class="fav-stage fav-stage--{{ page.room }}"
-    data-room="{{ page.room }}"
-    {% if page.source %}
-      data-source="{{ page.source | relative_url }}"
-    {% endif %}
-    {% if page.room == 'gallery' %}
-      data-fonts="{{ '/assets/webfonts/quotes/' | relative_url }}"
-    {% endif %}
-    aria-label="{{ page.room_label }}"
-  >
-    <canvas
-      data-ui="canvas"
-      tabindex="0"
-      aria-label="3D room. Use W, A, S and D to walk and the arrow keys to turn, or the previous and next buttons. The same {{ page.item_name }} are listed below."
-    ></canvas>
-    <p class="fav-loading">{{ page.loading }}</p>
-    <p class="fav-unavailable">The 3D room can't run in this browser, but everything in it is listed below.</p>
-    <div class="fav-tip" data-ui="tip" hidden></div>
-    {% if page.room == 'gallery' %}
-      <p class="fav-hint">
-        <span class="fav-hint-mouse">Drag to look, click the floor or use WASD to walk, click a quote to read it</span>
-        <span class="fav-hint-touch">Swipe to look, tap to walk or read a quote</span>
-      </p>
-      <div class="fav-card" data-ui="card" aria-live="polite" hidden>
-        <button type="button" class="fav-close" data-ui="close" aria-label="Step back">&times;</button>
-        <blockquote data-ui="text" tabindex="0"></blockquote>
-        <h2 data-ui="title"></h2>
-        <span class="fav-count" data-ui="count"></span>
-      </div>
-    {% else %}
-      <p class="fav-hint">
-        <span class="fav-hint-mouse">Drag to look, click the floor or use WASD to walk, click a {{ page.item_name_one }} to pick it up</span>
-        <span class="fav-hint-touch">Swipe to look, tap to walk or pick up a {{ page.item_name_one }}</span>
-      </p>
-      <div class="fav-card" data-ui="card" aria-live="polite" hidden>
-        <button type="button" class="fav-close" data-ui="close" aria-label="Put it back">&times;</button>
-        <span class="fav-count" data-ui="count"></span>
-        <img data-ui="cover" alt="" hidden>
-        <h2 data-ui="title"></h2>
-        <p data-ui="subtitle"></p>
-        <a data-ui="link" href="#" target="_blank" rel="noopener">{{ page.link_label }}</a>
-      </div>
-    {% endif %}
-    <div class="fav-controls">
-      <button type="button" data-ui="prev" aria-label="Previous {{ page.item_name_one }}">&#8592;</button>
-      <button type="button" data-ui="next" aria-label="Next {{ page.item_name_one }}">&#8594;</button>
-      <button type="button" data-ui="expand" aria-label="Full screen" aria-pressed="false">
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>
-        </svg>
-      </button>
-    </div>
-  </section>
+  {% include piazza.liquid %}
 
   <article>
     {% if page.room == 'gallery' %}
@@ -102,4 +48,3 @@ layout: default
     {{ content }}
   </article>
 </div>
-<script type="module" src="{{ '/assets/js/favorites/main.js' | relative_url | bust_file_cache }}"></script>

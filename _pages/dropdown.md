@@ -5,6 +5,9 @@ nav: true
 nav_order: 8
 dropdown: true
 children:
+  - title: piazza
+    permalink: /world/
+  - title: divider
   - title: books
     permalink: /books/
   - title: divider

@@ -99,8 +99,8 @@ const sign = (text, bg, fg, w = 1024, h = 192, size = 110) =>
     t.lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 + 6 + (i - (t.lines.length - 1) / 2) * t.step));
   });
 
-// With a `door` the shop window is left out: the piazza at /world/ has its own, with a real street behind it.
-export function buildVideoStore({ scene, items, reduced, door }) {
+// The shop window is part of the piazza.
+export function buildVideoStore({ scene, items, reduced }) {
   const rand = seeded(1994);
   // Four faces with two rows each: left wall, the two sides of the middle shelf, right wall.
   const perFace = Math.ceil(items.length / 4);
@@ -472,44 +472,6 @@ export function buildVideoStore({ scene, items, reduced, door }) {
     balls.setColorAt(i, tint.set(gumColors[i % 6]));
   }
   gum.add(balls);
-
-  // Behind you: the shop window and the street.
-  const street = canvasTexture(1024, 352, (g, w, h) => {
-    const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, "#0a0d26");
-    grad.addColorStop(0.65, "#2a1b4a");
-    grad.addColorStop(1, "#12131d");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, w, h);
-    for (let x = 0; x < w; x += 90 + rand() * 40) {
-      const bh = 90 + rand() * 130;
-      g.fillStyle = "#0b0c18";
-      g.fillRect(x, 240 - bh, 84, bh);
-      for (let y = 250 - bh; y < 225; y += 20)
-        for (let k = 0; k < 4; k++) {
-          if (rand() > 0.55) {
-            g.fillStyle = rand() > 0.3 ? "#ffcf7a" : "#8fb8ff";
-            g.fillRect(x + 8 + k * 19, y, 9, 11);
-          }
-        }
-    }
-    g.fillStyle = "#15161f";
-    g.fillRect(0, 240, w, h);
-    for (let i = 0; i < 26; i++) {
-      const x = rand() * w;
-      const y = 232 + rand() * 30;
-      const c = g.createRadialGradient(x, y, 0, x, y, 22);
-      c.addColorStop(0, i % 2 ? "rgba(255,70,60,.9)" : "rgba(255,240,200,.9)");
-      c.addColorStop(1, "rgba(0,0,0,0)");
-      g.fillStyle = c;
-      g.fillRect(x - 22, y - 22, 44, 44);
-    }
-  });
-  if (!door) {
-    add(new THREE.PlaneGeometry(W, H), basic(street), 0, H / 2, zNear).rotation.y = Math.PI;
-    for (let i = 0; i <= 6; i++) add(box(0.08, H, 0.1), white, -wallX + (i / 6) * W, H / 2, zNear - 0.04);
-    for (const y of [0.04, 2.5]) add(box(W, 0.1, 0.12), white, 0, y, zNear - 0.05);
-  }
 
   // Light --------------------------------------------------------------------------------------------------------------
   scene.add(new THREE.HemisphereLight("#eef3ff", "#33407c", 1.7));

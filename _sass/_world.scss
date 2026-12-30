@@ -1,4 +1,4 @@
-// The square at /world/. The rest of its look is in _favorites.scss; the card takes the colours of the room its item is in.
+// The piazza. The rest of its look is in _favorites.scss; the card takes the colours of the room its item is in.
 .fav-world {
   background: #0a1128;
 
@@ -44,4 +44,24 @@
   &:not(.is-ready) .fav-places {
     display: none;
   }
+
+  .fav-enter {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: auto;
+    padding: 0 1.6rem;
+    border-radius: 22px;
+    font-weight: 500;
+    transform: translate(-50%, -50%);
+  }
+
+  // Waiting for a tap, where loading it all unasked would be too much.
+  &.is-waiting .fav-loading {
+    display: none;
+  }
+}
+
+#fav-list {
+  scroll-margin-top: 80px;
 }
