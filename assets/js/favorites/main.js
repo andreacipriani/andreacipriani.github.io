@@ -38,7 +38,7 @@ async function loadBooks() {
   return books;
 }
 
-// Movies are already in the page, from _data/movies.yml.
+// Movies are already in the page, from _data/movies.json.
 function readMovies() {
   return [...list.querySelectorAll(".fav-item")].map((a) => {
     const image = a.querySelector("img")?.getAttribute("src") ?? "";

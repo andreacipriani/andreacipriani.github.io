@@ -290,10 +290,11 @@ export function buildLibrary({ scene, items, reduced, coarse }) {
   });
 
   const meshes = items.map((item, i) => {
-    const left = i < perSide;
-    const n = left ? i : 2 * perSide - 1 - i;
-    const side = left ? -1 : 1;
-    const z = zStart - (Math.floor(n / 2) + 0.5) * BAY + (n % 2 ? -0.52 : 0.52);
+    // The best ones are nearest to the entrance: two on each side of a bay, crossing the room and back.
+    const bay = Math.floor(i / 4);
+    const first = i % 4 < 2;
+    const side = first === (bay % 2 === 0) ? -1 : 1;
+    const z = zStart - (bay + 0.5) * BAY + ((i % 2 === 1) === bay > 0 ? -0.52 : 0.52); // in the first bay, the far spot is the one in view
     const color = CLOTH[hash(item.title) % CLOTH.length];
     const cover = drawCover(item, color);
     const lit = (map) => new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: "#ffffff", emissiveIntensity: 0.32, roughness: 0.6 });

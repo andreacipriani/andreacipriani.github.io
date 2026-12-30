@@ -295,17 +295,18 @@ export function buildVideoStore({ scene, items, reduced }) {
 
   // The favorites --------------------------------------------------------------------------------------------------------
   const faces = [
-    { x: -wallFront - 0.06, dir: 1, rows: wallRows, back: false },
-    { x: -gx, dir: -1, rows: midRows, back: true },
-    { x: gx, dir: 1, rows: midRows, back: false },
-    { x: wallFront + 0.06, dir: -1, rows: wallRows, back: true },
+    { x: -wallFront - 0.06, dir: 1, rows: wallRows },
+    { x: -gx, dir: -1, rows: midRows },
+    { x: gx, dir: 1, rows: midRows },
+    { x: wallFront + 0.06, dir: -1, rows: wallRows },
   ];
   const plastic = std("#0d0f18", { roughness: 0.35 });
   const meshes = items.map((item, i) => {
-    const f = faces[Math.floor(i / perFace)];
-    const n = i % perFace;
-    let col = Math.floor(n / 2);
-    if (f.back) col = cols - 1 - col;
+    // The best ones are nearest to the entrance: eight per column, two on each face, crossing the store and back.
+    const col = Math.floor(i / 8);
+    const n = i % 8;
+    const across = Math.floor(n / 2);
+    const f = faces[col % 2 ? 3 - across : across];
     const lit = (map) => new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: "#ffffff", emissiveIntensity: 0.38, roughness: 0.4 });
     const front = lit(drawPoster(item));
     const mesh = new THREE.Mesh(box(ITEM_W, ITEM_H, 0.075), [plastic, lit(drawSpine(item)), plastic, plastic, front, lit(drawBack(item))]);
@@ -329,7 +330,7 @@ export function buildVideoStore({ scene, items, reduced }) {
     for (const o of [-0.4, 0.4]) add(new THREE.CylinderGeometry(0.006, 0.006, H - y, 4), white, x + o * w, (H + y) / 2, z);
   };
   hang("FAVORITES", YELLOW, "#0f2f86", -2.6, 2.68, zRun0 - 0.7);
-  hang("NOT IN ANY SPECIFIC ORDER", "#0f2f86", YELLOW, 2.6, 2.68, zRun0 - 0.7);
+  hang("TOP RATED FIRST", "#0f2f86", YELLOW, 2.6, 2.68, zRun0 - 0.7);
   hang("BE KIND, REWIND", "#c4204a", "#ffffff", -2.6, 2.68, -zRun0 + 0.6);
   hang("NEW TO YOU", YELLOW, "#0f2f86", 2.6, 2.68, -zRun0 + 0.6);
 

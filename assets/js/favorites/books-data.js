@@ -6,7 +6,9 @@ const EXCLUDE_IDS = new Set([
   "13329968", // What I Talk About... (Harry Styles edition)
   "3228917", // Outliers
   "18807860", // Catalogo delle idee chic (duplicate of Dictionary of Accepted Ideas)
+  "41795733", // Range
 ]);
+const EXCLUDE_AUTHORS = new Set(["Zerocalcare"]);
 
 // Shorter titles than the ones on Goodreads
 const TITLE_OVERRIDES = {
@@ -23,8 +25,11 @@ const COVER_OVERRIDES = {
   16107147: "9780806508085", // Artificial Paradises Citadel Press
 };
 
-const PIN_SECOND = "11468377"; // Thinking, Fast and Slow
-const PIN_LAST = "5297"; // Dorian Gray
+// Within the same rating, these go after the literature
+const MAINSTREAM_IDS = new Set([
+  "242472", // The Black Swan
+  "5759", // Fight Club
+]);
 
 function parseCSVLine(line) {
   const result = [];
@@ -62,7 +67,7 @@ export function parseBooks(text) {
     const cols = parseCSVLine(line);
     const id = col(cols, "Book Id");
     const rating = parseFloat(col(cols, "My Rating"));
-    if (EXCLUDE_IDS.has(id) || !(rating >= 4)) continue;
+    if (EXCLUDE_IDS.has(id) || EXCLUDE_AUTHORS.has(col(cols, "Author").trim()) || !(rating >= 4)) continue;
     const isbn = COVER_OVERRIDES[id] || cleanISBN(col(cols, "ISBN13")) || cleanISBN(col(cols, "ISBN"));
     const openLibrary = isbn && `https://covers.openlibrary.org/b/isbn/${isbn}`;
     const covers = openLibrary ? [`${openLibrary}-L.jpg`, `${openLibrary}-M.jpg`] : [];
@@ -79,11 +84,8 @@ export function parseBooks(text) {
     });
   }
 
-  // Highest rated first, keeping the export's order for ties
-  books.sort((a, b) => b.rating - a.rating);
-  const second = books.findIndex((b) => b.id === PIN_SECOND);
-  if (second > 1) books.splice(1, 0, books.splice(second, 1)[0]);
-  const last = books.findIndex((b) => b.id === PIN_LAST);
-  if (last !== -1) books.push(books.splice(last, 1)[0]);
+  // Highest rated first, keeping the file's order for ties
+  const mainstream = (b) => (MAINSTREAM_IDS.has(b.id) ? 1 : 0);
+  books.sort((a, b) => b.rating - a.rating || mainstream(a) - mainstream(b));
   return books;
 }

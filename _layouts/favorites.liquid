@@ -51,12 +51,6 @@ layout: default
     <div id="fav-list" class="fav-list">
       {% if page.room == 'videostore' %}
         {% for movie in site.data.movies.favorites %}
-          <a class="fav-item" href="{{ movie.imdb_link }}" target="_blank" rel="noopener">
-            <span class="fav-item-cover"><img src="{{ movie.image }}" alt="" loading="lazy"></span>
-            <strong>{{ movie.title }}</strong>
-          </a>
-        {% endfor %}
-        {% for movie in site.data.movies_imdb %}
           <a class="fav-item" href="https://www.imdb.com/title/{{ movie.id }}/" target="_blank" rel="noopener">
             <span class="fav-item-cover">
               {%- if movie.image != '' %}<img src="{{ movie.image }}" alt="" loading="lazy">{% else %}{{ movie.title | escape }}{% endif -%}
