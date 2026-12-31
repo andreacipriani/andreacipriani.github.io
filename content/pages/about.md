@@ -4,7 +4,7 @@ title: about
 permalink: /
 # *words*{: data-note="note"} underlines the words in pen and writes the note next to them. &nbsp; keeps two words on one line
 intro: |
-  Ciao! I'm an *Italian*{: data-note="origin"} making *iOS&nbsp;apps*{: data-note="profession"} in *New&nbsp;York*{: data-note="home now"}.
+  Ciao! I'm an *Italian*{: data-note="origin"} making *software*{: data-note="profession"} in *New&nbsp;York*{: data-note="home now"}.
 
   Here you'll find *[my&nbsp;work](/cv/)*{: data-note="if you're hiring"}, [the things I love](/favorites/) and some *[personal&nbsp;notes](/notes/)*{: data-note="if you're curious"}.
 photo: /assets/img/prof_pic.jpg
