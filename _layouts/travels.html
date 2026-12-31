@@ -1,0 +1,24 @@
+---
+layout: default
+---
+<div class="wide travels-title">
+  <h1>{{ page.title }}</h1>
+  <p class="lead">{{ page.description }}</p>
+  {% if page.draft_note %}<p class="pen">{{ page.draft_note }}</p>{% endif %}
+</div>
+<div class="map-scroll">
+  <div class="map">
+    <canvas class="ink" data-ink="map" data-shapes="{{ '/assets/data/world.json' | relative_url | bust_file_cache }}" aria-hidden="true"></canvas>
+  </div>
+</div>
+<div class="wide">
+  <ul class="countries">
+    {% for country in site.data.travels %}
+      <li>
+        <button type="button" data-country="{{ country.name | escape }}" {% if country.note %}data-note="{{ country.note | escape }}" data-from="{{ country.note_at | join: ' ' }}" data-to="{{ country.note_to | join: ' ' }}"{% endif %}>{{ country.name }}</button>
+      </li>
+    {% endfor %}
+  </ul>
+  <div class="prose">{{ content }}</div>
+</div>
+<script type="module" src="{{ '/assets/js/travels.js' | relative_url | bust_file_cache }}"></script>

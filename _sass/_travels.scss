@@ -1,0 +1,96 @@
+// The map at /travels/. The canvas is painted by ink.js, and travels.js puts the shapes that react to the pointer over it.
+
+.travels-title {
+  padding-bottom: 0;
+}
+
+.travels-title .pen,
+.map .pen {
+  color: var(--red);
+  font:
+    1.25rem/1.4 "Nothing You Could Do",
+    cursive;
+}
+
+.travels-title .pen {
+  width: fit-content;
+  margin: 1.4rem 0 0;
+  transform: rotate(-1.5deg);
+}
+
+.map-scroll {
+  padding: 1.5rem var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.map {
+  position: relative;
+  min-width: 52rem;
+  max-width: 100rem;
+  margin: 0 auto;
+  aspect-ratio: 2000 / 907;
+
+  .ink,
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  g {
+    fill: transparent;
+    cursor: pointer;
+    transition: fill 0.2s;
+
+    &.shown {
+      fill: var(--red);
+    }
+  }
+
+  .pen {
+    position: absolute;
+    padding: 0 0.5rem;
+    background: var(--paper);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(1.2rem, -2.6rem) rotate(-3deg);
+    transition: opacity 0.2s;
+
+    &.before {
+      transform: translate(calc(-100% - 1.2rem), -2.6rem) rotate(-3deg);
+    }
+
+    &.shown {
+      opacity: 1;
+    }
+  }
+}
+
+.countries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.8rem;
+  max-width: 62rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  button {
+    padding: 0.15rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+    font-weight: 300;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+
+    &.shown {
+      color: var(--red);
+      font-style: italic;
+    }
+  }
+}

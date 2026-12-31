@@ -16,6 +16,7 @@ function painter(canvas) {
   const colours = getComputedStyle(canvas);
   const ink = colours.getPropertyValue("--ink").trim();
   const red = colours.getPropertyValue("--red").trim();
+  const paper = colours.getPropertyValue("--paper").trim();
 
   let seed = 11 + 7919 * Number(canvas.dataset.seed || 4);
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -91,7 +92,7 @@ function painter(canvas) {
     g.globalAlpha = 1;
   }
 
-  return { W, H, g, ink, red, random, noise, brush, dot, splatter, data: canvas.dataset, canvas };
+  return { W, H, g, ink, red, paper, random, noise, brush, dot, splatter, data: canvas.dataset, canvas };
 }
 
 const PAINTINGS = {
@@ -263,12 +264,22 @@ const PAINTINGS = {
 
     const shared = (a, b) =>
       Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-    const along = ({ arrow: [[x0, y0], , [x1, y1]] }) => ({ x: Math.min(x0, x1) - 3, y: Math.min(y0, y1) - 3, w: Math.abs(x1 - x0) + 6, h: Math.abs(y1 - y0) });
+    const along = ({ arrow: [[x0, y0], , [x1, y1]] }) => ({
+      x: Math.min(x0, x1) - 3,
+      y: Math.min(y0, y1) - 3,
+      w: Math.abs(x1 - x0) + 6,
+      h: Math.abs(y1 - y0),
+    });
     const airy = ({ x, y, w, h }) => ({ x: x - 16, y, w: w + 32, h });
     const cost = (place, i) => {
       const { x, y, w, h } = place.box;
       const outside = w * h - shared(place.box, { x: 4, y: 0, w: W - 8, h: H });
-      return i * 4 + outside * 9 + text.reduce((sum, line) => sum + shared(place.box, line), 0) + text.reduce((sum, line) => sum + (shared(along(place), { ...line, y: line.y + 8, h: line.h - 16 }) ? 300 : 0), 0);
+      return (
+        i * 4 +
+        outside * 9 +
+        text.reduce((sum, line) => sum + shared(place.box, line), 0) +
+        text.reduce((sum, line) => sum + (shared(along(place), { ...line, y: line.y + 8, h: line.h - 16 }) ? 300 : 0), 0)
+      );
     };
     // Every combination of places: there are few notes. One that would cover the text wherever it goes is left out.
     let best = { total: Infinity };
@@ -276,7 +287,9 @@ const PAINTINGS = {
       if (total >= best.total) return;
       if (chosen.length === marks.length) return void (best = { total, chosen });
       marks[chosen.length].places.forEach((place, i) => {
-        const clash = chosen.filter(Boolean).reduce((sum, c) => sum + shared(airy(c.box), place.box) + shared(airy(along(c)), place.box) + shared(airy(c.box), along(place)), 0);
+        const clash = chosen
+          .filter(Boolean)
+          .reduce((sum, c) => sum + shared(airy(c.box), place.box) + shared(airy(along(c)), place.box) + shared(airy(c.box), along(place)), 0);
         choose([...chosen, place], total + cost(place, i) + clash * 9);
       });
       choose([...chosen, null], total + 500);
@@ -323,6 +336,126 @@ const PAINTINGS = {
       if (y % 4 < 2) yield "pause";
     }
     g.globalAlpha = 1;
+  },
+
+  // The world: thin lines for the land, and black ink for the countries in the list of the page. ink.js puts the shapes in
+  // canvas.shapes before it starts.
+  *map({ W, H, g, ink, red, paper, random, noise, brush, dot, canvas }) {
+    const { width, countries } = canvas.shapes;
+    const s = W / width;
+    const scaled = (path) => {
+      const shape = new Path2D();
+      shape.addPath(new Path2D(path), new DOMMatrix([s, 0, 0, s, 0, 0]));
+      return shape;
+    };
+    const visits = [...document.querySelectorAll("[data-country]")].map(({ dataset }) => ({
+      ...dataset,
+      ...countries.find(({ name }) => name === dataset.country),
+    }));
+    const visited = new Set(visits.map(({ name }) => name));
+
+    // The land that is left is painted on a small sheet apart, to look up where the thin lines go.
+    const sheet = new OffscreenCanvas(Math.ceil(W), Math.ceil(H)).getContext("2d", { willReadFrequently: true });
+    for (const { name, path } of countries) if (!visited.has(name)) sheet.fill(scaled(path));
+    const { data, width: wide } = sheet.getImageData(0, 0, sheet.canvas.width, sheet.canvas.height);
+    const land = (x, y) => data[(Math.round(y) * wide + Math.round(x)) * 4 + 3] > 90;
+
+    g.strokeStyle = ink;
+    const gap = Math.max(2.1, W / 560);
+    for (let y = 1, row = 0; y < H - 1; y += gap, row++) {
+      const seed = random() * 3000;
+      const wave = (x) => y + (noise(x * 0.012 + row * 0.11) - 0.5) * gap * 2.4;
+      for (let x = 1; x < W - 3; x += 2) {
+        if (!land(x, Math.max(0, Math.min(H - 1, wave(x))))) continue;
+        const press = noise(seed + x * 0.03);
+        g.globalAlpha = 0.16 + 0.42 * press;
+        g.lineWidth = 0.5 + 0.55 * press;
+        g.beginPath();
+        g.moveTo(x, wave(x));
+        g.lineTo(x + 2.2, wave(x + 2.2));
+        g.stroke();
+      }
+      yield;
+    }
+    g.globalAlpha = 1;
+
+    for (const { path, at } of visits) {
+      const shape = scaled(path);
+      // Its edges, from the corners of its rings: each ring is a start and the steps from there.
+      const box = [W, H, 0, 0];
+      const border = new Path2D();
+      for (const ring of path.split("M").slice(1)) {
+        const [x0, y0, ...steps] = ring.match(/-?\d+/g).map(Number);
+        const [xs, ys] = [[x0], [y0]];
+        for (let i = 0; i < steps.length; i += 2) {
+          xs.push(xs.at(-1) + steps[i]);
+          ys.push(ys.at(-1) + steps[i + 1]);
+        }
+        const edges = [Math.min(...xs) * s, Math.min(...ys) * s, Math.max(...xs) * s, Math.max(...ys) * s];
+        box.forEach((edge, i) => (box[i] = i < 2 ? Math.min(edge, edges[i]) : Math.max(edge, edges[i])));
+        if (Math.max(edges[2] - edges[0], edges[3] - edges[1]) > 14) border.addPath(scaled(`M${ring}`));
+      }
+      const [left, top, right, bottom] = box;
+      if (right - left < 5 && bottom - top < 5) {
+        dot(at[0] * s, at[1] * s, 2.6, ink);
+        yield "pause";
+        continue;
+      }
+      g.save();
+      g.clip(shape);
+      g.globalAlpha = 0.5;
+      g.fillStyle = ink;
+      g.fill(shape);
+      const thick = Math.max(7, W / 95);
+      const length = (right - left) * 1.3 + 8;
+      for (let y = top; y < bottom + thick * 0.4; y += thick * 0.62) {
+        const phase = random() * 9;
+        const stroke = (u) => [left - length * 0.12 + u * length, y + Math.sin(u * 4 + phase) * thick * 0.16];
+        yield* brush(stroke, thick, { load: 1.1, dry: 0.3, length, step: 3 });
+      }
+      // A thread of paper, so that neighbours do not run into each other. It would eat the small islands.
+      g.globalAlpha = 1;
+      g.strokeStyle = paper;
+      g.lineWidth = Math.max(0.9, W / 1100);
+      g.stroke(border);
+      g.restore();
+      yield "pause";
+    }
+
+    // The words in pen, with an arrow to their country.
+    g.font = `${Math.max(15, Math.min(20.5, W / 62))}px "Nothing You Could Do", cursive`;
+    for (const { note, from: start, to } of visits.filter((visit) => visit.note)) {
+      const point = (percents) => percents.split(" ").map((n, i) => (Number(n) / 100) * (i ? H : W));
+      const [x, y] = point(start);
+      const [tx, ty] = point(to);
+      const half = g.measureText(note).width / 2;
+      const side = Math.sign(tx - x);
+      g.fillStyle = red;
+      g.save();
+      g.translate(x, y);
+      g.rotate(-0.05);
+      g.strokeStyle = paper;
+      g.lineWidth = 7;
+      g.lineJoin = "round";
+      g.strokeText(note, -half, 6);
+      g.fillText(note, -half, 6);
+      g.restore();
+      g.strokeStyle = red;
+      g.lineCap = "round";
+      g.lineWidth = 1.1;
+      const edge = x + side * (half + 7);
+      const bend = [tx - side * 4, y - 2];
+      const angle = Math.atan2(ty - bend[1], tx - bend[0]) + Math.PI;
+      g.beginPath();
+      g.moveTo(edge, y);
+      g.quadraticCurveTo(...bend, tx, ty);
+      for (const turn of [-0.5, 0.5]) {
+        g.moveTo(tx, ty);
+        g.lineTo(tx + Math.cos(angle + turn) * 7, ty + Math.sin(angle + turn) * 7);
+      }
+      g.stroke();
+      yield "pause";
+    }
   },
 
   // One stroke, as wide as its canvas.
@@ -372,10 +505,19 @@ const seen = new IntersectionObserver((entries) => {
     paint(target);
   }
 });
-for (const canvas of canvases) if (!inPen(canvas)) seen.observe(canvas);
+for (const canvas of canvases) if (!inPen(canvas) && !canvas.dataset.shapes) seen.observe(canvas);
 // The pen waits for the fonts, which move the words.
 Promise.allSettled([document.fonts.load('22px "Nothing You Could Do"'), document.fonts.ready]).then(() => {
   for (const canvas of canvases) if (inPen(canvas)) seen.observe(canvas);
+  for (const canvas of canvases) {
+    if (!canvas.dataset.shapes) continue;
+    fetch(canvas.dataset.shapes)
+      .then((answer) => answer.json())
+      .then((shapes) => {
+        canvas.shapes = shapes;
+        seen.observe(canvas);
+      });
+  }
 });
 
 let waiting;
