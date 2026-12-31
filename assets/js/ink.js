@@ -237,7 +237,13 @@ const PAINTINGS = {
     const marks = [...canvas.parentElement.querySelectorAll("[data-note]")].map((words) => {
       const note = words.dataset.note;
       const wide = g.measureText(note).width;
-      const lines = boxes(words);
+      // One box a line: a link inside the words splits theirs.
+      const lines = boxes(words).reduce((all, box) => {
+        const line = all.at(-1);
+        if (line && Math.abs(line.y - box.y) < 4) line.w = box.x + box.w - line.x;
+        else all.push(box);
+        return all;
+      }, []);
       // The places for the note, the best first: where it starts, and the start, the bend and the tip of its arrow.
       const places = [lines.at(-1), lines[0]].flatMap(({ x, y, w, h }) => {
         const [middle, end, bottom] = [x + w / 2, x + w, y + h];
@@ -248,6 +254,7 @@ const PAINTINGS = {
           place([middle - 30 - wide, y - 19], [middle - 24, y - 24], [middle + 4, y - 27], [middle, y + 1]),
           place([middle - wide / 2, y - 30], [middle + 5, y - 20], [middle + 6, y - 10], [middle, y + 1]),
           place([middle + 34, bottom + 34], [middle + 27, bottom + 28], [middle - 2, bottom + 30], [middle, bottom + 5]),
+          place([middle - wide / 2, bottom + 46], [middle + 5, bottom + 26], [middle + 6, bottom + 16], [middle, bottom + 5]),
           place([middle - 30 - wide, bottom + 34], [middle - 24, bottom + 28], [middle + 2, bottom + 30], [middle, bottom + 5]),
         ];
       });

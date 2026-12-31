@@ -497,8 +497,8 @@ button {
 // The notes in pen are painted by ink.js on a sheet that is larger than the text, over it.
 .intro {
   position: relative;
-  max-width: 36rem;
-  margin: 4.2rem 0 2.4rem;
+  max-width: 41rem;
+  margin: 4.2rem 0 3.4rem;
 
   p {
     max-width: none;
@@ -509,10 +509,20 @@ button {
 
   p + p {
     margin-top: 0.7rem;
+
+    // On a phone the second sentence wraps, and its first note goes above it.
+    @media (max-width: 700px) {
+      margin-top: 3.1rem;
+    }
   }
 
   em {
     font-style: normal;
+  }
+
+  // The pen underlines the links too.
+  [data-note] a {
+    text-decoration: none;
   }
 
   .ink {
