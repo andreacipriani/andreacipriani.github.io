@@ -3,6 +3,8 @@
   <nav aria-label="Main">
     {% for item in site.data.menu %}
       {% assign section = item.pages | where: 'url', page.url | first %}
+      {% assign own = site.data.menu | where: 'url', page.url | first %}
+      {% if own %}{% assign section = false %}{% endif %}
       {% if item.url != '/' and page.url contains item.url %}{% assign section = true %}{% endif %}
       {% if item.url == '/notes/' and page.url contains '/blog/' %}{% assign section = true %}{% endif %}
       <a href="{{ item.url | relative_url }}" {% if item.url == page.url %}aria-current="page"{% elsif section %}class="current"{% endif %}>{{ item.title }}</a>

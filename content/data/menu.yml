@@ -12,4 +12,5 @@
     - { title: poems, url: /poems/ }
     - { title: quotes, url: /quotes/ }
     - { title: spots, url: /spots/ }
+    - { title: travels, url: /travels/ }
     - { title: in 3D, url: /world/ }

@@ -1,0 +1,11 @@
+{% comment %} The world in ink, painted by ink.js: the countries of my travels in black, and include.notes in pen. {% endcomment %}
+{% assign visited = site.data.travels.countries | map: 'name' | join: '|' %}
+<canvas
+  class="ink"
+  data-ink="map"
+  data-shapes="{{ '/assets/data/world.json' | relative_url | bust_file_cache }}"
+  data-visited="{{ visited | escape }}"
+  data-notes="{{ include.notes | jsonify | escape }}"
+  {% if include.dots %}data-dots{% endif %}
+  aria-hidden="true"
+></canvas>

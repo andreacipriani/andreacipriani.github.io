@@ -94,3 +94,16 @@
     }
   }
 }
+
+// The map at /favorites/
+.noted .small-map {
+  display: block;
+
+  .ink {
+    position: static;
+    transform: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2000 / 907;
+  }
+}

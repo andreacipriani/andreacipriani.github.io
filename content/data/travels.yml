@@ -1,46 +1,55 @@
-# The countries painted in black at /travels/, in the order the brush reaches them.
-# A tiny place is a dot: it goes after its neighbours, to be painted over them.
-# The names are those of assets/data/world.json, and the build stops at one that is not there.
+# The map at /travels/. The names of the countries are those of assets/data/world.json, and the build stops at one that is not there.
+# They are painted in this order. A tiny one is a dot: it goes after its neighbours, to be painted over them.
 # note: a word in pen. note_at is where it is written and note_to where its arrow ends, in % of the map from its left and top.
-- { name: Italy, note: origin, note_at: [54, 40], note_to: [50.4, 30.8] }
-- { name: Vatican City }
-- { name: Malta }
-- { name: Switzerland }
-- { name: France }
-- { name: Monaco }
-- { name: Spain }
-- { name: Portugal }
-- { name: United Kingdom }
-- { name: Ireland }
-- { name: Belgium }
-- { name: Netherlands }
-- { name: Germany }
-- { name: Luxembourg }
-- { name: Denmark }
-- { name: Norway }
-- { name: Sweden }
-- { name: Finland }
-- { name: Estonia }
-- { name: Latvia }
-- { name: Poland }
-- { name: Czechia }
-- { name: Slovakia }
-- { name: Austria }
-- { name: Hungary }
-- { name: Slovenia }
-- { name: Croatia }
-- { name: Romania }
-- { name: Albania }
-- { name: Greece }
-- { name: Kenya }
-- { name: Tanzania }
-- { name: South Africa }
-- { name: India }
-- { name: China }
-- { name: Hong Kong }
-- { name: Thailand }
-- { name: Indonesia }
-- { name: Mexico }
-- { name: Anguilla }
-- { name: Sint Maarten }
-- { name: United States, note: home now, note_at: [33.5, 34], note_to: [27.6, 27] }
+countries:
+  - { name: Italy, note: origin, note_at: [54, 40], note_to: [50.4, 30.8] }
+  - { name: Vatican City }
+  - { name: Malta }
+  - { name: Switzerland }
+  - { name: France }
+  - { name: Monaco }
+  - { name: Spain }
+  - { name: Portugal }
+  - { name: United Kingdom }
+  - { name: Ireland }
+  - { name: Belgium }
+  - { name: Netherlands }
+  - { name: Germany }
+  - { name: Luxembourg }
+  - { name: Denmark }
+  - { name: Norway }
+  - { name: Sweden }
+  - { name: Finland }
+  - { name: Estonia }
+  - { name: Latvia }
+  - { name: Poland }
+  - { name: Czechia }
+  - { name: Slovakia }
+  - { name: Austria }
+  - { name: Hungary }
+  - { name: Slovenia }
+  - { name: Croatia }
+  - { name: Romania }
+  - { name: Albania }
+  - { name: Greece }
+  - { name: Kenya }
+  - { name: Tanzania }
+  - { name: South Africa }
+  - { name: India }
+  - { name: China }
+  - { name: Hong Kong }
+  - { name: Thailand }
+  - { name: Indonesia }
+  - { name: Mexico }
+  - { name: Canada }
+  - { name: Anguilla }
+  - { name: Sint Maarten }
+  - { name: Antigua and Barbuda }
+  - { name: Saint Lucia }
+  - { name: United States, note: home now, note_at: [33.5, 34], note_to: [27.6, 27] }
+
+# The places marked in red on the small map at /favorites/, written in the same way.
+favorites:
+  - { note: Hawaii, note_at: [14, 60], note_to: [1.75, 42.3] }
+  - { note: Cape Town, note_at: [31, 92], note_to: [50.95, 82.4] }
+  - { note: Budapest, note_at: [35, 34], note_to: [50.95, 22.6] }

@@ -11,6 +11,7 @@ groups:
   - { name: poems, url: /poems/, more: all poems, place: garden, explore: the garden in 3D }
   - { name: quotes, url: /quotes/, more: all quotes, place: gallery, explore: the gallery in 3D }
   - { name: spots, url: /spots/, more: all spots, place: tram, explore: a tram in 3D }
+  - { name: travels, url: /travels/, more: all travels }
 # What is written next to the spots of each city, by their "top" in content/data/spots.yml
 spots:
   - { top: restaurant, note: restaurant }

@@ -5,7 +5,7 @@ class TravelsGenerator < Jekyll::Generator
   def generate(site)
     world = JSON.parse(File.read(File.join(site.source, "assets/data/world.json")))
     known = world["countries"].map { |c| c["name"] }
-    unknown = (site.data["travels"] || []).map { |c| c["name"] } - known
+    unknown = site.data["travels"]["countries"].map { |c| c["name"] } - known
     return if unknown.empty?
 
     raise "content/data/travels.yml: #{unknown.join(", ")} not on the map. The names are in assets/data/world.json."

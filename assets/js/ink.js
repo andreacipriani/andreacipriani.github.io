@@ -340,7 +340,7 @@ const PAINTINGS = {
 
   // The world: thin lines for the land, and black ink for the countries in the list of the page. ink.js puts the shapes in
   // canvas.shapes before it starts.
-  *map({ W, H, g, ink, red, paper, random, noise, brush, dot, canvas }) {
+  *map({ W, H, g, ink, red, paper, random, noise, brush, dot, data, canvas }) {
     const { width, countries } = canvas.shapes;
     const s = W / width;
     const scaled = (path) => {
@@ -348,17 +348,14 @@ const PAINTINGS = {
       shape.addPath(new Path2D(path), new DOMMatrix([s, 0, 0, s, 0, 0]));
       return shape;
     };
-    const visits = [...document.querySelectorAll("[data-country]")].map(({ dataset }) => ({
-      ...dataset,
-      ...countries.find(({ name }) => name === dataset.country),
-    }));
+    const visits = data.visited.split("|").map((name) => countries.find((country) => country.name === name));
     const visited = new Set(visits.map(({ name }) => name));
 
     // The land that is left is painted on a small sheet apart, to look up where the thin lines go.
     const sheet = new OffscreenCanvas(Math.ceil(W), Math.ceil(H)).getContext("2d", { willReadFrequently: true });
     for (const { name, path } of countries) if (!visited.has(name)) sheet.fill(scaled(path));
-    const { data, width: wide } = sheet.getImageData(0, 0, sheet.canvas.width, sheet.canvas.height);
-    const land = (x, y) => data[(Math.round(y) * wide + Math.round(x)) * 4 + 3] > 90;
+    const { data: pixels, width: wide } = sheet.getImageData(0, 0, sheet.canvas.width, sheet.canvas.height);
+    const land = (x, y) => pixels[(Math.round(y) * wide + Math.round(x)) * 4 + 3] > 90;
 
     g.strokeStyle = ink;
     const gap = Math.max(2.1, W / 560);
@@ -379,6 +376,7 @@ const PAINTINGS = {
     }
     g.globalAlpha = 1;
 
+    const small = Math.max(1.3, Math.min(2.8, W / 300));
     for (const { path, at } of visits) {
       const shape = scaled(path);
       // Its edges, from the corners of its rings: each ring is a start and the steps from there.
@@ -398,8 +396,8 @@ const PAINTINGS = {
       const [left, top, right, bottom] = box;
       if (right - left < 5 && bottom - top < 5) {
         // A tiny place is a dot, with paper around it so that it shows on a painted neighbour too.
-        dot(at[0] * s, at[1] * s, 4.2, paper);
-        dot(at[0] * s, at[1] * s, 2.8, ink);
+        dot(at[0] * s, at[1] * s, small * 1.5, paper);
+        dot(at[0] * s, at[1] * s, small, ink);
         yield "pause";
         continue;
       }
@@ -418,7 +416,7 @@ const PAINTINGS = {
       // A thread of paper, so that neighbours do not run into each other. It would eat the small islands.
       g.globalAlpha = 1;
       g.strokeStyle = paper;
-      g.lineWidth = Math.max(0.9, W / 1100);
+      g.lineWidth = Math.min(1.2, W / 900);
       g.stroke(border);
       g.restore();
       yield "pause";
@@ -426,12 +424,18 @@ const PAINTINGS = {
 
     // The words in pen, with an arrow to their country.
     g.font = `${Math.max(15, Math.min(20.5, W / 62))}px "Nothing You Could Do", cursive`;
-    for (const { note, from: start, to } of visits.filter((visit) => visit.note)) {
-      const point = (percents) => percents.split(" ").map((n, i) => (Number(n) / 100) * (i ? H : W));
-      const [x, y] = point(start);
-      const [tx, ty] = point(to);
+    for (const { note, note_at, note_to } of JSON.parse(data.notes)) {
+      const point = ([x, y]) => [(x / 100) * W, (y / 100) * H];
+      const [x, y] = point(note_at);
+      const [px, py] = point(note_to);
+      if ("dots" in data) {
+        dot(px, py, small + 2.6, paper);
+        dot(px, py, small + 1.2);
+      }
       const half = g.measureText(note).width / 2;
-      const side = Math.sign(tx - x);
+      const side = Math.sign(px - x);
+      // The arrow stops before the dot, that it reaches from above or from below.
+      const [tx, ty] = "dots" in data ? [px, py + Math.sign(y - py) * (small + 5)] : [px, py];
       g.fillStyle = red;
       g.save();
       g.translate(x, y);
