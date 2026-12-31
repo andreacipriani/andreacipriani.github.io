@@ -3,6 +3,7 @@
 - { title: notes, url: /notes/ }
 - { title: cv, url: /cv/ }
 - { title: projects, url: /projects/ }
+- { title: travels, url: /travels/ }
 - title: favorites
   url: /favorites/
   pages:

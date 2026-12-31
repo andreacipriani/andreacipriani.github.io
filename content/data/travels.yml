@@ -1,24 +1,23 @@
 # The countries painted in black at /travels/, in the order the brush reaches them.
-# PLACEHOLDER: only Italy and the United States are certain, the others are a guess until Andrea sends the real list.
 # The names are those of assets/data/world.json, and the build stops at one that is not there.
 # note: a word in pen. note_at is where it is written and note_to where its arrow ends, in % of the map from its left and top.
 - { name: Italy, note: origin, note_at: [54, 40], note_to: [50.4, 30.8] }
+- { name: Switzerland }
+- { name: France }
+- { name: Spain }
 - { name: Germany }
 - { name: Sweden }
-- { name: Denmark }
-- { name: Netherlands }
-- { name: United Kingdom }
-- { name: Iceland }
-- { name: France }
-- { name: Switzerland }
-- { name: Austria }
-- { name: Czechia }
-- { name: Croatia }
+- { name: Estonia }
+- { name: Hungary }
+- { name: Albania }
 - { name: Greece }
-- { name: Spain }
-- { name: Portugal }
-- { name: Morocco }
+- { name: South Africa }
+- { name: India }
+- { name: China }
+- { name: Hong Kong }
 - { name: Thailand }
-- { name: Japan }
+- { name: Indonesia }
 - { name: Mexico }
+- { name: Anguilla }
+- { name: Sint Maarten }
 - { name: United States, note: home now, note_at: [33.5, 34], note_to: [27.6, 27] }

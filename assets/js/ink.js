@@ -397,7 +397,9 @@ const PAINTINGS = {
       }
       const [left, top, right, bottom] = box;
       if (right - left < 5 && bottom - top < 5) {
-        dot(at[0] * s, at[1] * s, 2.6, ink);
+        // A tiny place is a dot, with paper around it so that it shows on a painted neighbour too.
+        dot(at[0] * s, at[1] * s, 4.2, paper);
+        dot(at[0] * s, at[1] * s, 2.8, ink);
         yield "pause";
         continue;
       }

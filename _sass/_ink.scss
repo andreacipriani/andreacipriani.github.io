@@ -153,8 +153,9 @@ button {
 
     nav {
       justify-content: space-between;
+      gap: 0.4rem;
       width: 100%;
-      font-size: 1.1rem;
+      font-size: clamp(0.88rem, 4.4vw, 1.1rem);
     }
   }
 }
