@@ -16,6 +16,7 @@ Everything the site says is in `content/`, apart from the design. Edit a file th
 | Quotes         | `content/data/quotes.yml`                                 |
 | Poems          | `content/data/poems.yml`                                  |
 | Spots          | `content/data/spots.yml`                                  |
+| Travels        | `content/data/travels.yml`                                |
 | CV             | `content/data/cv.yml`                                     |
 | Demos and menu | `content/data/experiments.yml`, `content/data/menu.yml`   |
 

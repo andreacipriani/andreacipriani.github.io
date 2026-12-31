@@ -6,7 +6,7 @@ permalink: /
 intro: |
   Ciao! I'm an *Italian*{: data-note="origin"} making *iOS&nbsp;apps*{: data-note="profession"} in *New&nbsp;York*{: data-note="home now"}.
 
-  This site is mostly about the other things I like: movies, books and some personal notes.
+  Here you'll find *[my&nbsp;work](/cv/)*{: data-note="if you're hiring"}, *[the things I love](/favorites/) and [some personal notes](/notes/)*{: data-note="if you're curious"}.
 photo: /assets/img/prof_pic.jpg
 facts:
   - 🇮🇹🇺🇸 Software Engineer
