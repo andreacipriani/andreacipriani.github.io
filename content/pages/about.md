@@ -2,10 +2,11 @@
 layout: home
 title: about
 permalink: /
-# *words*{: data-note="note"} underlines the words in pen and writes the note next to them
-intro: >
-  Ciao! I'm an Italian making *iOS apps*{: data-note="profession"} in New York. This site is mostly about
-  *the other things I like: books, films, quotes and some personal notes*{: data-note="passion"}.
+# *words*{: data-note="note"} underlines the words in pen and writes the note next to them. &nbsp; keeps two words on one line
+intro: |
+  Ciao! I'm an *Italian*{: data-note="origin"} making *iOS&nbsp;apps*{: data-note="profession"} in *New&nbsp;York*{: data-note="home now"}.
+
+  This site is mostly about the other things I like: movies, books, philosophy and some personal notes.
 photo: /assets/img/prof_pic.jpg
 facts:
   - 🇮🇹🇺🇸 Software Engineer

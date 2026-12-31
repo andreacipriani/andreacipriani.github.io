@@ -190,12 +190,11 @@ const PAINTINGS = {
     }
   },
 
-  // What is written in pen on the text next to the canvas: each <em data-note="note"> is underlined, and its note goes above
-  // it or below it, whichever is closer to the edge of the text, with an arrow. It follows the words wherever they wrap.
+  // What is written in pen on the text next to the canvas: each <em data-note="note"> is underlined, and its note goes next
+  // to it with an arrow, wherever it covers nothing else. It follows the words wherever they wrap.
   *notes({ W, H, g, red, random, noise, canvas }) {
     const sheet = canvas.getBoundingClientRect();
-    const text = canvas.parentElement.querySelector("p").getBoundingClientRect();
-    const [left, top, bottom] = [text.left - sheet.left, text.top - sheet.top, text.bottom - sheet.top];
+    const boxes = (from) => [...from.getClientRects()].map((r) => ({ x: r.left - sheet.left, y: r.top - sheet.top, w: r.width, h: r.height }));
     g.lineCap = "round";
 
     function* pen(path, length) {
@@ -229,41 +228,65 @@ const PAINTINGS = {
       }
     }
 
-    for (const words of canvas.parentElement.querySelectorAll("[data-note]")) {
-      const lines = [...words.getClientRects()].map((r) => ({ x: r.left - sheet.left, y: r.top - sheet.top, w: r.width, h: r.height }));
-      for (const { x, y, w, h } of lines) yield* pen((t) => [x + t * w, y + h * 0.98 - Math.sin(t * 3) * 1.5], w);
+    g.font = `${Math.min(22, W * 0.0645)}px "Homemade Apple", cursive`;
+    const text = [...canvas.parentElement.querySelectorAll("p")].flatMap((p) => {
+      const range = document.createRange();
+      range.selectNodeContents(p);
+      return boxes(range);
+    });
+    const marks = [...canvas.parentElement.querySelectorAll("[data-note]")].map((words) => {
+      const note = words.dataset.note;
+      const wide = g.measureText(note).width;
+      const lines = boxes(words);
+      // The places for the note, the best first: where it starts, and the start, the bend and the tip of its arrow.
+      const places = [lines.at(-1), lines[0]].flatMap(({ x, y, w, h }) => {
+        const [middle, end, bottom] = [x + w / 2, x + w, y + h];
+        const place = (at, ...arrow) => ({ at, arrow, box: { x: at[0] - 4, y: at[1] - 22, w: wide + 8, h: 32 } });
+        return [
+          place([end + 40, y + h * 0.72], [end + 34, y + h * 0.55], [end + 22, y + h * 0.35], [end + 10, y + h * 0.5]),
+          place([middle + 34, y - 19], [middle + 27, y - 24], [middle - 4, y - 27], [middle, y + 1]),
+          place([middle - 30 - wide, y - 19], [middle - 24, y - 24], [middle + 4, y - 27], [middle, y + 1]),
+          place([middle - wide / 2, y - 30], [middle + 5, y - 20], [middle + 6, y - 10], [middle, y + 1]),
+          place([middle + 34, bottom + 34], [middle + 27, bottom + 28], [middle - 2, bottom + 30], [middle, bottom + 5]),
+          place([middle - 30 - wide, bottom + 34], [middle - 24, bottom + 28], [middle + 2, bottom + 30], [middle, bottom + 5]),
+        ];
+      });
+      return { note, lines, places };
+    });
 
-      const size = 22;
-      g.font = `${size}px "Homemade Apple", cursive`;
-      const wide = g.measureText(words.dataset.note).width;
-      const first = lines[0];
-      const last = lines.at(-1);
-      const above = first.y - top < bottom - last.y - last.h;
-      const write = (x, y, tilt) => {
-        g.save();
-        g.translate(x, y);
-        g.rotate(tilt);
-        g.fillStyle = red;
-        g.fillText(words.dataset.note, 0, 0);
-        g.restore();
-      };
-      if (above) {
-        const edge = first.y - top > first.h / 2 && first.x - left < 12; // on a later line, but the arrow can come down the margin
-        const target = first.x + first.w / 2;
-        const before = !edge && target + 34 + wide > W - 8; // no room after the arrow
-        const x = edge ? left + 14 : before ? target - 30 - wide : target + 34;
-        write(x, top - 16, -0.05);
-        yield "pause";
-        if (edge) yield* arrow([x - 6, top - 20], [left - 20, top - 4], [left - 5, first.y + first.h * 0.45]);
-        else yield* arrow([before ? x + wide + 6 : x - 7, top - 21], [target + (before ? 4 : -4), top - 24], [target, first.y + 1]);
-      } else {
-        const end = last.x + last.w;
-        const x = Math.max(8, Math.min(end + 16, W - wide - 8));
-        write(x, bottom + 34, -0.04);
-        yield "pause";
-        const target = Math.min(end - 14, x - 22);
-        yield* arrow([x - 7, bottom + 28], [target - 2, bottom + 30], [target, last.y + last.h + 5]);
-      }
+    const shared = (a, b) =>
+      Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    const along = ({ arrow: [[x0, y0], , [x1, y1]] }) => ({ x: Math.min(x0, x1) - 3, y: Math.min(y0, y1) - 3, w: Math.abs(x1 - x0) + 6, h: Math.abs(y1 - y0) });
+    const cost = (place, i) => {
+      const { x, y, w, h } = place.box;
+      const outside = w * h - shared(place.box, { x: 4, y: 0, w: W - 8, h: H });
+      return i * 4 + outside * 9 + text.reduce((sum, line) => sum + shared(place.box, line), 0) + text.reduce((sum, line) => sum + (shared(along(place), { ...line, y: line.y + 8, h: line.h - 16 }) ? 300 : 0), 0);
+    };
+    // Every combination of places: there are few notes. One that would cover the text wherever it goes is left out.
+    let best = { total: Infinity };
+    const choose = (chosen, total) => {
+      if (total >= best.total) return;
+      if (chosen.length === marks.length) return void (best = { total, chosen });
+      marks[chosen.length].places.forEach((place, i) => {
+        const clash = chosen.filter(Boolean).reduce((sum, c) => sum + shared(c.box, place.box) + shared(along(c), place.box) + shared(c.box, along(place)), 0);
+        choose([...chosen, place], total + cost(place, i) + clash * 9);
+      });
+      choose([...chosen, null], total + 500);
+    };
+    choose([], 0);
+
+    for (const [i, { note, lines }] of marks.entries()) {
+      for (const { x, y, w, h } of lines) yield* pen((t) => [x + t * w, y + h * 0.98 - Math.sin(t * 3) * 1.5], w);
+      if (!best.chosen[i]) continue;
+      const { at, arrow: points } = best.chosen[i];
+      g.save();
+      g.translate(...at);
+      g.rotate(i % 2 ? -0.02 : -0.05);
+      g.fillStyle = red;
+      g.fillText(note, 0, 0);
+      g.restore();
+      yield "pause";
+      yield* arrow(...points);
     }
   },
 
