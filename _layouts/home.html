@@ -19,7 +19,7 @@ layout: default
 <section class="about">
   <figure class="portrait">
     <div>{{ page.photo | picture: site.title }}</div>
-    <figcaption>{{ page.facts | join: '<br>' }}</figcaption>
+    <figcaption>{% for fact in page.facts %}<p>{{ fact | ink_icons }}</p>{% endfor %}</figcaption>
   </figure>
   <div class="prose">
     {% comment %} Each heading of the page is written in the margin, next to a brace around its paragraphs. {% endcomment %}
