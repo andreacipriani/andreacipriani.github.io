@@ -4,7 +4,7 @@ title: My favorite spots
 permalink: /spots/
 description: Restaurants, bars, cafés and more.
 room: tram
-loading: Waiting for the tram…
+explore_note: by tram
 list_intro: A curated map of places I actually like — updated as I discover new ones.
 ---
 

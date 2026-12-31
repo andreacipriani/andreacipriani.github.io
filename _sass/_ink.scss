@@ -133,15 +133,9 @@ button {
     margin-left: auto;
   }
 
-  a,
-  summary {
+  a {
     padding: 0.35rem 0;
     text-decoration: none;
-    cursor: pointer;
-  }
-
-  summary:hover {
-    color: var(--red);
   }
 
   [aria-current],
@@ -162,30 +156,6 @@ button {
       width: 100%;
       font-size: 1.1rem;
     }
-  }
-}
-
-.menu {
-  position: relative;
-
-  summary {
-    list-style: none;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-  }
-
-  div {
-    position: absolute;
-    top: 100%;
-    right: -1rem;
-    z-index: 10;
-    display: grid;
-    padding: 0.6rem 1.4rem 0.7rem;
-    border: 1px solid var(--line);
-    background: var(--paper);
-    text-align: right;
   }
 }
 
@@ -242,7 +212,6 @@ button {
   max-width: 90rem;
 
   > h2,
-  #fav-list > h2,
   section > h2 {
     font-size: 2.1rem;
     letter-spacing: -0.02em;
@@ -656,6 +625,93 @@ button {
       font-size: 1.2rem;
       transform: rotate(-3deg);
     }
+  }
+}
+
+// The same for a section of any length: the brace and its word stay in sight, in the margin, while you go through it.
+.noted {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11rem;
+  gap: 0 1.6rem;
+  margin-bottom: 5rem;
+  scroll-margin-top: 1.5rem;
+
+  .margin {
+    position: sticky;
+    top: 11vh;
+    grid-area: 1 / 2;
+    align-self: start;
+    height: min(100%, 78vh);
+  }
+
+  > :last-child {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .ink {
+    width: 1.6rem;
+    height: 100%;
+  }
+
+  .margin h2 {
+    position: absolute;
+    top: 48%;
+    left: 2.5rem;
+    color: var(--red);
+    font: 1.45rem/1.3 "Nothing You Could Do", cursive;
+    letter-spacing: 0;
+    transform: translateY(-50%) rotate(-5deg);
+  }
+
+  &:nth-of-type(even) .margin h2 {
+    transform: translateY(-50%) rotate(3deg);
+  }
+
+  @media (max-width: 800px) {
+    grid-template-columns: 0.9rem minmax(0, 1fr);
+    gap: 0.6rem 0.7rem;
+    margin-left: -0.9rem;
+    margin-bottom: 3.5rem;
+
+    .margin {
+      display: contents;
+    }
+
+    .ink {
+      position: sticky;
+      top: 8vh;
+      grid-area: 2 / 1;
+      align-self: start;
+      width: 0.9rem;
+      height: min(100%, 84vh);
+      transform: scaleX(-1);
+    }
+
+    .margin h2,
+    &:nth-of-type(even) .margin h2 {
+      position: static;
+      grid-area: 1 / 1 / 2 / 3;
+      width: fit-content;
+      transform: rotate(-3deg);
+    }
+
+    > :last-child {
+      grid-area: 2 / 2;
+    }
+  }
+}
+
+.button {
+  display: inline-block;
+  padding: 0.55rem 1.4rem 0.5rem;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--red);
+    color: var(--paper);
   }
 }
 

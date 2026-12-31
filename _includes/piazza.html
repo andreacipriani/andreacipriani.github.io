@@ -1,10 +1,7 @@
-{% comment %} The 3D piazza. page.room is the room to start in; without it, the visit starts in the square. {% endcomment %}
+{% comment %} The 3D piazza. The visit starts in the square, or with /world/#library in that room. {% endcomment %}
 <section
   id="fav-stage"
-  class="fav-stage fav-world{% if page.room %} fav-stage--{{ page.room }}{% endif %}"
-  {% if page.room %}
-    data-start="{{ page.room }}"
-  {% endif %}
+  class="fav-stage fav-world"
   data-fonts="{{ '/assets/webfonts/quotes/' | relative_url }}"
   aria-label="An Italian square at night, with a library, a video store and a gallery to walk into, and a tram to two cities"
 >
@@ -14,7 +11,7 @@
     aria-label="3D world. Use W, A, S and D to walk and the arrow keys to turn, or the buttons. Everything in it is also listed on the books, movies, quotes and spots pages."
   ></canvas>
   <p class="fav-loading">{{ page.loading }}</p>
-  <p class="fav-unavailable">The 3D piazza can't run in this browser, but everything in it is listed below.</p>
+  <p class="fav-unavailable">The 3D piazza can't run in this browser, but everything in it is listed in <a href="{{ '/favorites/' | relative_url }}">the favorites</a>.</p>
   <button type="button" class="fav-enter" data-ui="enter" hidden>Enter in 3D</button>
   <div class="fav-tip" data-ui="tip" hidden></div>
   <div class="fav-fade" data-ui="fade"></div>
@@ -39,19 +36,20 @@
     <button type="button" data-place="tram">Spots</button>
   </nav>
   <div class="fav-areas" data-ui="areas" role="group" aria-label="Areas" hidden></div>
-  <p class="fav-hint">
-    {% if page.room == 'tram' %}
-      <span class="fav-hint-mouse">Drag to look, click the street or use WASD to walk, click a storefront to see it. The tram takes you back</span>
-      <span class="fav-hint-touch">Swipe to look, tap the street to walk, tap a storefront to see it. The tram takes you back</span>
-    {% elsif page.room %}
-      <span class="fav-hint-mouse"
-        >Drag to look, click the floor or use WASD to walk, click a {{ page.item_name_one }} to see it. The door behind you opens onto the piazza</span
-      >
-      <span class="fav-hint-touch">Swipe to look, tap to walk or see a {{ page.item_name_one }}. The door behind you opens onto the piazza</span>
-    {% else %}
-      <span class="fav-hint-mouse">Drag to look, click the ground or use WASD to walk, click a building to go in</span>
-      <span class="fav-hint-touch">Swipe to look, tap the ground to walk, tap a building to go in</span>
-    {% endif %}
+  {% comment %} town-main.js keeps the hint for where the visit starts. {% endcomment %}
+  <p class="fav-hint" data-for="square">
+    <span class="fav-hint-mouse">Drag to look, click the ground or use WASD to walk, click a building to go in</span>
+    <span class="fav-hint-touch">Swipe to look, tap the ground to walk, tap a building to go in</span>
+  </p>
+  <p class="fav-hint" data-for="tram">
+    <span class="fav-hint-mouse">Drag to look, click the street or use WASD to walk, click a storefront to see it. The tram takes you back</span>
+    <span class="fav-hint-touch">Swipe to look, tap the street to walk, tap a storefront to see it. The tram takes you back</span>
+  </p>
+  <p class="fav-hint" data-for="room">
+    <span class="fav-hint-mouse"
+      >Drag to look, click the floor or use WASD to walk, click what catches your eye. The door behind you opens onto the piazza</span
+    >
+    <span class="fav-hint-touch">Swipe to look, tap the floor to walk, tap what catches your eye. The door behind you opens onto the piazza</span>
   </p>
   <div class="fav-card" data-ui="card" aria-live="polite" hidden>
     <button type="button" class="fav-close" data-ui="close" aria-label="Put it back">&times;</button>

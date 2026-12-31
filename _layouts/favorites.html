@@ -1,46 +1,45 @@
 ---
 layout: default
 ---
-<div class="wide fav-title">
-  <h1>{{ page.title }}</h1>
-  <p class="lead">{{ page.description }}</p>
-</div>
+{% include favorites-title.html %}
 
-{% include piazza.html %}
-
-<div class="wide">
+<div class="wide" id="fav-list">
   {% case page.room %}
     {% when 'library' %}
-      <div id="fav-list">
-        {% assign areas = site.data.bookshelf | group_by: 'area' %}
-        {% for area in areas %}
-          <h2>{{ area.name }}</h2>
-          {% include covers.html items=area.items %}
-        {% endfor %}
-      </div>
+      {% assign areas = site.data.bookshelf | group_by: 'area' %}
+      {% for area in areas %}
+        <section class="noted">
+          {% include margin-note.html name=area.name seed=forloop.index %}
+          <div>{% include covers.html items=area.items %}</div>
+        </section>
+      {% endfor %}
     {% when 'videostore' %}
-      <div id="fav-list">{% include covers.html items=site.data.movies.favorites %}</div>
+      {% for movies in site.data.movie_groups %}
+        {% assign name = page.groups[forloop.index0] %}
+        <section class="noted">
+          {% include margin-note.html name=name seed=forloop.index %}
+          <div>{% include covers.html items=movies %}</div>
+        </section>
+      {% endfor %}
     {% when 'gallery' %}
-      <div id="fav-list" class="quotes">
-        {% for section in site.data.quotes %}
-          <section>
-            <h2>{{ section.title }}</h2>
-            {% if section.note %}<p class="small">{{ section.note }}</p>{% endif %}
-            {% for quote in section.quotes %}
-              <figure class="quote" lang="{{ section.lang }}">
-                <blockquote>{{ quote.text | escape }}</blockquote>
-                <figcaption>{{ quote.author }}</figcaption>
-              </figure>
+      {% for language in site.data.quotes %}
+        <section class="noted">
+          {% include margin-note.html name=language.title seed=forloop.index %}
+          <div>
+            {% if language.note %}<p class="small">{{ language.note }}</p>{% endif %}
+            {% for quote in language.quotes %}
+              {% include quote.html quote=quote lang=language.lang %}
             {% endfor %}
-          </section>
-        {% endfor %}
-      </div>
+          </div>
+        </section>
+      {% endfor %}
     {% when 'tram' %}
-      <div id="fav-list">
-        <p>{{ page.list_intro }}</p>
-        {% for city in site.data.spots %}
-          <section class="city">
-            <h2>{{ city.name }} {{ city.flag }}</h2>
+      <p>{{ page.list_intro }}</p>
+      {% for city in site.data.spots %}
+        {% capture name %}{{ city.name }} {{ city.flag }}{% endcapture %}
+        <section class="noted city" id="{{ city.key }}">
+          {% include margin-note.html name=name seed=forloop.index %}
+          <div>
             <iframe src="https://www.google.com/maps/d/embed?mid={{ city.map }}&ehbc=2E312F" title="Map of {{ city.name }}" allowfullscreen loading="lazy"></iframe>
             {% for group in city.groups %}
               <h3>{{ group.name }}</h3>
@@ -54,14 +53,58 @@ layout: default
                 {% endfor %}
               </ul>
             {% endfor %}
-          </section>
-        {% endfor %}
-      </div>
+          </div>
+        </section>
+      {% endfor %}
     {% else %}
-      <p>
-        As plain lists: <a href="{{ '/books/' | relative_url }}#fav-list">books</a>, <a href="{{ '/movies/' | relative_url }}#fav-list">movies</a>,
-        <a href="{{ '/quotes/' | relative_url }}#fav-list">quotes</a>, <a href="{{ '/spots/' | relative_url }}#fav-list">spots</a>.
-      </p>
+      {% for group in page.groups %}
+        {% assign n = 0 %}
+        <section class="noted" id="{{ group.name }}">
+          {% include margin-note.html name=group.name seed=forloop.index %}
+          <div>
+            {% case group.name %}
+              {% when 'movies' %}
+                {% assign n = site.data.movies.favorites | size %}
+                {% assign first = site.data.movies.favorites | slice: 0, 12 %}
+                {% include covers.html items=first %}
+              {% when 'books' %}
+                {% assign n = site.data.bookshelf | size %}
+                {% assign areas = site.data.bookshelf | group_by: 'area' %}
+                {% assign first = '' | split: '' %}
+                {% for area in areas %}
+                  {% assign some = area.items | slice: 0, 6 %}
+                  {% assign first = first | concat: some %}
+                {% endfor %}
+                {% include covers.html items=first %}
+              {% when 'quotes' %}
+                {% comment %} The first of each language, and those at the entrance and at the end of the gallery. {% endcomment %}
+                {% for language in site.data.quotes %}
+                  {% assign n = language.quotes | size | plus: n %}
+                  {% for quote in language.quotes %}
+                    {% if forloop.first or quote.place %}{% include quote.html quote=quote lang=language.lang %}{% endif %}
+                  {% endfor %}
+                {% endfor %}
+              {% when 'spots' %}
+                <div class="cities">
+                  {% for city in site.data.spots %}
+                    <a href="{{ group.url | relative_url }}#{{ city.key }}">
+                      <strong>{{ city.name }} {{ city.flag }}</strong>
+                      {% for kind in city.groups %}
+                        {% assign size = kind.places | size %}
+                        {% assign n = n | plus: size %}
+                        <span>{{ size }} {{ kind.name | downcase }}</span>
+                      {% endfor %}
+                    </a>
+                  {% endfor %}
+                </div>
+            {% endcase %}
+            <p class="fav-more">
+              <a href="{{ group.url | relative_url }}">{{ group.more | replace: '#', n }}</a>
+              <a href="{{ '/world/' | relative_url }}#{{ group.place }}">{{ group.explore }}</a>
+            </p>
+          </div>
+        </section>
+      {% endfor %}
   {% endcase %}
   <div class="prose">{{ content }}</div>
 </div>

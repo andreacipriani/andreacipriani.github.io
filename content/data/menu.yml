@@ -1,12 +1,13 @@
-# The menu at the top of every page.
+# The menu at the top of every page. The pages under favorites are the menu inside them.
 - { title: about, url: / }
 - { title: notes, url: /notes/ }
 - { title: cv, url: /cv/ }
 - { title: projects, url: /projects/ }
 - title: favorites
+  url: /favorites/
   pages:
-    - { title: piazza, url: /world/ }
-    - { title: books, url: /books/ }
     - { title: movies, url: /movies/ }
+    - { title: books, url: /books/ }
     - { title: quotes, url: /quotes/ }
     - { title: spots, url: /spots/ }
+    - { title: in 3D, url: /world/ }

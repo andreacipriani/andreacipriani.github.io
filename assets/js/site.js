@@ -1,4 +1,4 @@
-// The theme button, the menu and the copy buttons on code.
+// The theme button and the copy buttons on code.
 const root = document.documentElement;
 
 document.querySelector(".theme").addEventListener("click", () => {
@@ -7,16 +7,6 @@ document.querySelector(".theme").addEventListener("click", () => {
   document
     .querySelector("iframe.giscus-frame")
     ?.contentWindow.postMessage({ giscus: { setConfig: { theme: root.dataset.theme } } }, "https://giscus.app");
-});
-
-const menu = document.querySelector(".menu");
-document.addEventListener("click", (event) => {
-  if (!menu.contains(event.target)) menu.open = false;
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape" || !menu.open) return;
-  menu.open = false;
-  menu.querySelector("summary").focus();
 });
 
 for (const pre of document.querySelectorAll(".prose pre.highlight")) {

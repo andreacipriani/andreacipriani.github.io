@@ -1,7 +1,9 @@
-# Prepares the books of content/data/books.yml for the pages: only the liked ones, in the order they are shown.
-class BooksGenerator < Jekyll::Generator
+# Prepares the books of content/data/books.yml for the pages: only the liked ones, in the order they are shown. The movies
+# are in order already: site.data.movie_groups has them in two, from the first one rated less than TOP_RATING on.
+class FavoritesGenerator < Jekyll::Generator
   AREAS = { "literature" => "Literature", "nonfiction" => "Nonfiction" }.freeze
   MIN_RATING = 4
+  TOP_RATING = 9
 
   def generate(site)
     data = site.data["books"]
@@ -11,6 +13,10 @@ class BooksGenerator < Jekyll::Generator
       [AREAS.keys.index(b["area"]) || 0, -b["rating"].to_f, b["mainstream"] ? 1 : 0, i]
     end
     site.data["bookshelf"] = order.map { |b, _| book(b) }
+
+    movies = site.data["movies"]["favorites"]
+    rest = movies.index { |m| (m["rank"] || m["rating"] || TOP_RATING) < TOP_RATING } || movies.size
+    site.data["movie_groups"] = [movies.take(rest), movies.drop(rest)].reject(&:empty?)
   end
 
   def book(b)

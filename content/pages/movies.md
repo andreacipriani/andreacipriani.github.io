@@ -4,8 +4,9 @@ permalink: /movies/
 title: My favorite movies
 description: Top rated first.
 room: videostore
-item_name_one: movie
-loading: Rewinding the tapes…
+explore_note: a video store
+# What is written next to the movies rated 9 or more, and next to the others
+groups: [the very best, loved these too]
 ---
 
 ##### Lists

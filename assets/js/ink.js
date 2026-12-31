@@ -191,7 +191,7 @@ const PAINTINGS = {
   },
 
   // What is written in pen on the text next to the canvas: each <em data-note="note"> is underlined, and its note goes next
-  // to it with an arrow, wherever it covers nothing else. It follows the words wherever they wrap.
+  // to it with an arrow, wherever it covers nothing else. It follows the words wherever they wrap. A button is not underlined.
   *notes({ W, H, g, red, random, noise, canvas }) {
     const sheet = canvas.getBoundingClientRect();
     const boxes = (from) => [...from.getClientRects()].map((r) => ({ x: r.left - sheet.left, y: r.top - sheet.top, w: r.width, h: r.height }));
@@ -251,7 +251,7 @@ const PAINTINGS = {
           place([middle - 30 - wide, bottom + 34], [middle - 24, bottom + 28], [middle + 2, bottom + 30], [middle, bottom + 5]),
         ];
       });
-      return { note, lines, places };
+      return { note, lines, places, plain: words.matches(".button") };
     });
 
     const shared = (a, b) =>
@@ -276,8 +276,8 @@ const PAINTINGS = {
     };
     choose([], 0);
 
-    for (const [i, { note, lines }] of marks.entries()) {
-      for (const { x, y, w, h } of lines) yield* pen((t) => [x + t * w, y + h * 0.98 - Math.sin(t * 3) * 1.5], w);
+    for (const [i, { note, lines, plain }] of marks.entries()) {
+      for (const { x, y, w, h } of plain ? [] : lines) yield* pen((t) => [x + t * w, y + h * 0.98 - Math.sin(t * 3) * 1.5], w);
       if (!best.chosen[i]) continue;
       const { at, arrow: points } = best.chosen[i];
       g.save();

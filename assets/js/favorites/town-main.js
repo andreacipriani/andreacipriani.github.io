@@ -1,10 +1,15 @@
-// Entry point for /world/, /books/, /movies/, /quotes/ and /spots/: the same piazza, starting in the square, in one of its
-// rooms or in the tram. What is in them comes with the page, from the lists in
-// content/data/. The list under the room is part of the page and works without WebGL.
+// Entry point for /world/: the piazza, starting in the square, or with a link such as /world/#library in one of its rooms or
+// in the tram. What is in them comes with the page, from the lists in content/data/.
 import { loadPaintedFonts, loadSiteFonts } from "./fonts.js";
 
 const stage = document.getElementById("fav-stage");
-const startIn = stage.dataset.start;
+const place = location.hash.slice(1);
+const startIn = ["library", "videostore", "gallery", "tram"].includes(place) ? place : undefined;
+for (const hint of stage.querySelectorAll(".fav-hint"))
+  if (hint.dataset.for !== (startIn === "tram" ? "tram" : startIn ? "room" : "square")) hint.remove();
+if (startIn) stage.classList.add(`fav-stage--${startIn}`);
+// The menu of the page leads to the same address with another place.
+addEventListener("hashchange", () => location.reload());
 
 const read = (id) => JSON.parse(document.getElementById(id).textContent);
 
@@ -94,9 +99,8 @@ async function start() {
     const town = createTown(stage, sections, startIn);
     if (location.hostname === "localhost") window.town = town;
     stage.classList.add("is-ready");
-    // A link such as /world/#gallery starts with a walk there.
-    const place = location.hash.slice(1);
-    if (place === "tram" || sections.some((s) => s.key === place)) town.visit(place);
+    // A link such as /world/#milano starts with a ride there.
+    if (!startIn && sections.some((s) => s.key === place)) town.visit(place);
   } catch (error) {
     console.error(error);
     stage.classList.add("is-unavailable");

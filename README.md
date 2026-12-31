@@ -31,12 +31,14 @@ The text, in Markdown.
 ![What the picture shows](/assets/img/picture.jpg "An optional caption")
 ```
 
+`/favorites/` shows the first ones of each list, and `content/pages/favorites.md` names its groups.
+
 The files of books and movies explain their fields at the top. `hidden` keeps a title out of the site for good.
 
 ## Design
 
 - `_layouts/` and `_includes/`: the templates. `_sass/_ink.scss`: the look. `assets/js/ink.js`: the brush paintings.
-- `assets/js/favorites/`: the 3D piazza and its rooms.
+- `assets/js/favorites/`: the 3D piazza and its rooms, at `/world/`. `/world/#library` starts in the library.
 - `_plugins/`: pictures, links and the order of the books. `_config.yml`: settings, Google Analytics included.
 - `abstraction/`, `parole/` and `playground/`: demos with their own code.
 

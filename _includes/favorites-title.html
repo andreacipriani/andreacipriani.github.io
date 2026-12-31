@@ -1,0 +1,18 @@
+{% comment %} The title of a page of favorites, with the menu of all of them. page.room is the place in 3D that the button leads to. compact leaves more of the screen to what follows. {% endcomment %}
+{% assign section = site.data.menu | where: 'url', '/favorites/' | first %}
+<div class="wide fav-title{% if include.compact %} fav-title--compact{% endif %}">
+  <nav class="fav-nav" aria-label="{{ section.title }}">
+    <a href="{{ section.url | relative_url }}" {% if page.url == section.url %}aria-current="page"{% endif %}>all</a>
+    {% for p in section.pages %}
+      <a href="{{ p.url | relative_url }}" {% if p.url == page.url %}aria-current="page"{% endif %}>{{ p.title }}</a>
+    {% endfor %}
+  </nav>
+  <h1>{{ page.title }}</h1>
+  <p class="lead">{{ page.description }}</p>
+  {% if page.explore_note %}
+    <div class="explore">
+      <a class="button" href="{{ '/world/' | relative_url }}{% if page.room %}#{{ page.room }}{% endif %}" data-note="{{ page.explore_note }}">Explore in 3D</a>
+      <canvas class="ink" data-ink="notes" aria-hidden="true"></canvas>
+    </div>
+  {% endif %}
+</div>

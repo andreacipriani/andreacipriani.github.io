@@ -1,4 +1,4 @@
-// The 3D piazza at /world/, /books/, /movies/, /quotes/ and /spots/, and the lists under it.
+// The 3D piazza at /world/, and the pages of favorites.
 
 .fav-stage {
   --fav-accent: #e3b765;
@@ -11,7 +11,7 @@
   margin: 1.5rem 0 2.5rem -50vw;
   height: min(78vh, 780px);
   // Fits under the title without scrolling.
-  height: clamp(460px, calc(100svh - 215px), 820px);
+  height: clamp(460px, calc(100svh - 275px), 820px);
   overflow: hidden;
   background: #140c07;
   color: #fff;
@@ -378,19 +378,112 @@ body:has(.fav-stage) {
   padding-bottom: 0;
 
   h1 {
-    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    font-size: clamp(2.8rem, 6vw, 4.4rem);
   }
 
   .lead {
-    margin: 0.5rem 0 0;
+    max-width: 41rem;
+    margin: 0.8rem 0 0;
+  }
+}
+
+.fav-title--compact {
+  padding-top: 0;
+
+  .fav-nav {
+    margin-bottom: 0.6rem;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 4vw, 3rem);
+  }
+
+  .lead {
+    max-width: none;
+    margin-top: 0.4rem;
+    font-size: 1.2rem;
+  }
+
+  + .fav-stage {
+    margin-top: 1.2rem;
+  }
+}
+
+.fav-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem clamp(0.9rem, 3vw, 1.3rem);
+  margin-bottom: 1.8rem;
+  color: var(--soft);
+
+  a {
+    padding: 0.35rem 0;
+    text-decoration: none;
+  }
+
+  [aria-current] {
+    color: var(--red);
+    font-style: italic;
+  }
+}
+
+// The note in pen next to the button is painted on a sheet larger than both.
+.explore {
+  position: relative;
+  margin-top: 1.8rem;
+
+  .ink {
+    position: absolute;
+    inset: -2.5rem 0;
+    height: calc(100% + 5rem);
   }
 }
 
 .fav-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 2rem 1.2rem;
-  margin: 1.5rem 0 3.5rem;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem 0.8rem;
+  }
+}
+
+.fav-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 2rem;
+  margin: 2rem 0 0;
+  font-style: italic;
+}
+
+.cities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 2rem;
+
+  a {
+    text-decoration: none;
+  }
+
+  strong {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+    font-weight: 200;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  span {
+    display: block;
+    color: var(--soft);
+  }
 }
 
 .fav-item {
@@ -442,13 +535,13 @@ body:has(.fav-stage) {
   }
 }
 
-.quotes section + section {
-  margin-top: 5rem;
-}
-
 .quote {
   max-width: 46rem;
-  margin: 3.2rem 0;
+  margin: 0;
+
+  & + & {
+    margin-top: 3.2rem;
+  }
 
   blockquote {
     margin: 0;
@@ -465,8 +558,6 @@ body:has(.fav-stage) {
 }
 
 .city {
-  margin: 3rem 0 4rem;
-
   iframe {
     width: 100%;
     aspect-ratio: 16 / 9;
