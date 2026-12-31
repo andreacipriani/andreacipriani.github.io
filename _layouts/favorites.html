@@ -79,15 +79,17 @@ layout: default
                 {% endfor %}
                 </div>
               {% when 'spots' %}
-                {% comment %} The first two of each kind. {% endcomment %}
                 <div class="cities">
                   {% for city in site.data.spots %}
                     <section>
                       <h3><a href="{{ group.url | relative_url }}#{{ city.key }}">{{ city.name }}</a></h3>
                       <ul>
-                        {% for kind in city.groups %}
-                          {% for place in kind.places limit: 2 %}
-                            {% include spot.html place=place %}
+                        {% for spot in page.spots %}
+                          {% for kind in city.groups %}
+                            {% assign places = kind.places | where: 'top', spot.top %}
+                            {% for place in places %}
+                              {% include spot.html place=place note=spot.note %}
+                            {% endfor %}
                           {% endfor %}
                         {% endfor %}
                       </ul>

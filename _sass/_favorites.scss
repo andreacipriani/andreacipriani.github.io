@@ -619,10 +619,29 @@ body:has(.fav-stage) {
   gap: 2.6rem 4rem;
 
   h3 {
-    margin-bottom: 0.9rem;
+    margin-bottom: 1.2rem;
     font-size: clamp(1.9rem, 3.4vw, 2.6rem);
     font-weight: 200;
     letter-spacing: -0.03em;
+  }
+
+  li {
+    margin-bottom: 1.1rem;
+    font-size: 1.45rem;
+  }
+
+  .kind {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--red);
+    font-size: 1rem;
+  }
+
+  .ink {
+    flex: none;
+    width: 2.6rem;
+    height: 0.9rem;
   }
 }
 

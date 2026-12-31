@@ -1,5 +1,9 @@
 <li>
   <a href="https://www.google.com/maps/search/{{ include.place.name | url_encode }}/@{{ include.place.lat }},{{ include.place.lng }},17z" target="_blank" rel="noopener"
     >{{ include.place.name | escape }}</a
-  >
+  >{% if include.note %}
+    <span class="kind"
+      ><canvas class="ink" data-ink="stroke" data-mark data-seed="{{ include.place.name | size }}" aria-hidden="true"></canvas>{{ include.note }}</span
+    >
+  {% endif %}
 </li>
