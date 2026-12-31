@@ -3,12 +3,12 @@
   id="fav-stage"
   class="fav-stage fav-world"
   data-fonts="{{ '/assets/webfonts/quotes/' | relative_url }}"
-  aria-label="An Italian square at night, with a library, a video store and a gallery to walk into, and a tram to two cities"
+  aria-label="An Italian square at night, with a library, a video store, a gallery and a garden of poems to walk into, and a tram to two cities"
 >
   <canvas
     data-ui="canvas"
     tabindex="0"
-    aria-label="3D world. Use W, A, S and D to walk and the arrow keys to turn, or the buttons. Everything in it is also listed on the books, movies, quotes and spots pages."
+    aria-label="3D world. Use W, A, S and D to walk and the arrow keys to turn, or the buttons. Everything in it is also listed on the books, movies, quotes, poems and spots pages."
   ></canvas>
   <p class="fav-loading">{{ page.loading }}</p>
   <p class="fav-unavailable">The 3D piazza can't run in this browser, but everything in it is listed in <a href="{{ '/favorites/' | relative_url }}">the favorites</a>.</p>
@@ -22,13 +22,14 @@
         <strong>{{ city.name }}</strong><span>my favorite spots</span>
       </button>
     {% endfor %}
-    <button type="button" data-stop="square"><strong>Piazza</strong><span>books, movies, quotes</span></button>
+    <button type="button" data-stop="square"><strong>Piazza</strong><span>books, movies, quotes, poems</span></button>
   </div>
   <nav class="fav-places" aria-label="Places">
     <button type="button" data-place="square">Piazza</button>
     <button type="button" data-place="library">Books</button>
     <button type="button" data-place="videostore">Movies</button>
     <button type="button" data-place="gallery">Quotes</button>
+    <button type="button" data-place="garden">Poems</button>
     <button type="button" data-place="tram">Spots</button>
   </nav>
   <div class="fav-areas" data-ui="areas" role="group" aria-label="Areas" hidden></div>
@@ -74,6 +75,9 @@
 </script>
 <script type="application/json" id="world-quotes">
   {{ site.data.quotes | jsonify | replace: '<', '\u003c' }}
+</script>
+<script type="application/json" id="world-poems">
+  {{ site.data.poems | jsonify | replace: '<', '\u003c' }}
 </script>
 <script type="application/json" id="world-spots">
   {{ site.data.spots | jsonify | replace: '<', '\u003c' }}

@@ -4,7 +4,7 @@ import { loadPaintedFonts, loadSiteFonts } from "./fonts.js";
 
 const stage = document.getElementById("fav-stage");
 const place = location.hash.slice(1);
-const startIn = ["library", "videostore", "gallery", "tram"].includes(place) ? place : undefined;
+const startIn = ["library", "videostore", "gallery", "garden", "tram"].includes(place) ? place : undefined;
 for (const hint of stage.querySelectorAll(".fav-hint"))
   if (hint.dataset.for !== (startIn === "tram" ? "tram" : startIn ? "room" : "square")) hint.remove();
 if (startIn) stage.classList.add(`fav-stage--${startIn}`);
@@ -34,6 +34,8 @@ const readMovies = () =>
 
 const readQuotes = () =>
   read("world-quotes").flatMap(({ lang, quotes }) => quotes.map(({ text, author, place }) => ({ title: author, text: text.trim(), lang, place })));
+
+const readPoems = () => read("world-poems").map((poem) => ({ ...poem, text: poem.text.trim(), subtitle: poem.author, lang: "it" }));
 
 // The map opens around the place, so that the name finds the right one.
 const readSpots = (kinds) =>
@@ -81,11 +83,12 @@ async function start() {
       Promise.all([loadPaintedFonts(stage.dataset.fonts), loadSiteFonts()]),
       new Promise((r) => setTimeout(r, 8000)),
     ]).catch(() => {});
-    const [{ createTown }, { buildLibrary }, { buildVideoStore }, { buildGallery }, { buildStreet, KINDS }] = await Promise.all([
+    const [{ createTown }, { buildLibrary }, { buildVideoStore }, { buildGallery }, { buildGarden }, { buildStreet, KINDS }] = await Promise.all([
       import("./town.js"),
       import("./library.js"),
       import("./videostore.js"),
       import("./gallery.js"),
+      import("./garden.js"),
       import("./streets.js"),
       fonts,
     ]);
@@ -93,6 +96,7 @@ async function start() {
       { key: "library", items: read("world-books"), build: buildLibrary, linkLabel: "View on Goodreads" },
       { key: "videostore", items: readMovies(), build: buildVideoStore, linkLabel: "View on IMDb" },
       { key: "gallery", items: readQuotes(), build: buildGallery },
+      { key: "garden", items: readPoems(), build: buildGarden },
       ...readSpots(KINDS).map(({ key, name, items }) => ({ key, items, street: true, build: buildStreet(key, name), linkLabel: "Open in Google Maps" })),
     ];
     for (const s of sections) if (s.items[0]?.area) s.areas = areasOf(s.items);

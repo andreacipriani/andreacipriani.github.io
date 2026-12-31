@@ -21,6 +21,17 @@ layout: default
           <div>{% include covers.html items=movies %}</div>
         </section>
       {% endfor %}
+    {% when 'garden' %}
+      {% for poem in site.data.poems %}
+        <section class="noted" id="{{ poem.key }}">
+          {% include margin-note.html name=poem.author seed=forloop.index %}
+          <div class="poem" lang="it">
+            <h3>{{ poem.title }}</h3>
+            {% assign length = poem.text | size %}
+            <div class="verses{% if length > 1000 %} verses--long{% endif %}">{% include verses.html poem=poem %}</div>
+          </div>
+        </section>
+      {% endfor %}
     {% when 'gallery' %}
       {% for language in site.data.quotes %}
         <section class="noted">
@@ -70,6 +81,15 @@ layout: default
                   {% assign first = first | concat: some %}
                 {% endfor %}
                 {% include covers.html items=first %}
+              {% when 'poems' %}
+                <div class="incipits">
+                  {% for poem in site.data.poems %}
+                    <a class="quote" href="{{ group.url | relative_url }}#{{ poem.key }}" lang="it">
+                      {% include verses.html poem=poem begins=true %}
+                      <span class="by"><canvas class="ink" data-ink="stroke" data-mark data-seed="{{ forloop.index }}" aria-hidden="true"></canvas>{{ poem.author }}</span>
+                    </a>
+                  {% endfor %}
+                </div>
               {% when 'quotes' %}
                 <div class="quotes quotes--few">
                 {% for language in site.data.quotes %}

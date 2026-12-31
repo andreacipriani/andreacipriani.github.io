@@ -2,12 +2,12 @@
 .fav-world {
   background: #0a1128;
 
-  &:not(.fav-stage--library, .fav-stage--videostore, .fav-stage--gallery, .fav-stage--street) {
+  &:not(.fav-stage--library, .fav-stage--videostore, .fav-stage--gallery, .fav-stage--garden, .fav-stage--street) {
     --fav-accent: #ffc978;
     --fav-panel: rgba(12, 18, 42, 0.86);
   }
 
-  &.fav-stage--gallery .fav-card .fav-count {
+  &:is(.fav-stage--gallery, .fav-stage--garden) .fav-card .fav-count {
     order: 1;
   }
 
@@ -34,8 +34,8 @@
 
       @media (max-width: 480px) {
         height: 36px;
-        padding: 0 0.62rem;
-        font-size: 0.82rem;
+        padding: 0 0.5rem;
+        font-size: 0.8rem;
       }
 
       &[aria-current],

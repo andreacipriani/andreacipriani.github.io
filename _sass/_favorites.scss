@@ -28,6 +28,12 @@
     background: #0a0a0b;
   }
 
+  &--garden {
+    --fav-accent: #e6cf9a;
+    --fav-panel: rgba(12, 22, 20, 0.9);
+    background: #0a1128;
+  }
+
   &--street {
     --fav-accent: #ffc978;
     --fav-panel: rgba(16, 15, 24, 0.9);
@@ -315,6 +321,7 @@
 
 // The painting or the storefront is above, so this card is a caption under it.
 .fav-stage--gallery .fav-card,
+.fav-stage--garden .fav-card,
 .fav-stage--street .fav-card {
   top: auto;
   right: auto;
@@ -354,6 +361,33 @@
     top: 2px;
     right: 4px;
   }
+}
+
+.fav-stage--garden .fav-card {
+  blockquote {
+    white-space: pre-line;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  // Where there is room, next to the poem and not under it.
+  @media (min-width: 721px) and (min-aspect-ratio: 19/20) {
+    top: 72px;
+    bottom: auto;
+    left: 58%;
+    width: min(400px, 40%);
+    transform: none;
+
+    blockquote {
+      max-height: 300px;
+    }
+  }
+}
+
+.fav-stage--garden.is-expanded .fav-card blockquote {
+  max-height: 55vh;
 }
 
 .fav-stage--street .fav-card {
@@ -565,7 +599,8 @@ body:has(.fav-stage) {
     }
   }
 
-  figcaption {
+  figcaption,
+  .by {
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -578,6 +613,63 @@ body:has(.fav-stage) {
     flex: none;
     width: 2.6rem;
     height: 0.9rem;
+  }
+}
+
+// The poems, copied by hand: how each one begins, and all of it on its own page.
+.incipits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr));
+  gap: 2.8rem 4rem;
+
+  .quote {
+    margin-bottom: 0;
+    text-decoration: none;
+  }
+
+  p {
+    margin: 0;
+    font: min(1.45rem, 4.4vw) / 1.6 "Nothing You Could Do", cursive;
+  }
+}
+
+.poem {
+  h3 {
+    margin-bottom: 1.4rem;
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+    font-weight: 200;
+    letter-spacing: -0.03em;
+  }
+
+  p {
+    margin: 0 0 1.3rem;
+    font: min(1.35rem, 4.2vw) / 1.65 "Nothing You Could Do", cursive;
+    break-inside: avoid;
+  }
+
+  .verses {
+    transform: rotate(-0.6deg);
+    transform-origin: top left;
+  }
+
+  .verses--long {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 0 1.5rem;
+    transform: none;
+
+    p {
+      font-size: 1rem;
+
+      &:nth-child(odd) {
+        transform: rotate(-0.7deg);
+      }
+
+      &:nth-child(even) {
+        margin-top: 1.6rem;
+        transform: rotate(0.5deg);
+      }
+    }
   }
 }
 

@@ -1,0 +1,8 @@
+{% comment %} A poem copied by hand, one paragraph for each stanza. begins: only its first two lines. {% endcomment %}
+{% if include.begins %}
+  {% assign lines = include.poem.text | newline_to_br | split: '<br />' %}
+  <p>{{ lines[0] | strip }}<br>{{ lines[1] | strip }}</p>
+{% else %}
+  {{ include.poem.text | strip | escape | newline_to_br | replace: '<br />
+<br />', '</p><p>' | prepend: '<p>' | append: '</p>' }}
+{% endif %}

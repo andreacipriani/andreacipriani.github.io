@@ -8,6 +8,7 @@
   pages:
     - { title: movies, url: /movies/ }
     - { title: books, url: /books/ }
+    - { title: poems, url: /poems/ }
     - { title: quotes, url: /quotes/ }
     - { title: spots, url: /spots/ }
     - { title: in 3D, url: /world/ }

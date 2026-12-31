@@ -1,5 +1,6 @@
 // The engine of /world/: the library, the video store and the gallery stand around the square in piazza.js, and you walk
-// from one to the other through their doors. The rooms are in library.js, videostore.js and gallery.js; one can start in the
+// from one to the other through their doors. The rooms are in library.js, videostore.js and gallery.js, and the garden behind
+// the gate in garden.js; one can start in the
 // square, in a room or in the tram, and the other rooms are built once the first view is up. The tram goes to the streets in
 // streets.js: each of those is a world of its own, far from the square, and only built when you are on your way.
 import * as THREE from "./three.min.js";
@@ -20,6 +21,7 @@ const AIR = {
   library: { exposure: 1.15, hemi: ["#ffdcae", "#3a2010", 0.75], moon: 0 },
   videostore: { exposure: 0.95, fog: ["#0a1026", 26, 90], hemi: ["#eef3ff", "#33407c", 1.7], moon: 0 },
   gallery: { exposure: 1.15, hemi: ["#8fa2e6", "#3b3038", 0.6], moon: 0 },
+  garden: { exposure: 1.2, fog: ["#0e1836", 16, 75], hemi: ["#9fb2ee", "#2c3a30", 0.95], moon: 0.9 },
   tram: { exposure: 1.1, fog: ["#0a0f22", 20, 80], hemi: ["#ffe2b8", "#4a3020", 0.55], moon: 0 },
   newyork: { exposure: 1.15, fog: ["#151b38", 30, 135], hemi: ["#93a4e0", "#40332f", 0.8], moon: 0.45 },
   milano: { exposure: 1.15, fog: ["#1b1d3a", 26, 120], hemi: ["#a6a4dc", "#4a3830", 0.85], moon: 0.45 },
@@ -668,6 +670,16 @@ export function createTown(stage, sections, startIn) {
     // The row of areas is there by the time you are.
     const top = stage.querySelector(".fav-places").getBoundingClientRect().bottom - frame.top + (areasOf(items[selected].section).length ? 42 : 0);
     let free, dist;
+    // Next to the painting, where there is room for both.
+    const beside = (ui("card").getBoundingClientRect().left - frame.left) / frame.width;
+    if (beside > 0.5) {
+      free = H - top - 84;
+      dist = Math.min(items[selected].section.room.reach, Math.max((h * H) / (free * view), w / (view * camera.aspect * beside * 0.92), 1.4));
+      const aside = (0.5 - beside / 2) * view * camera.aspect * dist;
+      const eye = Math.max(0.35, u.home.y + ((top - 84) / 2 / H) * view * dist);
+      const at = u.home.clone().addScaledVector(normal, dist).setY(eye);
+      return walkTo(at.add(new THREE.Vector3(normal.z, 0, -normal.x).multiplyScalar(aside)), Math.atan2(normal.x, normal.z), 0);
+    }
     const solve = () => {
       free = Math.max(H * 0.3, ui("card").getBoundingClientRect().top - frame.top - top);
       dist = Math.max((h * H) / (free * 0.95 * view), w / (view * camera.aspect * 0.95), 1.4);
@@ -710,7 +722,8 @@ export function createTown(stage, sections, startIn) {
     ui("count").textContent = area ? `${area.name} ${i - area.first + 1} / ${area.items.length}` : `${i + 1} / ${section.items.length}`;
     ui("title").textContent = item.title;
     ui("subtitle").textContent = item.subtitle || "";
-    ui("subtitle").hidden = ui("link").hidden = painting;
+    ui("subtitle").hidden = painting && !item.subtitle;
+    ui("link").hidden = painting;
     ui("text").hidden = !painting;
     ui("text").textContent = painting ? item.text : "";
     ui("text").lang = item.lang || "";
@@ -964,7 +977,7 @@ export function createTown(stage, sections, startIn) {
     if (far) for (const s of rooms) s.group.visible = s.held.visible = false;
     if (far) return;
     for (const s of rooms) {
-      let seen = s === zone;
+      let seen = s === zone || (s.room.open && !zone); // over the parapet there is no wall in between
       if (!seen) {
         const door = doorPoint(s, 0).sub(camera.position);
         const far = door.length();

@@ -1,5 +1,6 @@
 // The square at /world/: a small Italian piazza at night. The library is on the left, the video store on the right and
-// the gallery at the far end; a tram comes out of an arch between them, and the open side looks over the hills. Sizes are in metres, and the middle is the origin.
+// the gallery at the far end; a tram comes out of an arch between them, and the open side looks over the hills, with a
+// gate to the garden of poems. Sizes are in metres, and the middle is the origin.
 import * as THREE from "./three.min.js";
 import { buildTram, TRAM } from "./tram.js";
 import { seeded, canvasTexture, fitText, glow } from "./textures.js";
@@ -18,6 +19,7 @@ export const PLACES = {
   library: { label: "Library", door: { w: 2.4, h: 3.7 }, at: [-X, 0], turn: Math.PI / 2 },
   videostore: { label: "Video store", door: { w: 2.2, h: 2.95 }, at: [X, 0], turn: -Math.PI / 2 },
   gallery: { label: "Quotes gallery", door: { w: 2.8, h: 3.9 }, at: [0, NORTH], turn: 0 },
+  garden: { label: "Garden of poems", door: { w: 2.6, h: 2.6 }, at: [0, SOUTH], turn: Math.PI },
 };
 
 export const SQUARE = {
@@ -924,16 +926,64 @@ export function buildPiazza({ scene, sky: heavens, backdrop, coarse, reduced, co
   );
 
   // The open side: a parapet over the hills --------------------------------------------------------------------------------
-  add(box(2 * X, 0.16, 0.42), paleStone, 0, 0.08, SOUTH);
-  add(box(2 * X, 0.14, 0.42), paleStone, 0, 0.95, SOUTH);
+  const gate = PLACES.garden.door.w / 2;
+  for (const s of [-1, 1]) {
+    add(box(X - gate, 0.16, 0.42), paleStone, (s * (X + gate)) / 2, 0.08, SOUTH);
+    add(box(X - gate, 0.14, 0.42), paleStone, (s * (X + gate)) / 2, 0.95, SOUTH);
+  }
   const posts = Math.round((2 * X) / 0.3);
   const baluster = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.095, 0.74, 10), paleStone, posts);
-  for (let i = 0; i < posts; i++) baluster.setMatrixAt(i, m4.makeTranslation(-X + (i + 0.5) * 0.3, 0.52, SOUTH));
+  for (let i = 0; i < posts; i++) {
+    const x = -X + (i + 0.5) * 0.3;
+    baluster.setMatrixAt(i, m4.makeTranslation(x, Math.abs(x) < gate + 0.3 ? -5 : 0.52, SOUTH)); // none in the gate
+  }
   scene.add(baluster);
   for (const x of [-X, -X / 3, X / 3, X]) {
     add(box(0.55, 1.12, 0.55), paleStone, x, 0.56, SOUTH);
     add(new THREE.SphereGeometry(0.22, 18, 14), paleStone, x, 1.32, SOUTH);
   }
+
+  // The gate of the garden: two pillars, and roses on an arch of iron.
+  const south = sides.garden;
+  const spring = 2.15;
+  for (const s of [-1, 1]) {
+    portal(add(box(0.44, spring, 0.44), paleStone, s * (gate + 0.22), spring / 2, 0, south), "garden");
+    add(box(0.56, 0.12, 0.56), paleStone, s * (gate + 0.22), spring, 0, south);
+    lantern(s * (gate + 0.22), spring + 0.36, 0, south);
+  }
+  for (const [r, z] of [
+    [gate - 0.02, 0.12],
+    [gate - 0.02, -0.12],
+  ])
+    add(new THREE.TorusGeometry(r, 0.02, 6, 40, Math.PI), iron, 0, spring, z, south);
+  const climbing = [];
+  for (let i = 0; i < 150; i++) {
+    const a = rand() * Math.PI;
+    const r = gate + (rand() - 0.5) * 0.3;
+    const bloom = i % 3 === 0;
+    const size = bloom ? 0.05 + rand() * 0.05 : 0.07 + rand() * 0.08;
+    const m = new THREE.Matrix4().makeScale(size, bloom ? size : size * 0.6, size);
+    m.setPosition(Math.cos(a) * r, spring + Math.sin(a) * r, (rand() - 0.5) * 0.36 + (bloom ? 0.06 : 0));
+    climbing.push([m, bloom ? ["#a3162a", "#c7304a", "#e9d8d0"][i % 9 / 3] : ["#1d3a24", "#2b5531"][i % 2]]);
+  }
+  const roses = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), std("#ffffff"), climbing.length);
+  climbing.forEach(([m, color], i) => {
+    roses.setMatrixAt(i, m);
+    roses.setColorAt(i, tint.set(color));
+  });
+  south.add(roses);
+  const poesie = canvasTexture(1024, 200, (g, w, h) => {
+    g.fillStyle = "#f3e6c8";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    const t = fitText(g, "my favorite poems", "400 $px 'Homemade Apple', cursive", w - 40, h * 0.7, 110, 20);
+    g.fillText(t.lines[0], w / 2, h / 2);
+  });
+  add(plane(2, 0.39), lit(poesie, 0.8, { transparent: true, depthWrite: false }), 0, spring + 0.32, 0.05, south);
+  // Nothing to see, but the whole opening can be clicked.
+  portal(add(plane(gate * 2, spring + gate), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, (spring + gate) / 2, 0, south), "garden");
+  light("#ffb468", 12, 8, 0, 2.6, 1.2, south);
+
   const leaves = std("#16311f", { roughness: 1 });
   const cypress = (x, z, h) => {
     for (const [r, y, tall] of [
@@ -1021,6 +1071,7 @@ export function buildPiazza({ scene, sky: heavens, backdrop, coarse, reduced, co
   arrow("gallery", "Quotes", 2.1, true, "#161416", "#e4dbc8", -0.1);
   arrow("videostore", "Movies", 1.7, false, "#123c9c", "#ffc91f", -0.12);
   arrow("tram", "Spots", 1.3, true, "#e0a020", "#2a1a08", 0.08);
+  arrow("garden", "Poems", 0.9, false, "#1f4a3b", "#f3e6c8", -0.08);
   light("#ffd9a0", 3, 4, 0.2, 2.6, 1.3, post);
 
   // A ginger cat on the rim of the fountain, who keeps an eye on you.
