@@ -2,7 +2,7 @@
 # They are painted in this order. A tiny one is a dot: it goes after its neighbours, to be painted over them.
 # note: a word in pen. note_at is where it is written and note_to where its arrow ends, in % of the map from its left and top.
 countries:
-  - { name: Italy, note: origin, note_at: [54, 40], note_to: [50.4, 30.8] }
+  - { name: Italy, note: origin, note_at: [43.5, 42], note_to: [48.7, 30.5] }
   - { name: Vatican City }
   - { name: Malta }
   - { name: Switzerland }
@@ -48,8 +48,14 @@ countries:
   - { name: Saint Lucia }
   - { name: United States, note: home now, note_at: [33.5, 34], note_to: [27.6, 27] }
 
-# The places marked in red on the small map at /favorites/, written in the same way.
+# My favorite places, with a red pin on the maps at /travels/ and /favorites/.
+# pin is where it stands and label_at where its name is, in % like the notes.
 favorites:
-  - { note: Hawaii, note_at: [14, 60], note_to: [1.75, 42.3] }
-  - { note: Cape Town, note_at: [31, 92], note_to: [50.95, 82.4] }
-  - { note: Budapest, note_at: [35, 34], note_to: [50.95, 22.6] }
+  - { name: Kona, pin: [1.8, 43], label_at: [7, 50] }
+  - { name: Vancouver, pin: [15, 21.3], label_at: [7, 27] }
+  - { name: San Sebastián, pin: [45.5, 25.6], label_at: [37.5, 23] }
+  - { name: Tallinn, pin: [52.2, 14.3], label_at: [60, 7.5] }
+  - { name: Budapest, pin: [51, 22.6], label_at: [60.5, 17] }
+  - { name: Puglia, pin: [50.5, 27.4], label_at: [59.5, 27] }
+  - { name: Sicilia, pin: [49.7, 29.8], label_at: [57, 39] }
+  - { name: Cape Town, pin: [50.9, 82.4], label_at: [42, 90] }

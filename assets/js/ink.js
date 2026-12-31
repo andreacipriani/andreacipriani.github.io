@@ -424,18 +424,8 @@ const PAINTINGS = {
 
     // The words in pen, with an arrow to their country.
     g.font = `${Math.max(15, Math.min(20.5, W / 62))}px "Nothing You Could Do", cursive`;
-    for (const { note, note_at, note_to } of JSON.parse(data.notes)) {
-      const point = ([x, y]) => [(x / 100) * W, (y / 100) * H];
-      const [x, y] = point(note_at);
-      const [px, py] = point(note_to);
-      if ("dots" in data) {
-        dot(px, py, small + 2.6, paper);
-        dot(px, py, small + 1.2);
-      }
-      const half = g.measureText(note).width / 2;
-      const side = Math.sign(px - x);
-      // The arrow stops before the dot, that it reaches from above or from below.
-      const [tx, ty] = "dots" in data ? [px, py + Math.sign(y - py) * (small + 5)] : [px, py];
+    const point = ([x, y]) => [(x / 100) * W, (y / 100) * H];
+    const write = (text, x, y, half) => {
       g.fillStyle = red;
       g.save();
       g.translate(x, y);
@@ -443,9 +433,16 @@ const PAINTINGS = {
       g.strokeStyle = paper;
       g.lineWidth = 7;
       g.lineJoin = "round";
-      g.strokeText(note, -half, 6);
-      g.fillText(note, -half, 6);
+      g.strokeText(text, -half, 6);
+      g.fillText(text, -half, 6);
       g.restore();
+    };
+    for (const { note, note_at, note_to } of JSON.parse(data.notes) || []) {
+      const [x, y] = point(note_at);
+      const [tx, ty] = point(note_to);
+      const half = g.measureText(note).width / 2;
+      const side = Math.sign(tx - x);
+      write(note, x, y, half);
       g.strokeStyle = red;
       g.lineCap = "round";
       g.lineWidth = 1.1;
@@ -460,6 +457,48 @@ const PAINTINGS = {
         g.lineTo(tx + Math.cos(angle + turn) * 7, ty + Math.sin(angle + turn) * 7);
       }
       g.stroke();
+      yield "pause";
+    }
+
+    // The favorite places: a pin that leans towards its name, and a thread to the name. On a small map there is room for the
+    // pins only, and the page writes the names under it.
+    const head = Math.max(3.2, Math.min(5, W / 240));
+    const pins = JSON.parse(data.pins).map(({ name, pin, label_at }) => {
+      const [x, y] = point(pin);
+      const [lx, ly] = point(label_at);
+      const side = Math.sign(lx - x);
+      return { name, x, y, lx, ly, side, hx: x + side * head * 0.9, hy: y - head * 2.9 };
+    });
+    for (const { name, lx, ly, side, hx, hy } of W < 760 ? [] : pins) {
+      const half = g.measureText(name).width / 2;
+      g.beginPath();
+      g.moveTo(hx, hy);
+      g.quadraticCurveTo(hx + (lx - side * half - hx) * 0.5, ly, lx - side * (half + 6), ly);
+      for (const [colour, line] of [
+        [paper, 3.5],
+        [red, 1],
+      ]) {
+        g.strokeStyle = colour;
+        g.lineWidth = line;
+        g.stroke();
+      }
+      write(name, lx, ly, half);
+      yield "pause";
+    }
+    for (const { x, y, hx, hy } of pins) {
+      for (const [colour, line] of [
+        [paper, 4],
+        [red, 1.5],
+      ]) {
+        g.strokeStyle = colour;
+        g.lineWidth = line;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(hx, hy);
+        g.stroke();
+        dot(hx, hy, head + (colour === paper ? 1.3 : 0), colour);
+      }
+      dot(hx - head * 0.3, hy - head * 0.3, head * 0.24, paper);
       yield "pause";
     }
   },

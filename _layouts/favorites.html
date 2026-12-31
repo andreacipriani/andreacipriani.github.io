@@ -117,10 +117,10 @@ layout: default
                   {% endfor %}
                 </div>
               {% when 'travels' %}
-                {% assign places = site.data.travels.favorites | map: 'note' | join: ', ' %}
-                <a class="small-map" href="{{ group.url | relative_url }}" aria-label="{{ group.more }}: {{ places | escape }}">
-                  {% include map.html notes=site.data.travels.favorites dots=true %}
-                </a>
+                <a class="small-map" href="{{ group.url | relative_url }}" aria-label="{{ group.more }}">{% include map.html %}</a>
+                <ul class="pinned">
+                  {% for place in site.data.travels.favorites %}<li>{{ place.name }}</li>{% endfor %}
+                </ul>
             {% endcase %}
             <p class="fav-more">
               <a href="{{ group.url | relative_url }}">{{ group.more }}</a>

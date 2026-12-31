@@ -107,3 +107,27 @@
     aspect-ratio: 2000 / 907;
   }
 }
+
+// The names of the pins, where the map is too small for them. A screen reader has them always.
+.noted .pinned {
+  margin: 1rem 0 0;
+  padding: 0;
+  color: var(--red);
+  font:
+    1.15rem/1.7 "Nothing You Could Do",
+    cursive;
+  list-style: none;
+
+  li {
+    display: inline-block;
+    margin-right: 1.3rem;
+  }
+
+  @media (min-width: 1080px) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
