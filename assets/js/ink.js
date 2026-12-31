@@ -248,14 +248,16 @@ const PAINTINGS = {
       // The places for the note, the best first: where it starts, and the start, the bend and the tip of its arrow.
       const places = [lines.at(-1), lines[0]].flatMap(({ x, y, w, h }) => {
         const [middle, end, bottom] = [x + w / 2, x + w, y + h];
-        const place = (at, ...arrow) => ({ at, arrow, box: { x: at[0] - 4, y: at[1] - 22, w: wide + 8, h: 32 } });
+        const place = (at, ...arrow) => ({ at, arrow, box: { x: at[0] - 4, y: at[1] - 18, w: wide + 8, h: 26 } });
+        const centred = Math.max(8, Math.min(middle - wide / 2, W - wide - 8));
         return [
           place([end + 40, y + h * 0.72], [end + 34, y + h * 0.55], [end + 22, y + h * 0.35], [end + 10, y + h * 0.5]),
           place([middle + 34, y - 19], [middle + 27, y - 24], [middle - 4, y - 27], [middle, y + 1]),
           place([middle - 30 - wide, y - 19], [middle - 24, y - 24], [middle + 4, y - 27], [middle, y + 1]),
-          place([middle - wide / 2, y - 30], [middle + 5, y - 20], [middle + 6, y - 10], [middle, y + 1]),
+          place([centred, y - 30], [middle + 5, y - 20], [middle + 6, y - 10], [middle, y + 1]),
+          place([centred, y - 39], [middle + 5, y - 30], [middle + 6, y - 10], [middle, y + 1]),
           place([middle + 34, bottom + 34], [middle + 27, bottom + 28], [middle - 2, bottom + 30], [middle, bottom + 5]),
-          place([middle - wide / 2, bottom + 46], [middle + 5, bottom + 26], [middle + 6, bottom + 16], [middle, bottom + 5]),
+          place([centred, bottom + 46], [middle + 5, bottom + 26], [middle + 6, bottom + 16], [middle, bottom + 5]),
           place([middle - 30 - wide, bottom + 34], [middle - 24, bottom + 28], [middle + 2, bottom + 30], [middle, bottom + 5]),
         ];
       });
