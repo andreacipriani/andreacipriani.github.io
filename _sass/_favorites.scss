@@ -462,30 +462,6 @@ body:has(.fav-stage) {
   font-style: italic;
 }
 
-.cities {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-  gap: 2rem;
-
-  a {
-    text-decoration: none;
-  }
-
-  strong {
-    display: block;
-    margin-bottom: 0.5rem;
-    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-    font-weight: 200;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-  }
-
-  span {
-    display: block;
-    color: var(--soft);
-  }
-}
-
 .fav-item {
   color: var(--ink);
   font-size: 1rem;
@@ -605,28 +581,76 @@ body:has(.fav-stage) {
   }
 }
 
-.city {
-  iframe {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border: 0;
-  }
-
-  h3 {
-    margin: 2rem 0 0.4rem;
-    font-size: 1.3rem;
-    font-weight: 400;
-  }
-
+// The spots, noted down by hand too.
+.city,
+.cities {
   ul {
-    columns: 15rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   li {
-    break-inside: avoid;
     padding: 0.2rem 0;
+    break-inside: avoid;
+    font: 1.15rem/1.5 "Nothing You Could Do", cursive;
+    transform: rotate(-1deg);
+    transform-origin: left;
+
+    &:nth-child(3n + 2) {
+      padding-left: 0.5rem;
+      transform: rotate(0.6deg);
+    }
+
+    &:nth-child(4n + 3) {
+      padding-left: 0.2rem;
+      transform: rotate(-1.8deg);
+    }
+  }
+
+  a {
+    text-decoration: none;
+  }
+}
+
+.cities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 2.6rem 4rem;
+
+  h3 {
+    margin-bottom: 0.9rem;
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+    font-weight: 200;
+    letter-spacing: -0.03em;
+  }
+}
+
+.city {
+  // In ink like the covers, until you use it.
+  iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    filter: grayscale(1) contrast(1.1);
+    transition: filter 0.4s ease;
+
+    &:hover,
+    &:focus {
+      filter: none;
+    }
+  }
+
+  h3 {
+    width: fit-content;
+    margin: 2.4rem 0 0.7rem;
+    color: var(--red);
+    font: 1.45rem/1.4 "Nothing You Could Do", cursive;
+    transform: rotate(-2deg);
+  }
+
+  ul {
+    columns: 15rem;
+    column-gap: 2rem;
   }
 }

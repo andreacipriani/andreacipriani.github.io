@@ -38,20 +38,15 @@ layout: default
     {% when 'tram' %}
       <p>{{ page.list_intro }}</p>
       {% for city in site.data.spots %}
-        {% capture name %}{{ city.name }} {{ city.flag }}{% endcapture %}
         <section class="noted city" id="{{ city.key }}">
-          {% include margin-note.html name=name seed=forloop.index %}
+          {% include margin-note.html name=city.name seed=forloop.index %}
           <div>
             <iframe src="https://www.google.com/maps/d/embed?mid={{ city.map }}&ehbc=2E312F" title="Map of {{ city.name }}" allowfullscreen loading="lazy"></iframe>
             {% for group in city.groups %}
               <h3>{{ group.name }}</h3>
               <ul>
                 {% for place in group.places %}
-                  <li>
-                    <a href="https://www.google.com/maps/search/{{ place.name | url_encode }}/@{{ place.lat }},{{ place.lng }},17z" target="_blank" rel="noopener"
-                      >{{ place.name | escape }}</a
-                    >
-                  </li>
+                  {% include spot.html place=place %}
                 {% endfor %}
               </ul>
             {% endfor %}
@@ -60,17 +55,14 @@ layout: default
       {% endfor %}
     {% else %}
       {% for group in page.groups %}
-        {% assign n = 0 %}
         <section class="noted" id="{{ group.name }}">
           {% include margin-note.html name=group.name seed=forloop.index %}
           <div>
             {% case group.name %}
               {% when 'movies' %}
-                {% assign n = site.data.movies.favorites | size %}
                 {% assign first = site.data.movies.favorites | slice: 0, 12 %}
                 {% include covers.html items=first %}
               {% when 'books' %}
-                {% assign n = site.data.bookshelf | size %}
                 {% assign areas = site.data.bookshelf | group_by: 'area' %}
                 {% assign first = '' | split: '' %}
                 {% for area in areas %}
@@ -81,28 +73,30 @@ layout: default
               {% when 'quotes' %}
                 <div class="quotes quotes--few">
                 {% for language in site.data.quotes %}
-                  {% assign n = language.quotes | size | plus: n %}
                   {% for quote in language.quotes %}
                     {% if quote.top %}{% include quote.html quote=quote lang=language.lang %}{% endif %}
                   {% endfor %}
                 {% endfor %}
                 </div>
               {% when 'spots' %}
+                {% comment %} The first two of each kind. {% endcomment %}
                 <div class="cities">
                   {% for city in site.data.spots %}
-                    <a href="{{ group.url | relative_url }}#{{ city.key }}">
-                      <strong>{{ city.name }} {{ city.flag }}</strong>
-                      {% for kind in city.groups %}
-                        {% assign size = kind.places | size %}
-                        {% assign n = n | plus: size %}
-                        <span>{{ size }} {{ kind.name | downcase }}</span>
-                      {% endfor %}
-                    </a>
+                    <section>
+                      <h3><a href="{{ group.url | relative_url }}#{{ city.key }}">{{ city.name }}</a></h3>
+                      <ul>
+                        {% for kind in city.groups %}
+                          {% for place in kind.places limit: 2 %}
+                            {% include spot.html place=place %}
+                          {% endfor %}
+                        {% endfor %}
+                      </ul>
+                    </section>
                   {% endfor %}
                 </div>
             {% endcase %}
             <p class="fav-more">
-              <a href="{{ group.url | relative_url }}">{{ group.more | replace: '#', n }}</a>
+              <a href="{{ group.url | relative_url }}">{{ group.more }}</a>
               <a href="{{ '/world/' | relative_url }}#{{ group.place }}">{{ group.explore }}</a>
             </p>
           </div>

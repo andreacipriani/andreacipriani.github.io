@@ -18,12 +18,8 @@
   <div class="fav-stops" data-ui="stops" role="group" aria-label="Tram stops" hidden>
     <p>Where to?</p>
     {% for city in site.data.spots %}
-      {% assign spots = 0 %}
-      {% for group in city.groups %}
-        {% assign spots = group.places | size | plus: spots %}
-      {% endfor %}
       <button type="button" data-stop="{{ city.key }}">
-        <strong>{{ city.name }}</strong><span>{{ spots }} spots</span>
+        <strong>{{ city.name }}</strong><span>my favorite spots</span>
       </button>
     {% endfor %}
     <button type="button" data-stop="square"><strong>Piazza</strong><span>books, movies, quotes</span></button>

@@ -5,7 +5,6 @@
 # kind, for the look of the shop: restaurant, cafe, bar, street food, gelato or sight.
 - key: newyork
   name: New York City
-  flag: 🗽
   map: 1VuOEbXNRlylForz736rzFhNdkboIt88
   groups:
     - name: Restaurants
@@ -60,7 +59,6 @@
         - { name: "Neue Galerie", kind: sight, lat: 40.781264, lng: -73.9603267 }
 - key: milano
   name: Milano
-  flag: 🇮🇹
   map: 1BA1coon7YOlv51RkIn_iLBy325-_8ZI
   groups:
     - name: Restaurants
