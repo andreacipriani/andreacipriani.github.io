@@ -21,12 +21,14 @@ fetch(canvas.dataset.shapes)
     const centre = (x, behavior) => scroll.scrollTo({ left: x * map.clientWidth - scroll.clientWidth / 2, behavior });
     centre(0.4);
 
+    let clicked = null; // this one stays, also when the page scrolls away from the pointer
     const hide = () => {
+      delete label.dataset.name;
       for (const element of document.querySelectorAll(".shown")) element.classList.remove("shown");
     };
 
     for (const button of buttons) {
-      const { at, path } = countries.find(({ name }) => name === button.dataset.country);
+      const { name, at, path } = countries.find((country) => country.name === button.dataset.country);
       const shape = make("g", {});
       // The dot makes a small country as easy to point at as the others.
       shape.append(make("path", { d: path }), make("circle", { cx: at[0], cy: at[1], r: 9 }));
@@ -34,19 +36,29 @@ fetch(canvas.dataset.shapes)
 
       const show = () => {
         hide();
-        label.textContent = button.dataset.country;
+        clicked = null;
+        label.textContent = label.dataset.name = name;
         label.style.left = `${(at[0] / width) * 100}%`;
         label.style.top = `${(at[1] / height) * 100}%`;
         label.classList.toggle("before", at[0] > width * 0.8);
         for (const element of [shape, button, label]) element.classList.add("shown");
       };
       for (const element of [shape, button]) {
-        element.addEventListener("pointerenter", show);
-        element.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && hide());
-        element.addEventListener("click", show);
+        // Moves only: when the page scrolls, countries pass under a pointer that rests.
+        element.addEventListener("pointermove", () => label.dataset.name !== name && show());
+        element.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && clicked !== name && hide());
+        element.addEventListener("click", () => {
+          show();
+          clicked = name;
+        });
       }
       button.addEventListener("focus", show);
       button.addEventListener("blur", hide);
-      button.addEventListener("click", () => centre(at[0] / width, "smooth"));
+      button.addEventListener("click", () => {
+        centre(at[0] / width, "smooth");
+        // The list is long: from its end the map is out of sight.
+        const { top, bottom } = scroll.getBoundingClientRect();
+        if (top < -60 || bottom > innerHeight + 60) scroll.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
     }
   });

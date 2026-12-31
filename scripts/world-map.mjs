@@ -9,6 +9,7 @@ const NAMES = {
   "United States of America": "United States",
   Macedonia: "North Macedonia",
   Turkey: "Türkiye",
+  Vatican: "Vatican City",
   Macao: "Macau",
   eSwatini: "Eswatini",
   Congo: "Republic of the Congo",
