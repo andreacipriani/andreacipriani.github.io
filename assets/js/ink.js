@@ -207,8 +207,8 @@ const PAINTINGS = {
       const n = Math.ceil(length / 3);
       for (let i = 0; i < n; i++) {
         const press = noise(seed + i * 0.12);
-        g.globalAlpha = 0.7 + 0.3 * press;
-        g.lineWidth = 1.1 + 0.9 * press;
+        g.globalAlpha = 0.55 + 0.35 * press;
+        g.lineWidth = 0.65 + 0.5 * press;
         g.beginPath();
         g.moveTo(...at(i / n));
         g.lineTo(...at((i + 1) / n));
@@ -224,11 +224,11 @@ const PAINTINGS = {
       const angle = Math.atan2(y1 - cy, x1 - cx);
       for (const side of [-1, 1]) {
         const a = angle + Math.PI + side * 0.5;
-        yield* pen((t) => [x1 + Math.cos(a) * 9 * t, y1 + Math.sin(a) * 9 * t], 9);
+        yield* pen((t) => [x1 + Math.cos(a) * 7 * t, y1 + Math.sin(a) * 7 * t], 7);
       }
     }
 
-    g.font = `${Math.min(22, W * 0.0645)}px "Homemade Apple", cursive`;
+    g.font = `${Math.min(20.5, W * 0.06)}px "Nothing You Could Do", cursive`;
     const text = [...canvas.parentElement.querySelectorAll("p")].flatMap((p) => {
       const range = document.createRange();
       range.selectNodeContents(p);
@@ -257,6 +257,7 @@ const PAINTINGS = {
     const shared = (a, b) =>
       Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
     const along = ({ arrow: [[x0, y0], , [x1, y1]] }) => ({ x: Math.min(x0, x1) - 3, y: Math.min(y0, y1) - 3, w: Math.abs(x1 - x0) + 6, h: Math.abs(y1 - y0) });
+    const airy = ({ x, y, w, h }) => ({ x: x - 16, y, w: w + 32, h });
     const cost = (place, i) => {
       const { x, y, w, h } = place.box;
       const outside = w * h - shared(place.box, { x: 4, y: 0, w: W - 8, h: H });
@@ -268,7 +269,7 @@ const PAINTINGS = {
       if (total >= best.total) return;
       if (chosen.length === marks.length) return void (best = { total, chosen });
       marks[chosen.length].places.forEach((place, i) => {
-        const clash = chosen.filter(Boolean).reduce((sum, c) => sum + shared(c.box, place.box) + shared(along(c), place.box) + shared(c.box, along(place)), 0);
+        const clash = chosen.filter(Boolean).reduce((sum, c) => sum + shared(airy(c.box), place.box) + shared(airy(along(c)), place.box) + shared(airy(c.box), along(place)), 0);
         choose([...chosen, place], total + cost(place, i) + clash * 9);
       });
       choose([...chosen, null], total + 500);
@@ -299,14 +300,14 @@ const PAINTINGS = {
       const middle = Math.max(0, 1 - Math.abs(y - H * 0.48) / bend);
       return W * (0.46 - 0.38 * end ** 2.2 + 0.44 * middle ** 2.2) + lean * (y / H - 0.5) + (noise(y * 0.02) - 0.5) * 2.5;
     };
-    const hairs = Array.from({ length: 6 }, (_, i) => ({ o: (i - 2.5) * 0.42, seed: random() * 900 }));
+    const hairs = Array.from({ length: 2 }, (_, i) => ({ o: (i - 0.5) * 0.35, seed: random() * 900 }));
     g.strokeStyle = red;
     g.lineCap = "round";
     for (let y = 2; y < H - 3; y += 3) {
       const press = 0.55 + 0.9 * noise(40 + y * 0.018);
       for (const { o, seed } of hairs) {
         g.globalAlpha = 0.35 + 0.6 * noise(seed + y * 0.05);
-        g.lineWidth = 0.5 + 0.7 * press;
+        g.lineWidth = 0.35 + 0.45 * press;
         g.beginPath();
         g.moveTo(x(y) + o * press, y);
         g.lineTo(x(y + 3) + o * press, y + 3);
@@ -366,7 +367,7 @@ const seen = new IntersectionObserver((entries) => {
 });
 for (const canvas of canvases) if (!inPen(canvas)) seen.observe(canvas);
 // The pen waits for the fonts, which move the words.
-Promise.allSettled([document.fonts.load('22px "Homemade Apple"'), document.fonts.ready]).then(() => {
+Promise.allSettled([document.fonts.load('22px "Nothing You Could Do"'), document.fonts.ready]).then(() => {
   for (const canvas of canvases) if (inPen(canvas)) seen.observe(canvas);
 });
 

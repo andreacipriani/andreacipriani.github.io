@@ -603,8 +603,8 @@ button {
 }
 
 @font-face {
-  font-family: "Homemade Apple";
-  src: url("../webfonts/quotes/homemade-apple.woff2") format("woff2");
+  font-family: "Nothing You Could Do";
+  src: url("../webfonts/pen/nothing-you-could-do.woff2") format("woff2");
   font-display: swap;
 }
 
@@ -631,7 +631,7 @@ button {
     left: calc(100% + 3.6rem);
     margin: 0;
     color: var(--red);
-    font: 1.45rem/1.6 "Homemade Apple", cursive;
+    font: 1.35rem/1.6 "Nothing You Could Do", cursive;
     letter-spacing: 0;
     white-space: nowrap;
     transform: translateY(-50%) rotate(-5deg);
@@ -653,7 +653,7 @@ button {
       position: static;
       width: fit-content;
       margin: 0 0 0.4rem;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       transform: rotate(-3deg);
     }
   }
