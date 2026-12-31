@@ -180,7 +180,7 @@ export async function fillAreas(doc, lookUp = lookUpArea) {
   return log;
 }
 
-// Adds the liked films of the export to the favorites, top rated first. Within a rating the order in the file is kept, since it
+// Adds the liked films of the export to the favorites, after the "top" ones, top rated first. Within a rating the order in the file is kept, since it
 // is chosen by hand, and new films go last, the least voted (least mainstream) first. Films under "hidden" never come back.
 // Films picked by hand stay whatever their rating, and "rank" places a film as if it had that rating. The export has no posters.
 export function mergeMovies(csv, doc) {
@@ -195,14 +195,14 @@ export function mergeMovies(csv, doc) {
     const rating = ratings.get(film.get("imdb"));
     if (rating && rating !== film.get("rating")) film.set("rating", rating);
   }
-  const kept = favorites.items.filter((m) => m.get("picked") || m.get("rating") >= MIN_MOVIE_RATING);
+  const kept = favorites.items.filter((m) => m.get("top") || m.get("picked") || m.get("rating") >= MIN_MOVIE_RATING);
   const added = films
     .filter((f) => Number(f["Your Rating"]) >= MIN_MOVIE_RATING && /^(tv ?)?movie$/i.test(f["Title Type"]))
     .filter((f) => !skip.has(f.Const) && !skip.has(f.Title))
     .sort((a, b) => Number(a["Num Votes"]) - Number(b["Num Votes"]))
     .map((f) => doc.createNode({ title: f.Title, rating: Number(f["Your Rating"]), imdb: f.Const }));
   const rank = (m) => m.get("rank") ?? m.get("rating") ?? MIN_MOVIE_RATING;
-  favorites.items = [...kept, ...added].sort((a, b) => rank(b) - rank(a));
+  favorites.items = [...kept, ...added].sort((a, b) => !!b.get("top") - !!a.get("top") || (a.get("top") ? 0 : rank(b) - rank(a)));
 }
 
 async function main() {

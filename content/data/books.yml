@@ -1,9 +1,10 @@
 # The books at /books/ and in the library of the 3D piazza.
 #
-# Those rated 4 or more are shown, literature and nonfiction apart, the highest rated first and in this order for ties.
+# Those rated 4 or more are shown, literature and nonfiction apart: the top ones, then the highest rated, in this order for ties.
 # The site syncs with Goodreads on the 1st of each month: it updates the ratings and adds new books at the top. Everything
 # else you write here stays as it is.
 #
+# top: true makes it one of the best, chosen by hand. The first 6 of literature and of nonfiction are at /favorites/
 # goodreads: the number in the address of the book's Goodreads page
 # area: literature or nonfiction, the side of the library it is on
 # isbn: used to find the cover. cover: the address of a picture, when there is no ISBN
@@ -18,6 +19,7 @@ books:
     cover: https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1353788599l/6109109.jpg
   - title: Se una notte d'inverno un viaggiatore
     author: Italo Calvino
+    top: true
     rating: 5
     area: literature
     goodreads: 71608
@@ -68,6 +70,7 @@ books:
     isbn: "9788817012195"
   - title: "Gödel, Escher, Bach: An Eternal Golden Braid"
     author: Douglas R. Hofstadter
+    top: true
     rating: 5
     area: nonfiction
     goodreads: 24113
@@ -90,6 +93,7 @@ books:
     isbn: "9788807033988"
   - title: The Picture of Dorian Gray
     author: Oscar Wilde
+    top: true
     rating: 5
     area: literature
     goodreads: 5297
@@ -114,6 +118,7 @@ books:
     read: 2017-09-01
   - title: "Il mestiere di vivere: Diario 1935-1950"
     author: Cesare Pavese
+    top: true
     rating: 4
     area: nonfiction
     goodreads: 3548135
@@ -128,6 +133,7 @@ books:
     hidden: true
   - title: Nausea
     author: Jean-Paul Sartre
+    top: true
     rating: 4
     area: literature
     goodreads: 298275
@@ -141,6 +147,7 @@ books:
     isbn: "9788887765564"
   - title: Eudemonología
     author: Arthur Schopenhauer
+    top: true
     rating: 5
     area: nonfiction
     goodreads: 35336032
@@ -205,6 +212,7 @@ books:
     read: 2023-01-21
   - title: La giornata d'uno scrutatore
     author: Italo Calvino
+    top: true
     rating: 4
     area: literature
     goodreads: 266342
@@ -270,6 +278,7 @@ books:
       - Tech successful entrepreneurs of the first Silicon Valley boom are likely to be born in 1955. It's not only about "being a genius", you need to be born at righe place at the right time.
   - title: Paradisi artificiali
     author: Charles Baudelaire
+    top: true
     rating: 4
     area: nonfiction
     goodreads: 16107147
@@ -277,6 +286,7 @@ books:
     read: 2016-04-17
   - title: Thinking, Fast and Slow
     author: Daniel Kahneman
+    top: true
     rating: 4.75
     area: nonfiction
     goodreads: 11468377
@@ -408,6 +418,7 @@ books:
     isbn: "9788807814419"
   - title: Il senso della frase
     author: Andrea G. Pinketts
+    top: true
     rating: 4
     area: literature
     goodreads: 7720086
@@ -424,6 +435,7 @@ books:
     goodreads: 8822819
   - title: Consider the Lobster
     author: David Foster Wallace
+    top: true
     rating: 5
     area: nonfiction
     goodreads: 6751
@@ -447,6 +459,7 @@ books:
     isbn: "9780872861558"
   - title: Pulp
     author: Charles Bukowski
+    top: true
     rating: 5
     area: literature
     goodreads: 141526

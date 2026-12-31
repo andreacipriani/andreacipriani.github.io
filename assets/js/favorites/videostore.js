@@ -331,7 +331,7 @@ export function buildVideoStore({ scene, items, reduced }) {
     for (const o of [-0.4, 0.4]) add(new THREE.CylinderGeometry(0.006, 0.006, H - y, 4), white, x + o * w, (H + y) / 2, z);
   };
   hang("FAVORITES", YELLOW, "#0f2f86", -2.6, 2.68, zRun0 - 0.7);
-  hang("TOP RATED FIRST", "#0f2f86", YELLOW, 2.6, 2.68, zRun0 - 0.7);
+  hang("TOP PICKS FIRST", "#0f2f86", YELLOW, 2.6, 2.68, zRun0 - 0.7);
   hang("BE KIND, REWIND", "#c4204a", "#ffffff", -2.6, 2.68, -zRun0 + 0.6);
   hang("NEW TO YOU", YELLOW, "#0f2f86", 2.6, 2.68, -zRun0 + 0.6);
 

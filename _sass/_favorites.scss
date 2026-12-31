@@ -535,25 +535,73 @@ body:has(.fav-stage) {
   }
 }
 
-.quote {
-  max-width: 46rem;
-  margin: 0;
+// Like a page of a notebook: copied by hand, a little crooked, with the long ones cut out of a book.
+.quotes {
+  columns: 2 20rem;
+  column-gap: clamp(2.5rem, 6vw, 5.5rem);
 
-  & + & {
-    margin-top: 3.2rem;
+  &--few {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: 2.6rem clamp(2rem, 4vw, 4rem);
+    align-items: center;
+
+    .quote {
+      margin: 0;
+    }
+  }
+}
+
+.quote {
+  margin: 0 0 3.2rem;
+  break-inside: avoid;
+  transform: rotate(-0.8deg);
+
+  &:nth-child(3n + 2) {
+    margin-left: 1.4rem;
+    transform: rotate(0.7deg);
+  }
+
+  &:nth-child(4n + 3) {
+    margin-left: 0.6rem;
+    transform: rotate(-1.5deg);
   }
 
   blockquote {
     margin: 0;
-    font-size: clamp(1.3rem, 2.4vw, 1.75rem);
-    font-weight: 300;
-    line-height: 1.35;
+    font: 1.2rem/1.75 "Nothing You Could Do", cursive;
+  }
+
+  &--short blockquote {
+    font-size: 1.45rem;
+    line-height: 1.6;
+  }
+
+  &--print {
+    &,
+    &:nth-child(n) {
+      margin-left: 0;
+      transform: none;
+    }
+
+    blockquote {
+      font: 400 1.05rem/1.6 Newsreader, Georgia, serif;
+    }
   }
 
   figcaption {
-    margin-top: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
     color: var(--red);
-    font-style: italic;
+    font: 1rem/1.4 "Nothing You Could Do", cursive;
+  }
+
+  .ink {
+    flex: none;
+    width: 2.6rem;
+    height: 0.9rem;
   }
 }
 

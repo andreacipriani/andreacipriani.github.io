@@ -1,5 +1,6 @@
 # The movies at /movies/ and in the video store of the 3D piazza, in the order they are shown.
 #
+# top: true makes it one of the best, chosen by hand: they stay first whatever their rating, and the first 12 are at /favorites/
 # rating: yours on IMDb. rank: places a film as if it had this rating
 # picked: true keeps a film whatever its rating
 # imdb: the id in the address of the film's IMDb page. image: the poster
@@ -8,31 +9,93 @@ favorites:
     rating: 10
     imdb: tt6710474
     picked: true
+    top: true
     image: https://m.media-amazon.com/images/M/MV5BYTdiOTIyZTQtNmQ1OS00NjZlLWIyMTgtYzk5Y2M3ZDVmMDk1XkEyXkFqcGdeQXVyMTAzMDg4NzU0._V1_UY209_CR2,0,140,209_AL_.jpg
   - title: La grande bellezza
     rating: 9
     imdb: tt2358891
     picked: true
+    top: true
     image: https://m.media-amazon.com/images/M/MV5BMTQ0ODg1OTQ2Nl5BMl5BanBnXkFtZTgwNTc2MDY1MDE@._V1_UY209_CR1,0,140,209_AL_.jpg
   - title: Swept away
     rating: 9
     imdb: tt0073817
     picked: true
+    top: true
     image: https://m.media-amazon.com/images/M/MV5BMWYyMWJjN2MtMmUzYS00NDBmLWEyMWYtMWQ1MTdkNDAxMTg1XkEyXkFqcGdeQXVyMTMxMTY0OTQ@._V1_UY209_CR3,0,140,209_AL_.jpg
   - title: The dreamers
     rating: 9
     imdb: tt0309987
     picked: true
+    top: true
     image: https://image.tmdb.org/t/p/w200/gBb7GGaFYPu7nEUYvC8G4LaJJN1.jpg
   - title: Memento
     rating: 9
     imdb: tt0209144
     picked: true
+    top: true
     image: https://m.media-amazon.com/images/M/MV5BZTcyNjk1MjgtOWI3Mi00YzQwLWI5MTktMzY4ZmI2NDAyNzYzXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_UY209_CR1,0,140,209_AL_.jpg
   - title: Blue Moon
     rating: 9
     imdb: tt32536315
+    top: true
     image: https://m.media-amazon.com/images/M/MV5BODQ0NjNlN2MtNGRmZi00OGYzLWFjNGYtMjkyMTlmMWFkNTQ2XkEyXkFqcGc@._V1_UY209_.jpg
+  - title: The Big Lebowski
+    rating: 9
+    imdb: tt0118715
+    picked: true
+    top: true
+    image: https://m.media-amazon.com/images/M/MV5BMzliZDk0NjctNjhlOC00MWEyLWI3OWYtNjA5ZDYxMTMzNTc5XkEyXkFqcGdeQXVyNTAyODkwOQ@@._V1_UY209_CR1,0,140,209_AL_.jpg
+  - title: Enter the Void
+    rating: 8
+    imdb: tt1191111
+    picked: true
+    top: true
+    image: https://m.media-amazon.com/images/M/MV5BMGQwMWRmODEtYzYwMy00MzFiLWJhYWUtNWNkNWM0NWZhODBiXkEyXkFqcGdeQXVyNjQyMjcwNDM@._V1_UY209_CR1,0,140,209_AL_.jpg
+  - title: Waking life
+    rating: 8
+    imdb: tt0243017
+    picked: true
+    top: true
+    image: https://m.media-amazon.com/images/M/MV5BMWM0ZjY5ZjctODNkZi00Nzk0LWE1ODUtNGM4ZDUyMzUwMGYwXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_UY209_CR0,0,140,209_AL_.jpg
+  - title: Salò o le 120 giornate di Sodoma
+    rating: 8
+    imdb: tt0073650
+    picked: true
+    top: true
+    image: https://image.tmdb.org/t/p/w200/rQuqWaC14GTD5ow6iadfEZxXxdI.jpg
+  - title: Kynodontas
+    imdb: tt1379182
+    picked: true
+    top: true
+    image: https://m.media-amazon.com/images/M/MV5BMjIyOTkyMDE5N15BMl5BanBnXkFtZTcwNjIwNzQwMw@@._V1_UY209_CR4,0,140,209_AL_.jpg
+  - title: Irréversible
+    rating: 8
+    imdb: tt0290673
+    picked: true
+    top: true
+    image: https://m.media-amazon.com/images/M/MV5BNTdhM2FhOWItM2NiNC00YjYwLTkxZGEtYzNhYWM3YzU2NDQzXkEyXkFqcGdeQXVyMTYzMDM0NTU@._V1_UX140_CR0,0,140,209_AL_.jpg
+  - title: Reservoir Dogs
+    rating: 9
+    imdb: tt0105236
+    picked: true
+    top: true
+    image: https://m.media-amazon.com/images/M/MV5BZmExNmEwYWItYmQzOS00YjA5LTk2MjktZjEyZDE1Y2QxNjA1XkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_UY209_CR0,0,140,209_AL_.jpg
+  - title: Pulp Fiction
+    rating: 9
+    imdb: tt0110912
+    top: true
+    image: https://m.media-amazon.com/images/M/MV5BYTViYTE3ZGQtNDBlMC00ZTAyLTkyODMtZGRiZDg0MjA2YThkXkEyXkFqcGc@._V1_UY209_.jpg
+  - title: Pasqualino Settebellezze
+    imdb: tt0075040
+    picked: true
+    top: true
+    image: https://image.tmdb.org/t/p/w500/i0ZLApe4mIQWopELhEPxOQziDBh.jpg
+  - title: Blow-Up
+    imdb: tt0060176
+    picked: true
+    top: true
+    image: https://image.tmdb.org/t/p/w500/jVDVpydUw8Z50naUDAG4NbRCrSa.jpg
   - title: Amélie
     rating: 9
     imdb: tt0211915
@@ -53,57 +116,16 @@ favorites:
     imdb: tt0108399
     picked: true
     image: https://m.media-amazon.com/images/M/MV5BYWRhYWJjNGEtMjNhNi00NzFkLTk1ZGUtNjNmM2FlNTNhNWRjXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_UY209_CR0,0,140,209_AL_.jpg
-  - title: The Big Lebowski
-    rating: 9
-    imdb: tt0118715
-    picked: true
-    image: https://m.media-amazon.com/images/M/MV5BMzliZDk0NjctNjhlOC00MWEyLWI3OWYtNjA5ZDYxMTMzNTc5XkEyXkFqcGdeQXVyNTAyODkwOQ@@._V1_UY209_CR1,0,140,209_AL_.jpg
   - title: Breakfast at Tiffany's
     rating: 9
     imdb: tt0054698
     picked: true
     image: https://m.media-amazon.com/images/M/MV5BNGEwMTRmZTQtMDY4Ni00MTliLTk5ZmMtOWMxYWMyMTllMDg0L2ltYWdlL2ltYWdlXkEyXkFqcGdeQXVyNjc1NTYyMjg@._V1_UX140_CR0,0,140,209_AL_.jpg
-  - title: Reservoir Dogs
-    rating: 9
-    imdb: tt0105236
-    picked: true
-    image: https://m.media-amazon.com/images/M/MV5BZmExNmEwYWItYmQzOS00YjA5LTk2MjktZjEyZDE1Y2QxNjA1XkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_UY209_CR0,0,140,209_AL_.jpg
-  - title: Pulp Fiction
-    rating: 9
-    imdb: tt0110912
-    image: https://m.media-amazon.com/images/M/MV5BYTViYTE3ZGQtNDBlMC00ZTAyLTkyODMtZGRiZDg0MjA2YThkXkEyXkFqcGc@._V1_UY209_.jpg
-  - title: Pasqualino Settebellezze
-    imdb: tt0075040
-    picked: true
-    image: https://image.tmdb.org/t/p/w500/i0ZLApe4mIQWopELhEPxOQziDBh.jpg
-  - title: Blow-Up
-    imdb: tt0060176
-    picked: true
-    image: https://image.tmdb.org/t/p/w500/jVDVpydUw8Z50naUDAG4NbRCrSa.jpg
-  - title: Enter the Void
-    rating: 8
-    imdb: tt1191111
-    picked: true
-    image: https://m.media-amazon.com/images/M/MV5BMGQwMWRmODEtYzYwMy00MzFiLWJhYWUtNWNkNWM0NWZhODBiXkEyXkFqcGdeQXVyNjQyMjcwNDM@._V1_UY209_CR1,0,140,209_AL_.jpg
   - title: Mulholland Dr.
     rating: 8
     imdb: tt0166924
     picked: true
     image: https://m.media-amazon.com/images/M/MV5BYTRiMzg4NDItNTc3Zi00NjBjLTgwOWYtOGZjMTFmNGU4ODY4XkEyXkFqcGdeQXVyMjUzOTY1NTc@._V1_UY209_CR0,0,140,209_AL_.jpg
-  - title: Salò o le 120 giornate di Sodoma
-    rating: 8
-    imdb: tt0073650
-    picked: true
-    image: https://image.tmdb.org/t/p/w200/rQuqWaC14GTD5ow6iadfEZxXxdI.jpg
-  - title: Kynodontas
-    imdb: tt1379182
-    picked: true
-    image: https://m.media-amazon.com/images/M/MV5BMjIyOTkyMDE5N15BMl5BanBnXkFtZTcwNjIwNzQwMw@@._V1_UY209_CR4,0,140,209_AL_.jpg
-  - title: Irréversible
-    rating: 8
-    imdb: tt0290673
-    picked: true
-    image: https://m.media-amazon.com/images/M/MV5BNTdhM2FhOWItM2NiNC00YjYwLTkxZGEtYzNhYWM3YzU2NDQzXkEyXkFqcGdeQXVyMTYzMDM0NTU@._V1_UX140_CR0,0,140,209_AL_.jpg
   - title: Antiporno
     rating: 8
     imdb: tt5973032
@@ -139,11 +161,6 @@ favorites:
     imdb: tt10182822
     picked: true
     image: https://image.tmdb.org/t/p/w200/yAogxeovs5HpzhD4UbrDsSybtp7.jpg
-  - title: Waking life
-    rating: 8
-    imdb: tt0243017
-    picked: true
-    image: https://m.media-amazon.com/images/M/MV5BMWM0ZjY5ZjctODNkZi00Nzk0LWE1ODUtNGM4ZDUyMzUwMGYwXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_UY209_CR0,0,140,209_AL_.jpg
   - title: Requiem for a Dream
     rating: 8
     imdb: tt0180093

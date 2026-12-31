@@ -2,10 +2,10 @@
 layout: favorites
 permalink: /movies/
 title: My favorite movies
-description: Top rated first.
+description: Top picks first.
 room: videostore
 explore_note: a video store
-# What is written next to the movies rated 9 or more, and next to the others
+# What is written next to the movies with "top: true", and next to the others
 groups: [the very best, loved these too]
 ---
 

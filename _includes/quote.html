@@ -1,4 +1,6 @@
-<figure class="quote" lang="{{ include.lang }}">
+{% comment %} Written by hand, the short ones larger. A long one is set in print, which reads better. {% endcomment %}
+{% assign length = include.quote.text | size %}
+<figure class="quote{% if length > 320 %} quote--print{% elsif length < 100 %} quote--short{% endif %}" lang="{{ include.lang }}">
   <blockquote>{{ include.quote.text | escape }}</blockquote>
-  <figcaption>{{ include.quote.author }}</figcaption>
+  <figcaption><canvas class="ink" data-ink="stroke" data-mark data-seed="{{ length }}" aria-hidden="true"></canvas>{{ include.quote.author }}</figcaption>
 </figure>

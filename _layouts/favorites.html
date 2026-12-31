@@ -27,9 +27,11 @@ layout: default
           {% include margin-note.html name=language.title seed=forloop.index %}
           <div>
             {% if language.note %}<p class="small">{{ language.note }}</p>{% endif %}
-            {% for quote in language.quotes %}
-              {% include quote.html quote=quote lang=language.lang %}
-            {% endfor %}
+            <div class="quotes">
+              {% for quote in language.quotes %}
+                {% include quote.html quote=quote lang=language.lang %}
+              {% endfor %}
+            </div>
           </div>
         </section>
       {% endfor %}
@@ -77,13 +79,14 @@ layout: default
                 {% endfor %}
                 {% include covers.html items=first %}
               {% when 'quotes' %}
-                {% comment %} The first of each language, and those at the entrance and at the end of the gallery. {% endcomment %}
+                <div class="quotes quotes--few">
                 {% for language in site.data.quotes %}
                   {% assign n = language.quotes | size | plus: n %}
                   {% for quote in language.quotes %}
-                    {% if forloop.first or quote.place %}{% include quote.html quote=quote lang=language.lang %}{% endif %}
+                    {% if quote.top %}{% include quote.html quote=quote lang=language.lang %}{% endif %}
                   {% endfor %}
                 {% endfor %}
+                </div>
               {% when 'spots' %}
                 <div class="cities">
                   {% for city in site.data.spots %}
