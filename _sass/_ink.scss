@@ -521,7 +521,11 @@ button {
     font-style: normal;
   }
 
-  // The pen underlines the links too.
+  // The pen underlines the links it marks. The others keep a quieter line than elsewhere, not to be taken for pen.
+  a {
+    text-decoration-color: var(--soft);
+  }
+
   [data-note] a {
     text-decoration: none;
   }
