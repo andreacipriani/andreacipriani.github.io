@@ -34,14 +34,15 @@ def stroke_blob(pts):
     f=lambda v:('%.1f'%v).rstrip('0').rstrip('.');s=spline(pts,3,True);return 'M'+'L'.join(f'{f(x)} {f(y)}' for x,y in s)+'Z'
 def circle(x,y,r,a0=-2.2,turn=6.7,ry=None):
     ry=ry or r;return [(x+math.cos(a0+turn*i/12)*r,y+math.sin(a0+turn*i/12)*ry) for i in range(13)]
-def icon(name,ink=[],red=[],dots=[],reddots=[]):
+def icon(name,ink=[],red=[],dots=[],reddots=[],flag={}): # flag: strokes in other colours, by class
     rnd=random.Random(name+'2')
     a=''.join(stroke(*s[:2],**(s[2] if len(s)>2 else {}),rnd=rnd) for s in ink)+''.join(blob(*d,rnd) for d in dots)
     b=''.join(stroke(*s[:2],**(s[2] if len(s)>2 else {}),rnd=rnd) for s in red)+''.join(blob(*d,rnd) for d in reddots)
-    s='<svg viewBox="0 0 64 64">'+(f'<path d="{a}"/>' if a else '')+(f'<path class="red" d="{b}"/>' if b else '')+'</svg>\n'
+    c=''.join(f'<path class="{k}" d="'+''.join(stroke(*x[:2],**x[2],rnd=rnd) for x in v)+'"/>' for k,v in flag.items())
+    s='<svg viewBox="0 0 64 64">'+c+(f'<path d="{a}"/>' if a else '')+(f'<path class="red" d="{b}"/>' if b else '')+'</svg>\n'
     open(f'{OUT}/{name}.svg','w').write(s);return len(s)
 F=dict(start=.8,end=.7)
-icon('italy',ink=[([(13,13),(14,32),(12,51)],15,F),([(20,14),(34,12),(46,14)],2.4),([(18,51),(32,53),(47,50)],2.4)],red=[([(51,12),(50,32),(52,51)],15,F)])
+icon('italy',flag={'white':[([(32,13),(31,32),(32,51)],22,F)],'green':[([(13,13),(14,32),(12,51)],16,F)]},ink=[([(20,13),(33,11),(46,13)],2),([(18,52),(32,53),(47,51)],2)],red=[([(51,12),(50,32),(52,51)],16,F)])
 icon('usa',ink=[([(6,17),(18,16),(29,17)],10,F),([(6,27),(18,27),(29,26)],9,F)],red=[([(34,14),(46,13),(59,14)],5,F),([(34,25),(46,24),(59,25)],5,F),([(5,38),(30,37),(59,37)],5,F),([(5,50),(30,51),(58,49)],5,dict(start=.8,end=.35))])
 icon('apple',ink=[([(32,23),(25,18),(15,21),(11,32),(15,46),(24,56),(32,53)],5.5),([(32,23),(40,18),(50,21),(53,32),(49,46),(40,56),(32,53)],5.5),([(32,22),(32,16),(29,10)],3.2)],red=[([(34,14),(40,7),(49,6)],7,dict(start=.3,end=.2))])
 icon('film',ink=[(circle(18,17,8),4),(circle(36,15,9.5),4),([(8,31),(26,30),(45,31),(46,43),(45,54),(26,55),(9,54),(8,42),(8,31)],4.6),([(47,40),(59,32),(59,43),(58,53),(47,46)],4,dict(end=.6))],reddots=[(27,43,5)])

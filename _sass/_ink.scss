@@ -811,6 +811,19 @@ button {
     .red {
       fill: var(--red);
     }
+
+    // The Italian flag
+    .green {
+      fill: #2c6e3f;
+
+      [data-theme="dark"] & {
+        fill: #5fa873;
+      }
+    }
+
+    .white {
+      fill: #fdfcf8;
+    }
   }
 
   [data-theme="dark"] & {
