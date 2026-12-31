@@ -212,7 +212,7 @@ button {
   max-width: 90rem;
 
   > h2,
-  section > h2 {
+  section:where(:not(.aside-note)) > h2 {
     font-size: 2.1rem;
     letter-spacing: -0.02em;
   }
@@ -867,17 +867,17 @@ button {
   grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
   gap: 3rem;
 
-  section {
-    margin-top: 2.8rem;
+  // Next to the projects there is room for the words in pen.
+  @media (min-width: 1100px) {
+    grid-template-columns: minmax(38rem, 1fr) minmax(0, 34rem);
+
+    section {
+      max-width: 26rem;
+    }
   }
 
-  section > h2 {
-    margin-bottom: 0.8rem;
-    color: var(--soft);
-    font-size: 1.2rem;
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: 0;
+  section {
+    margin-top: 2.8rem;
   }
 
   @media (max-width: 1000px) {

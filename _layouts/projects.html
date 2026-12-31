@@ -7,7 +7,8 @@ layout: default
     <h1>{{ page.title }}</h1>
     <p class="lead">{{ page.description }}</p>
     {% for group in page.groups %}
-      <section id="{{ group.category }}">
+      <section class="aside-note" id="{{ group.category }}">
+        <canvas class="ink" data-ink="brace" data-seed="{{ forloop.index }}" aria-hidden="true"></canvas>
         <h2>{{ group.name }}</h2>
         {% assign projects = site.projects | where: 'category', group.category | sort: 'importance' %}
         {% for project in projects %}
@@ -19,7 +20,8 @@ layout: default
         {% endfor %}
       </section>
     {% endfor %}
-    <section id="demos">
+    <section class="aside-note" id="demos">
+      <canvas class="ink" data-ink="brace" data-seed="3" aria-hidden="true"></canvas>
       <h2>{{ page.experiments }}</h2>
       {% for project in experiments %}
         <a class="project" href="{{ project.url | relative_url }}">
