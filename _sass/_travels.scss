@@ -1,21 +1,10 @@
 // The map at /travels/. The canvas is painted by ink.js, and travels.js puts the shapes that react to the pointer over it.
 
-.travels-title {
-  padding-bottom: 0;
-}
-
-.travels-title .pen,
 .map .pen {
   color: var(--red);
   font:
     1.25rem/1.4 "Nothing You Could Do",
     cursive;
-}
-
-.travels-title .pen {
-  width: fit-content;
-  margin: 1.4rem 0 0;
-  transform: rotate(-1.5deg);
 }
 
 .map-scroll {
